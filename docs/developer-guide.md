@@ -1,8 +1,8 @@
 # simworld developer guide
 
 This guide explains how the current engine works and how to extend it. It covers
-package version **0.1.0**, with implementation **Steps 001–043 complete**, as of
-**20 November 2026**. The step number matters: the package version alone does not
+package version **0.1.0**, with implementation **Steps 001–055 complete**, as of
+**25 November 2026**. The step number matters: the package version alone does not
 identify which parts of the blueprint have been built. Phases 1 and 2 have passed
 their verification gates; the [ECS contracts](ecs-contracts.md) and
 [grid contracts](grid-contracts.md) record behavior and integration requirements
@@ -12,6 +12,13 @@ You can create entities, attach data, query that data, define reusable templates
 register systems, schedule their execution, and queue structural changes. The
 engine exposes `World.step()` and `World.run()` to execute systems, apply queued
 commands between systems, and advance the simulation clock.
+Each world also owns an event queue and handler registrations. Event emission
+queues payloads; dispatch at each stage boundary calls handlers and then applies
+their queued commands. World.emit, World.on and World.register expose these
+services directly. Actions describe requested changes and are processed in the
+act stage with validation and success-only energy costs. Brain components store
+policy configuration and a lazy runtime cache; automatic decisions start in
+Step 056. See the [behavior guide](behavior-guide.md) for these APIs.
 
 Start with the walkthrough, then follow the sections on the parts you want to
 understand. Each Python code block is a complete example that can run in a fresh
@@ -38,6 +45,8 @@ Python process with this package installed.
 - [Queries and iteration](#queries-and-iteration)
 - [Names and prefabs](#names-and-prefabs)
 - [System registration](#system-registration)
+- [Queued events and handler registration](#queued-events-and-handler-registration)
+- [Action and brain development](#action-and-brain-development)
 - [Scheduler execution](#scheduler-execution)
 - [Deferred commands](#deferred-commands)
 - [Errors and debugging](#errors-and-debugging)
@@ -116,7 +125,8 @@ The ownership relationships are:
 ```text
 Process
   COMPONENTS registry: names -> class definitions and field metadata
-  active registration stack: temporary destinations for system decorators
+  BRAINS and BRAIN_FUNCTIONS: policy classes and named decision functions
+  active registration stack: temporary destinations for system/event/action decorators
 
 World
   settings and resources
@@ -126,12 +136,17 @@ World
   layers, terrain definitions and spatial bucket membership
   scheduler: system definitions and execution order
   command buffer: pending mutations and callbacks
+  event bus: queued payloads, handler registrations and bounded FIFO dispatch
+  action system: definitions, queued requests and execution counters
 ```
 
 Component definitions are shared across worlds through the global registry.
-Entity data, names, prefabs, scheduled system definitions, and pending commands
-belong to each world. This distinction explains why registering a component makes
-its type available everywhere while spawning an entity affects one world.
+Entity data, names, prefabs, scheduled system definitions, pending commands,
+event queues, handler registrations and action services belong to each world.
+Policy definitions are global; instantiated policy caches belong to individual
+Brain components. This distinction
+explains why registering a component makes its type available everywhere while
+spawning an entity affects one world.
 
 | Source | Responsibility |
 | --- | --- |
@@ -145,8 +160,11 @@ its type available everywhere while spawning an entity affects one world.
 | [simworld/render.py](../simworld/render.py) | RGB/ASCII composition, PNG byte encoding and frame saving |
 | [simworld/components.py](../simworld/components.py) | Position, Appearance, and Parent data types |
 | [simworld/ecs.py](../simworld/ecs.py) | Entity ids, slot allocation, allocator undo/serialization, command buffer |
-| [simworld/world.py](../simworld/world.py) | World state, grids, spatial lifecycle/nearby queries, entities, prefabs and system registration |
+| [simworld/world.py](../simworld/world.py) | World state, grids, spatial lifecycle/nearby queries, entities, prefabs, registration, action/event helpers and energy/death helpers |
 | [simworld/systems.py](../simworld/systems.py) | System metadata, decorator, and scheduler |
+| [simworld/actions.py](../simworld/actions.py) | Action requests, registration, validation/cost/execution, movement and resource/attack handlers |
+| [simworld/brains.py](../simworld/brains.py) | Policy and function registries, Brain configuration, lazy caches and serialization checks |
+| [simworld/events.py](../simworld/events.py) | Event payloads, handler metadata/context registration, FIFO emission and bounded dispatch |
 | [tests](../tests) | Executable behavior contracts |
 | [plans](../plans/README.md) | Sequential implementation plan and progress evidence |
 
@@ -156,12 +174,13 @@ file such as `simworld.ecs`; the planned simulation module mechanism will group
 simulation features and has not been implemented yet.
 
 The package root exports World, WorldSettings, Position, Appearance, component,
-prop, COMPONENTS, system, DEFAULT_STAGES, entity id decoding helpers, and the
+prop, COMPONENTS, system, Event, on, DEFAULT_STAGES, entity id decoding helpers, and the
 engine exceptions. Import Parent from `simworld.components`; import
 EntityAllocator and CommandBuffer from `simworld.ecs`; import SystemDef and
 Scheduler from `simworld.systems`. Serialization and context helpers are available
 from `simworld.registry`. Import Layer and LayerStore from `simworld.layers`,
-and SpatialHash from `simworld.spatial`.
+and SpatialHash from `simworld.spatial`. HandlerDef and EventBus are available
+from `simworld.events`.
 
 ## Components and their metadata
 
@@ -1030,14 +1049,16 @@ Nearby does not sync implicitly. After direct coordinate mutation, call sync
 before queries that need the new bucket membership. Within-bucket changes are
 already visible because queries read the stored Position objects.
 
-Every World installs two enabled core systems: spatial_sync at sense/order -100
-and spatial_sync_late at late/order 100, both tagged module="core". They refresh
+Every World installs two enabled spatial synchronization systems: spatial_sync
+at sense/order -100 and spatial_sync_late at late/order 100, both tagged
+module="core". They refresh
 membership for sense behavior and after normal update/late behavior. The numeric
 priorities still apply: a sense system at -101 runs before the first sync, and a
 late system at 101 runs after the last one. A later coordinate edit can therefore
 require explicit synchronization. Systems can be disabled through the normal
 enable/disable API, and profiling includes their execution and command flushes.
-Brain/action systems are added when their services arrive in Phase 3.
+The third core system, action_system at act/order 0, processes queued requests.
+Automatic brain decisions remain Step 056.
 
 ## Seeded value noise
 
@@ -1376,7 +1397,10 @@ coordinate/pathfinding boundaries are in the grid contracts.
 World is the object that connects the engine's services. Its constructor validates
 setting names, creates WorldSettings and resources, initializes empty entity
 stores and name maps, owns its layer store, terrain registry and spatial index,
-and creates its scheduler and command buffer with the two core sync systems.
+and creates its scheduler, command buffer, event bus and action service. The
+scheduler receives the two core sync systems plus action_system at act/0; event
+queues and handler lists start empty. Action definitions include the available
+core handlers; GoTo and Reproduce remain handlerless until later integrations.
 
 | Setting | Default | Current use |
 | --- | --- | --- |
@@ -1384,9 +1408,9 @@ and creates its scheduler and command buffer with the two core sync systems.
 | seed | 0 | Initializes the world's NumPy generator |
 | dt | 1.0 | Initial simulation time increment stored in resources |
 | cell_size | 8.0 | Spatial bucket size; must be finite and greater than zero |
-| energy_component | `"Energy"` | Retained configuration for later behavior |
-| default_speed | 1.0 | Retained configuration for later behavior |
-| shuffle_actions | True | Retained configuration for later action processing |
+| energy_component | `"Energy"` | Component name used by energy helpers and action affordability/payment |
+| default_speed | 1.0 | Movement speed when the entity has no Mover component |
+| shuffle_actions | True | Use one seeded permutation for action batches with more than one request |
 | extra | New empty dictionary | Application configuration |
 
 Unknown setting names raise TypeError. The constructor does not generally check
@@ -1624,8 +1648,13 @@ original function, so calling that function directly remains possible.
 | base_order | Initial order retained as metadata |
 
 Outside an active loading context, decoration alone does not place a system in a
-world. `world.register(*objects)` accepts decorated functions or SystemDef values,
-registers them, and returns the world. `world.add_system(value, **overrides)` also
+world. `world.register(*objects)` accepts @system/@on/@action objects and
+SystemDef, HandlerDef or ActionDef values, registers them, and returns the world.
+When one object has multiple kinds of decorator metadata, each is registered.
+Batch registration proceeds in
+argument order and does not roll back earlier registrations if a later one
+fails. Undecorated functions are still rejected by register.
+`world.add_system(value, **overrides)` also
 accepts plain functions and returns the registered SystemDef.
 
 Add_system makes a dataclass copy before registration, so changing one world's
@@ -1670,6 +1699,152 @@ stack even on exceptions. Exiting a failed context restores the destination but
 does not undo registrations that already succeeded. The stack is process-global,
 not isolated by thread or asynchronous task.
 
+## Queued events and handler registration
+
+An event records something that happened, such as an entity consuming food.
+`Event(name, data)` holds a topic name and a payload dictionary. `event.amount`
+reads the same value as `event.data["amount"]`. A missing attribute raises
+AttributeError naming the event and the available fields, sorted by name; an
+empty payload reports `(none)`. Repr includes the topic and payload.
+
+The supplied dictionary is retained rather than copied. Payload keys that
+collide with existing Event attributes, such as name or data, remain accessible
+through event.data. Attribute lookup exposes payload values but does not validate
+their types or attach meaning to a topic name.
+
+Each World creates `world.events`, an EventBus. Its public state is:
+
+| Member | Meaning |
+| --- | --- |
+| `queue` | A deque of Event objects in emission order |
+| `handlers` | Topic name to ordered HandlerDef list; `"*"` is the wildcard group |
+| `dispatched` | Cumulative count of events whose dispatch completed, including unhandled events |
+| `emit(name, **data)` | Append a payload without invoking handlers; returns None |
+| `add_handler(definition)` | Register a world-owned HandlerDef copy; returns None |
+| `has_handlers(name)` | True if a specific or wildcard registration exists |
+| `dispatch(max_events=100_000)` | Drain the FIFO queue, including handler emissions; return the completed event count for this call |
+
+Emitting always queues an event, including when no handler matches. Each emit
+call receives its own payload dictionary, while nested mutable values retain
+their references. Registrations and queues in different worlds are independent.
+An additional standalone bus can be constructed with `EventBus(world)`.
+
+HandlerDef has fields event, fn, name="", order=0, module=None and seq=0. The
+function's calling convention is `fn(world, event)`. Add_handler copies
+the definition, assigns a sequence from the bus-wide registration counter and
+sorts that topic's list by `(order, seq)`. Smaller priorities come first, and
+ties retain registration order. Wildcard handlers have their own sorted list.
+Names are descriptive; multiple registrations may use the same handler name.
+
+The stored copy uses the world's current module origin when one is set;
+otherwise it retains the definition's module tag. The source definition and
+function metadata are not changed, so reusing them across worlds does not mix
+their sequences or registration settings. Directly editing a stored priority
+does not automatically re-sort the list; normal registration establishes order.
+
+`@on(event, *, order=0, name=None)` leaves the function callable and adds a
+HandlerDef to its `__sim_handlers__` list. Its name defaults to the function name;
+an explicit empty name is preserved. Stacked decorators retain all definitions
+in application order, from the innermost decorator outward. As with @system,
+an active loading context registers immediately into its innermost World.
+Outside a context, only metadata is attached.
+
+```python
+from simworld import Event, World, on
+from simworld.registry import loading_into
+
+world = World()
+seen = []
+with loading_into(world):
+    @on("*")
+    @on("consumed", order=-1)
+    def record(world, event):
+        seen.append(event.name)
+
+world.emit("consumed", entity=12, amount=2.5)
+event = world.events.queue[0]
+assert isinstance(event, Event) and event.name == "consumed"
+assert event.entity == 12 and event.amount == 2.5
+assert world.events.has_handlers("consumed")
+assert world.events.has_handlers("another_topic")  # The wildcard matches.
+assert seen == []  # Emission does not execute the handler.
+
+@on("born")
+def note_birth(world, event):
+    pass
+
+world.register(note_birth)
+assert world.events.handlers["born"][0].fn is note_birth
+world.step()
+assert seen == ["consumed", "consumed"]  # One specific and one wildcard registration.
+assert world.events.dispatched == 1 and world.tick == 1
+```
+
+World.register attaches every handler definition on a function; it also accepts
+HandlerDef objects directly. `@world.on(event, *, order=0)` decorates and registers
+into that particular world, even inside another world's loading context, then
+restores the outer context. This bound form uses the function name. Use global
+@on with its name option when an explicit handler name is needed. World.emit
+delegates to the bus and returns None without calling handlers immediately.
+
+### Delivery at stage boundaries
+
+After all eligible systems in each stage have run, the scheduler calls
+world.events.dispatch and then world.commands.apply. This happens for empty and
+custom stages as well. The existing command flush after each system is retained.
+Consequently, later systems in the same stage see applied system commands, while
+events wait until that stage ends. Handler commands become visible after the
+entire dispatch, before systems in the next stage.
+
+For each event, dispatch snapshots the matching specific handlers followed by
+the wildcard handlers. Priorities sort within each group, so even a wildcard
+with a very low order runs after the specific group. A literal `"*"` event visits
+each wildcard registration once. Membership changes during callbacks affect the
+next event, including one emitted during the current dispatch, but not the
+snapshot already being delivered. Definitions themselves remain live references.
+
+A handler can emit another event; it joins the queue behind events already
+waiting. Dispatch continues until the queue empties or its budget is exhausted.
+Module-tagged handlers are skipped when an available world.module_enabled
+predicate rejects their tag. Untagged handlers run normally, and tags alone do
+not suppress handlers before the module service is installed. The gate is checked
+before each callback, so earlier callbacks can change eligibility for later ones.
+
+An event with no eligible handlers is consumed and counted too. The return value
+counts completed events, rather than handler calls. The cumulative dispatched
+counter is updated after each event's callbacks complete; an empty call returns
+zero. Manual dispatch neither advances time nor flushes the command buffer.
+When calling it directly, follow it with world.commands.apply if handlers queued
+structural changes that should become visible immediately.
+
+Events emitted by commands during the boundary flush wait for the next dispatch.
+At the late boundary, this means the following step's first stage. There is no
+second dispatch after that boundary's command application.
+
+### Dispatch limits and failures
+
+The budget is per dispatch call, with a default of 100,000 events. Exactly that
+many events can finish successfully if the queue then empties. If more remain,
+RuntimeError reports the limit and a possible endless re-emit; the first event
+beyond the budget stays queued. A smaller nonnegative integer budget can be
+passed explicitly. Zero permits an empty dispatch but raises with pending work;
+negative and non-integer budgets fail before consuming anything.
+
+Handler exceptions propagate without rollback. Earlier callbacks and completed
+events keep their effects and counts. The failing event has already been popped,
+its remaining callbacks are skipped, and it is not counted as completed. Later
+events remain queued. A failed stage dispatch prevents its boundary command
+flush; any handler commands still pending need an explicit recovery decision.
+World.step restores a temporary dt and does not advance time/tick when dispatch
+or the following command application fails.
+
+## Action and brain development
+
+The [behavior guide](behavior-guide.md) follows the implemented action and brain
+APIs step by step, with runnable examples and explicit integration boundaries.
+World.actions owns the action definitions. Action request classes are available
+from simworld and implementation helpers from simworld.actions.
+
 ## Scheduler execution
 
 The default stage order is:
@@ -1682,8 +1857,10 @@ Stage order takes precedence over numeric order. Within one stage, smaller order
 values run first. Equal values use registration sequence. For example, an input
 system with order 100 runs before an update system with order -100.
 
-A new World already contains spatial_sync (sense/-100) and spatial_sync_late
-(late/100). Each definition belongs to that World and carries module="core".
+A new World already contains spatial_sync (sense/-100), action_system (act/0)
+and spatial_sync_late (late/100). Each definition belongs to that World and
+carries module="core". The action system processes requests already queued by
+user code or scheduled systems; Brain components are not scheduled yet.
 The Scheduler class itself starts empty; constructing Scheduler(world) directly
 does not install World services.
 
@@ -1751,15 +1928,16 @@ Set `scheduler.profile = True` to accumulate execution duration in seconds under
 function and its following command-buffer application. A finally block records
 duration even if the function or its command application raises. Timings
 accumulate across passes and can be cleared with `scheduler.timings.clear()`.
-Stage-boundary and manual command application are outside those per-system timers.
+Event dispatch, its following stage-boundary command application and manual
+command application are outside those per-system timers.
 
 A system or command-application exception propagates and stops the pass; prior
 mutations are not rolled back. After each eligible system returns, run_step
 applies its commands before invoking the next system. It also flushes at the end
-of every stage, including empty stages, so pending commands are applied even with
-no systems registered. Direct field edits and applied structural changes are
-visible to later systems. Run_step does not advance time/tick or dispatch events;
-event dispatch will be inserted before stage-boundary flushing in Phase 3.
+of every stage after event dispatch, including empty stages, so pending commands
+are applied even with no systems registered. Direct field edits and applied
+structural changes are visible to later systems. Run_step dispatches stage events
+but leaves time/tick advancement to World.step.
 
 ### World steps and run loops
 
@@ -2025,8 +2203,14 @@ Use a focused file when changing one subsystem:
 | [test_render.py](../tests/test_render.py) | RGB/ASCII composition, replacement-layer pixels, PNG framing/CRCs/decoded pixels, save-option forwarding, filesystem behavior and optional-library isolation |
 | [test_prefabs.py](../tests/test_prefabs.py) | Validation, copies and override semantics |
 | [test_systems.py](../tests/test_systems.py) | Registration context, ordering, cache, gating and profiling |
+| [test_actions.py](../tests/test_actions.py) | Action request and execution contracts as each step becomes available |
+| [test_movement_actions.py](../tests/test_movement_actions.py) | Pure movement planning, speed/cost limits, sliding, bounds, MoveTo arrival and affordability |
+| [test_resource_actions.py](../tests/test_resource_actions.py) | Actual resource amounts, clamps, rejection cases and seeded consumption conflicts |
+| [test_combat_actions.py](../tests/test_combat_actions.py) | Attack validation/events, configured energy and deferred single death notifications |
+| [test_brains.py](../tests/test_brains.py) | Policy registration, lazy independent caches, constructor errors and callable serialization checks |
+| [test_events.py](../tests/test_events.py) | Payloads/errors, FIFO delivery, specific/wildcard ordering, registration and snapshots, module gates, budgets, failures and World helpers |
 | [test_commands.py](../tests/test_commands.py) | Reservations, ordered mutation, callback rounds and bounds, stale skips, strict mode and exception propagation |
-| [test_run.py](../tests/test_run.py) | Bound registration, World clock/run loops, callbacks, temporary dt, command visibility and profiling |
+| [test_run.py](../tests/test_run.py) | Bound registration, World clock/run loops, callbacks, temporary dt, stage event delivery/command visibility, event failures and profiling |
 | [test_readme.py](../tests/test_readme.py) | Marked runnable examples in the root README |
 
 The clean_components fixture in [conftest.py](../tests/conftest.py) snapshots
@@ -2041,8 +2225,9 @@ when editing examples so component registrations cannot contaminate other blocks
 ### How the grid services work together
 
 Step 042 adds five integration tests using worlds with `modules=()`. These worlds
-still run the two core spatial synchronization systems; field evolution must be
-called explicitly. The tests connect public APIs in these scenarios:
+run the spatial synchronization systems and, since Step 049, the core action
+system. Field evolution must be called explicitly. The tests connect public APIs
+in these scenarios:
 
 - A field decays and diffuses across a ground mask separated by a rock barrier.
   Hand-calculated cell values check the result and mass conservation during
@@ -2155,14 +2340,15 @@ additional effect of applying the decorator.
 ## Current implementation boundary
 
 The implementation contains the ECS foundations, World grid/spatial APIs,
-generation helpers and headless rendering/PNG output through Step 043, including
-the passed Phase 2 gate. The following boundaries are part of the current API
-behavior:
+generation helpers, headless rendering/PNG output, stage-boundary event delivery,
+queued actions and policy registration through Step 055, including the passed
+Phase 2 gate. The following boundaries
+are part of the current API behavior:
 
 | Area | Current state | Planned work |
 | --- | --- | --- |
 | Command errors | Stale operations are skipped and counted by default; strict mode raises; other errors propagate | Implemented in Step 024 |
-| Scheduler integration | World stepping/running, per-system and stage-boundary command flushing, clock advancement | Implemented in Step 025; event dispatch remains Phase 3 |
+| Scheduler integration | World stepping/running, per-system flushing, stage event dispatch followed by command flushing, clock advancement | Steps 025 and 045 complete |
 | ECS milestone | Phase 1 gate passed; contracts documented | Step 026 complete; Phase 2 starts at Step 027 |
 | Grid milestone | Phase 2 gate passed; coordinates and deferred pathfinding documented; PNG saved and inspected | Step 043 complete; events start at Step 044 |
 | Layers | Allocation, access, arithmetic, sampling, evolution and World layer/field definitions | Steps 027–031/034 complete; field update scheduling is Phase 4 |
@@ -2170,7 +2356,8 @@ behavior:
 | Spatial queries | World-owned SpatialHash, lifecycle updates, nearby filters and scheduled synchronization | Steps 035–036 complete |
 | World generation | Seeded value_noise, terrain painting and bounded passable-position sampling | Steps 037–039 complete |
 | Rendering | RGB/ASCII views and PNG encoding/file saving, including replacement-layer integration checks and the inspected milestone image | Steps 040–043 complete |
-| Events, actions, brains | Not implemented | Phase 3 |
+| Events | Payloads, world-local FIFO delivery, specific/wildcard handlers, bounded dispatch, snapshots, module gates and World convenience methods | Steps 044–045 complete |
+| Actions and brains | Queued actions support seeded ordering, movement, resources, attack events and user handlers; Brain provides policy registries, lazy caches and serializable configuration. | Through Step 055; see behavior guide |
 | Simulation modules and pathfinding | Not implemented; nonempty modules rejected | Phase 4 |
 | Full world persistence, plugins, configuration loading | Not implemented; component and allocator conversion already exist | Phase 5 |
 | Editor and GUI | Package placeholders only | Later editor phases |

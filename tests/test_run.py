@@ -20,7 +20,7 @@ def test_bound_system_decorator_registers_once_and_restores_outer_context():
             world.system(name="bound")(update)
         assert active_world() is other
     assert active_world() is None
-    assert [sd.name for sd in other.scheduler.ordered()] == ["spatial_sync", "spatial_sync_late"]
+    assert [sd.name for sd in other.scheduler.ordered()] == ["spatial_sync", "action_system", "spatial_sync_late"]
     definition = world.scheduler.get("bound")
     assert definition.fn is update and definition.stage == "act"
     assert (definition.order, definition.base_order, definition.every) == (3, 3, 2)
@@ -177,7 +177,7 @@ def test_profiling_includes_commands_and_records_time_on_command_failure(monkeyp
 
     world.add_system(update)
     world.step()
-    assert world.scheduler.timings == {"spatial_sync": 0, "update": 6, "spatial_sync_late": 0}
+    assert world.scheduler.timings == {"spatial_sync": 0, "action_system": 0, "update": 6, "spatial_sync_late": 0}
 
     def fail(w):
         elapsed[0] += 3
@@ -186,5 +186,141 @@ def test_profiling_includes_commands_and_records_time_on_command_failure(monkeyp
     command = fail
     with pytest.raises(ValueError, match="apply failed"):
         world.step()
-    assert world.scheduler.timings == {"spatial_sync": 0, "update": 11, "spatial_sync_late": 0}
+    assert world.scheduler.timings == {"spatial_sync": 0, "action_system": 0, "update": 11, "spatial_sync_late": 0}
     assert (world.tick, world.time) == (1, 1)
+
+
+def test_every_default_and_custom_stage_dispatches_after_systems_then_flushes_handler_commands():
+    world = World()
+    world.scheduler.add_stage("custom", after="input")
+    seen = []
+
+    @world.on("stage_finished")
+    def handle(w, event):
+        seen.append((event.stage, "handler"))
+        w.commands.defer(lambda w, stage=event.stage: seen.append((stage, "handler command")))
+
+    for stage in world.scheduler.stages:
+        def produce(w, stage=stage):
+            seen.append((stage, "producer"))
+            w.emit("stage_finished", stage=stage)
+            w.commands.defer(lambda w, stage=stage: seen.append((stage, "system command")))
+
+        world.add_system(produce, name=f"produce_{stage}", stage=stage)
+        world.add_system(lambda w, stage=stage: seen.append((stage, "observer")),
+                         name=f"observe_{stage}", stage=stage, order=1)
+    world.step()
+    assert seen == [(stage, action) for stage in world.scheduler.stages
+                    for action in ("producer", "system command", "observer", "handler", "handler command")]
+    assert world.events.dispatched == 7 and not world.events.queue
+    assert (world.tick, world.time) == (1, 1)
+
+
+def test_empty_input_stage_dispatches_chained_events_and_flushes_commands_with_only_core_systems():
+    world = World()
+    children = []
+    seen = []
+
+    @world.on("begin")
+    def begin(w, event):
+        children.append(w.commands.spawn(Position(2, 3)))
+        w.emit("follow")
+
+    @world.on("follow")
+    def follow(w, event):
+        seen.append((w.count(Position), w.try_get(children[0], Position)))
+
+    world.emit("begin")
+    world.scheduler.run_step()
+    assert seen == [(0, None)]  # Handler commands wait until the dispatch finishes.
+    assert world.get(children[0], Position) == Position(2, 3)
+    assert world.nearby((2, 3), 0) == children
+    assert world.events.dispatched == 2 and (world.tick, world.time) == (0, 0)
+
+
+def test_manual_dispatch_leaves_handler_commands_pending_for_the_caller_to_apply():
+    world = World()
+
+    @world.on("create")
+    def create(w, event):
+        w.commands.spawn(Position())
+
+    world.emit("create")
+    assert world.events.dispatch() == 1
+    assert world.count(Position) == 0
+    assert world.commands.apply() == 1 and world.count(Position) == 1
+
+
+def test_events_emitted_by_final_boundary_commands_wait_until_the_next_step():
+    world = World()
+    seen = []
+
+    @world.system(stage="late")
+    def produce(w):
+        if w.tick == 0:
+            w.emit("first")
+
+    @world.on("first")
+    def first(w, event):
+        w.commands.defer(lambda w: w.emit("follow"))
+
+    @world.on("follow")
+    def follow(w, event):
+        seen.append(w.tick)
+
+    world.step()
+    assert seen == [] and [event.name for event in world.events.queue] == ["follow"]
+    world.step()
+    assert seen == [1] and not world.events.queue
+
+
+@pytest.mark.parametrize("failure", ["handler", "handler command"])
+def test_event_failure_restores_step_dt_and_prevents_clock_advancement(failure):
+    world = World(dt=0.5)
+    error = ValueError("event failed")
+
+    def fail(w):
+        raise error
+
+    @world.on("fail")
+    def handle(w, event):
+        w.resources["changed"] = w.dt
+        if failure == "handler":
+            fail(w)
+        w.commands.defer(fail)
+
+    world.emit("fail")
+    with pytest.raises(ValueError) as caught:
+        world.step(dt=0.25)
+    assert caught.value is error
+    assert (world.tick, world.time, world.dt) == (0, 0, 0.5)
+    assert world.resources["changed"] == 0.25
+    assert world.events.dispatched == (0 if failure == "handler" else 1)
+
+
+def test_event_dispatch_and_its_commands_are_outside_per_system_profile_timings(monkeypatch):
+    world = World()
+    elapsed = [0.0]
+    monkeypatch.setattr("simworld.systems.perf_counter", lambda: elapsed[0])
+    world.scheduler.profile = True
+
+    def system_command(w):
+        elapsed[0] += 3
+
+    def handler_command(w):
+        elapsed[0] += 11
+
+    @world.system(stage="input")
+    def produce(w):
+        elapsed[0] += 2
+        w.emit("ready")
+        w.commands.defer(system_command)
+
+    @world.on("ready")
+    def receive(w, event):
+        elapsed[0] += 7
+        w.commands.defer(handler_command)
+
+    world.step()
+    assert elapsed == [23]
+    assert world.scheduler.timings == {"produce": 5, "spatial_sync": 0, "action_system": 0, "spatial_sync_late": 0}

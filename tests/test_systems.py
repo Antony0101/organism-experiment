@@ -37,7 +37,7 @@ def test_outside_context_registration_is_explicit_and_world_definitions_are_inde
         pass
 
     first, second = World(), World()
-    assert set(first._systems) == set(second._systems) == {"spatial_sync", "spatial_sync_late"}
+    assert set(first._systems) == set(second._systems) == {"spatial_sync", "spatial_sync_late", "action_system"}
     first.register(move)
     second.register(move)
     assert first._systems["movement"].fn is move
@@ -67,8 +67,8 @@ def test_nested_registration_contexts_restore_outer_world_even_after_error():
                 raise RuntimeError("context probe")
         assert active_world() is first
     assert active_world() is None
-    assert list(first._systems) == ["spatial_sync", "spatial_sync_late", "outer"]
-    assert list(second._systems) == ["spatial_sync", "spatial_sync_late", "inner"]
+    assert list(first._systems) == ["spatial_sync", "spatial_sync_late", "action_system", "outer"]
+    assert list(second._systems) == ["spatial_sync", "spatial_sync_late", "action_system", "inner"]
 
 
 def test_context_restores_after_duplicate_registration_error():
@@ -118,7 +118,7 @@ def test_scheduler_stage_order_and_registration_sequence_break_ties():
                                 stage=stage, order=order, seq=999))
     assert scheduler.get("first").seq < scheduler.get("second").seq
     assert [s.name for s in scheduler.ordered()] == [
-        "input", "spatial_sync", "early", "first", "second", "late", "spatial_sync_late",
+        "input", "spatial_sync", "action_system", "early", "first", "second", "late", "spatial_sync_late",
     ]
     scheduler.run_step()
     assert calls == ["input", "early", "first", "second", "late"]
@@ -184,7 +184,7 @@ def test_scheduler_cache_invalidates_on_membership_stage_and_explicit_order_edit
     assert calls == ["b", "a"]
     scheduler.remove("a")
     assert scheduler._sorted is None
-    assert [s.name for s in scheduler.ordered()] == ["spatial_sync", "b", "spatial_sync_late"]
+    assert [s.name for s in scheduler.ordered()] == ["spatial_sync", "action_system", "b", "spatial_sync_late"]
     scheduler.add_stage("custom")
     assert scheduler._sorted is None
     scheduler.ordered()
@@ -237,4 +237,4 @@ def test_world_registration_uses_scheduler_stage_validation_and_context():
     assert world._systems is world.scheduler.systems
     with pytest.raises(UnknownSystemError, match="stage"):
         world.add_system(move, name="invalid", stage="missing")
-    assert list(world.scheduler.systems) == ["spatial_sync", "spatial_sync_late", "move"]
+    assert list(world.scheduler.systems) == ["spatial_sync", "spatial_sync_late", "action_system", "move"]

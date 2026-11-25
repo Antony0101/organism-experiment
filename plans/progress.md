@@ -1096,3 +1096,126 @@ Confirm scope is limited to the core component module, required package exports,
 - Opened the saved native PNG and `/tmp/simworld-step043-preview.png` (320×320, render scale 16) with the image viewer. Visual inspection confirmed orientation, terrain placement, the wall opening, field blending and marker colors. Explicit pixel assertions also distinguish x/y at the pool, wall, gap, field and markers. No optional GUI library was imported or needed for this headless image milestone.
 - Documentation checks: all **29** developer-guide Python examples and the **one** grid-contract example passed in independent temporary directories. The grid example reproduced the saved PNG byte for byte. All links resolved in root README (**9**), developer guide (**67**), grid contracts (**3**), plan index (**18**) and Phase 2 plan (**6**). Updated current status to 043 complete/044 next and marked the Phase 2 gate passed. Phase 3 remains unstarted.
 - Final review: baseline comparison permits only six documentation/status files and the saved PNG. All existing files remain present; runtime/test source and staged state are unchanged from this turn's baseline. `git diff --check` passed. All **17** Phase 2 steps are checked; exactly **43** steps are complete with **151** pending. No Phase 3 step is checked.
+
+## Step 044 — Define queued events and handlers
+
+**Status:** complete. **Date:** 2026-11-22. **Next:** Step 045 — Dispatch events at stage boundaries. **Phase 3:** in progress.
+
+- Added `simworld/events.py` with Event, HandlerDef, @on and EventBus. Event(name, data) retains its payload dictionary, exposes fields as attributes and provides a readable representation. Missing attributes raise AttributeError naming the event and available fields; reserved attribute names remain accessible through the payload dictionary.
+- Each World now owns an independent bus with a deque, specific/wildcard handler lists and a dispatched counter initialized to zero. Emit appends even unhandled events in FIFO order without invoking handlers. Each emission has its own dictionary while nested values retain their references. Handler registration stores a world-owned copy, assigns a bus-wide sequence and sorts each topic by (order, sequence); module origin is captured without changing source metadata.
+- @on preserves functions, supports stacked decorators through __sim_handlers__ and registers immediately into the innermost loading_into context, matching @system. Outside that context it only attaches metadata; direct bus registration is available. Event and on are exported from the package root; HandlerDef/EventBus live in simworld.events.
+- Smallest integration: World initializes its event bus so decorator contexts work with real worlds in this step. World.emit/on/register handler convenience, bounded dispatch, module filtering during dispatch and scheduler stage delivery remain Step 045. No dispatch stub, handler execution or scheduler change was introduced.
+- Read Step 044/§5.9 and the active-world contract, inspected guidance/status and saved hashes/index in `/tmp/simworld-step044-baseline.json`. No applicable AGENTS.md was found; the initial working tree was clean. Tests first: `.venv/bin/python -m pytest tests/test_events.py -q -o addopts='' --tb=short`: **1 collection error in 0.49s**, because simworld.events did not exist. After implementation the same command passed **18 tests in 0.19s**. Coverage includes payload errors/collisions, FIFO behavior, no execution at emit time, wildcard lookup, priority/tie ordering, independent world metadata, stacked/context/module registration, exception restoration and coexistence with system metadata.
+- Full regression: `.venv/bin/python -m pytest tests -q -o addopts=''`: **552 passed in 1.88s**. All **30** developer-guide examples and the grid-contract example passed in independent temporary directories. All links/anchors resolved in README (**20**), developer guide (**70**), plan index (**18**) and Phase 3 plan (**3**). Updated API/ownership/registration documentation and the status/next-step pointers. The README's three executable examples are included in the accumulated tests; no GUI execution was needed for this event-registration step.
+- Final review: baseline comparison limits changes to event definitions/tests, World initialization/root exports and five documentation/status files. Existing files and staged state are preserved; scheduler source is unchanged. `git diff --check` passed. Exactly **44** steps are complete with **150** pending; Step 045 remains unchecked and the Phase 3 gate remains open.
+
+## Step 045 — Dispatch events at stage boundaries
+
+**Status:** complete. **Date:** 2026-11-24. **Next:** Step 046 — Define action requests and handlers. **Phase 3:** in progress.
+
+- Added EventBus.dispatch(max_events=100_000). It drains FIFO events, including emissions from handlers, calls the specific group before the wildcard group and snapshots both groups before the first callback. Handler membership changes affect subsequent events rather than the current delivery. Module-tagged handlers consult module_enabled when that service is available; untagged handlers and tags before module installation remain active.
+- Completed events, including unhandled and all-disabled events, contribute one to the return count and cumulative dispatched counter. Exactly the allowed number can finish if the queue empties; extra pending work raises RuntimeError mentioning a possible endless re-emit without popping the next event. Negative/non-integer limits fail before consuming events. A literal '*' topic visits wildcard registrations once. These decisions where §5.9 is terse are documented and tested.
+- Added World.emit and bound World.on(event, *, order=0). Extended World.register to @on functions, direct HandlerDef values and functions carrying both system and handler metadata, retaining SystemDef support and rejection of undecorated functions. Bound decorators restore any outer loading context, and registrations retain world-owned metadata copies.
+- The scheduler now dispatches at every default/custom stage boundary, including empty stages, then applies handler commands. Existing per-system command flushing remains in place. Handler-emitted events are delivered before boundary command application; events emitted by that command application wait for the next dispatch, including the next step after late. Manual dispatch neither applies commands nor advances time. Dispatch and boundary command duration remain outside per-system profiling.
+- Exceptions propagate without rollback. Prior callbacks and completed event counts remain; a failing event is already popped, is not counted as complete and does not run its remaining callbacks. Later events stay queued. Failed dispatch prevents the boundary command flush; World.step restores temporary dt and leaves time/tick unchanged on handler or command failure. No actions, brains, module installation or later behavior was introduced.
+- Read Step 045/§§3.4, 5.9 and World signatures, inspected guidance/status and saved hashes/index in `/tmp/simworld-step045-baseline.json`. No applicable AGENTS.md was found. Existing Step 044 changes were present and preserved. Added **27** cases across tests/test_events.py and tests/test_run.py. Tests first: `.venv/bin/python -m pytest tests/test_events.py tests/test_run.py -q -o addopts='' --tb=no`: **26 failed, 30 passed in 0.94s**, exposing missing dispatch/World helper and handler-registration behavior. After implementation, the same focused files with `--tb=short` passed **56 tests in 0.74s**.
+- Full regression: `.venv/bin/python -m pytest tests -q -o addopts=''`: **580 passed in 2.57s**, including the new fourth executable README example. All **30** developer-guide examples and the grid-contract example passed in independent temporary directories. Links/anchors resolved in README (**21**), developer guide (**70**), plan index (**18**) and Phase 3 plan (**3**). Updated dispatch/order/limits/failure documentation, source/test maps and current status to 045 complete/046 next. The Phase 3 exit gate remains open.
+- Final review: baseline comparison limits this step's changes to event dispatch, World/scheduler integration, the two focused test files and five documentation/status files. All pre-existing files and staged state are preserved, including earlier root exports. `git diff --check` passed. Exactly **Steps 001–045** are checked with **149** pending; Step 046 remains unchecked.
+
+## Step 046 — Define action requests and handlers
+
+**Status:** complete. **Date:** 2026-11-25. **Next:** Step 047 — Validate action submissions. **Phase 3:** in progress.
+
+- Added simworld/actions.py request classes, ActionDef and ActionSystem registration/lookup; World owns actions and the request classes are exported. No submission, processing or fake built-in handlers were added.
+- Tests first: test_actions.py failed collection because simworld.actions was missing. Initial implementation also exposed a forward-reference NameError in runtime typing aliases; quoted World in those aliases and avoided pytest's reserved request parameter name. Focused result: **10 passed in 0.18s**.
+- Full regression: `.venv/bin/python -m pytest tests -q -o addopts=''`: **590 passed in 1.49s**. Existing Step 044/045 changes are preserved. Documentation and status updated before continuing to Step 047.
+
+## Step 047 — Validate action submissions
+
+**Status:** complete. **Date:** 2026-11-25. **Next:** Step 048 — Apply actions with success-only costs. **Phase 3:** in progress.
+
+- Added ActionSystem.queue/submit and World.act with immediate handler availability checks, explicit None handling and ordered iterable submission. No execution or RNG draws were added.
+- Tests first: **7 failed, 10 passed in 0.17s**. Focused after implementation: **17 passed in 0.17s**. Full regression: **597 passed** (timing recorded in tool output).
+- Updated behavior documentation and step status after verification; continuing in order to Step 048.
+
+## Step 048 — Apply actions with success-only costs
+
+**Status:** complete. **Date:** 2026-11-25. **Next:** Step 049 — Resolve conflicts with the seeded queue shuffle. **Phase 3:** in progress.
+
+- Implemented _run_one and explicit process, success/rejection counters and optional rejection notifications. Internal energy access supports the pipeline without pulling the public Step 053 helpers forward.
+- Tests first: **10 failed, 17 passed in 0.24s**. Focused result: **27 passed in 0.26s**. Full regression: **607 passed**. Covered validation forms, exact affordability, cost callbacks/waivers, handler refusal, liveness/module gates, rejection events and unexpected-error queue behavior.
+- Documentation/status updated after verification; Step 049 follows.
+
+## Step 049 — Resolve conflicts with the seeded queue shuffle
+
+**Status:** complete. **Date:** 2026-11-25. **Next:** Step 050 — Plan terrain-aware movement. **Phase 3:** in progress.
+
+- Added seeded one-permutation ordering and installed action_system at act/0. Tests first: **3 failed, 28 passed in 0.22s**.
+- The first full run had **9 failed, 602 passed in 1.67s** because earlier tests explicitly expected only the two spatial core systems. Updated those exact ordering/profiling expectations to include action_system, retaining their assertions and the original sync priorities.
+- Full regression after updating the established core-system expectations: **611 passed**. No built-in movement or resource handlers were pulled forward. Documented RNG ordering and the new core membership before continuing.
+
+## Step 050 — Plan terrain-aware movement
+
+**Status:** complete. **Date:** 2026-11-25. **Next:** Step 051 — Apply movement and distance costs. **Phase 3:** in progress.
+
+- Added pure plan_move with terrain speed scaling, bounded candidates and dominant-axis sliding; no Move handlers or metabolism installed.
+- Tests first: **7 failed in 0.20s**. Focused result: **7 passed in 0.15s**; full regression: **618 passed**. Hand-calculated checks cover rectangular direction/speed/cost, clamps, short targets, both slide priorities, complete blockage and Mover overrides.
+- Documented the zero-cost blocked-start escape decision and advanced only after verification.
+
+## Step 051 — Apply movement and distance costs
+
+**Status:** complete. **Date:** 2026-11-25. **Next:** Step 052 — Consume and emit layer resources. **Phase 3:** in progress.
+
+- Installed Move/MoveTo handlers with shared pure planning and actual-distance costs. No GoTo pathfinding, domain Mover class or metabolism was added.
+- Tests first: **4 failed, 7 passed in 0.18s**. Movement file passed **11 tests in 0.18s**. Initial full regression found one obsolete handlerless-Move expectation (**1 failed, 621 passed in 1.54s**); retained its world-isolation check against the original handler instead.
+- Full regression after that update: **622 passed**. Documented target stopping, zero-cost fallback, affordability and spatial synchronization before continuing.
+
+## Step 052 — Consume and emit layer resources
+
+**Status:** complete. **Date:** 2026-11-25. **Next:** Step 053 — Validate attacks and expose configurable energy. **Phase 3:** in progress.
+
+- Installed Consume/Emit handlers using actual Layer.take/add results and queued resource events.
+- Tests first: **6 failed, 1 fixture error in 0.15s**. Corrected a fixture local to another test module by declaring the isolated resource energy component locally. Focused result: **7 passed in 0.28s**. Full regression: **629 passed**.
+- Verified clamped emission, empty/invalid consumption, seeded sequential consumption and unchanged energy before proceeding to Step 053.
+
+## Step 053 — Validate attacks and expose configurable energy
+
+**Status:** complete. **Date:** 2026-11-25. **Next:** Step 054 — Register user-defined actions. **Phase 3:** in progress.
+
+- Installed attack validation/event-only execution, World get_energy/add_energy/kill and successful-step death-guard cleanup. Kept actual damage and domain components deferred.
+- Tests first: **7 failed in 0.19s**. Focused combat result: **7 passed in 0.18s**; combined action/combat/movement checks after routing costs through public energy helpers: **49 passed in 0.27s**. Full regression: **636 passed**.
+- Covered exact range boundaries, configurable/optional-max energy, missing energy, one deferred death, position snapshots and guard retention on handler failure before continuing.
+
+## Step 054 — Register user-defined actions
+
+**Status:** complete. **Date:** 2026-11-25. **Next:** Step 055 — Register and cache brain policies. **Phase 3:** in progress.
+
+- Added both @action forms, root export, loading-context registration and World.register support for ActionDef/action metadata. Class adapters use the existing validation/cost/execution path; malformed classes fail early.
+- Tests first: **4 failed, 31 passed in 0.32s**. Focused result: **35 passed in 0.29s**. Full regression: **640 passed**.
+- Verified custom healing, class validation/cost/apply, module-origin copies, direct definitions and existing rejection semantics before proceeding to Step 055.
+
+## Step 055 — Register and cache brain policies
+
+**Status:** complete. **Date:** 2026-11-25. **Next:** Step 056 — Connect the brain stage and random walks. **Phase 3:** in progress.
+
+- Added Policy, BRAINS/BRAIN_FUNCTIONS, @brain/@brain_function, make_policy and the registered Brain component, with root exports. Policy construction is lazy, constructor TypeError becomes ConfigError, and policy caches are excluded from initialization/serialization.
+- Brain.of copies configuration and Policy state independently, stores registered functions by name, and rejects unregistered callable serialization. Documented cache invalidation and the pending default policies, scheduler and callable adapter.
+- Tests first: collection failed because simworld.brains was missing (1 error in 0.37s). Focused verification: **6 passed in 0.18s**. Full regression: **646 passed in 2.03s**.
+- Verified independent defaults/state, lazy single construction, cache behavior after configuration edits, bad/unknown constructors, replacement registration and serialization checks. All ten requested steps are complete; Step 056 remains unstarted.
+
+### Sequential batch verification — Steps 046–055
+
+- Implemented and checked each step before beginning its successor. The final
+  runtime regression is **646 passed in 2.03s**. Subsequent documentation review
+  corrected core-system lists, registration forms, ownership, setting uses and
+  source/test references without changing runtime behavior.
+- Ran **40 Python documentation examples** in independent processes: README 4,
+  developer guide 30, grid contracts 1 and behavior guide 5. All passed. Checked
+  **130 local documentation links/anchors**; all resolve.
+- Confirmed exactly **55/194 steps complete**, with all ten new completion
+  entries recorded and Steps 056–194 unchecked. Phase 3 remains in progress;
+  automatic brain execution and built-in policies begin at Step 056.
+- Compared against the batch baseline: all **58 original files** remain, changes
+  are confined to the **18 expected changed/new paths**, pre-existing event and
+  scheduler work is preserved, and the Git index is unchanged. `git diff --check`
+  passes. No commit or future-step implementation was made.

@@ -10,22 +10,30 @@ a scene editor planned for later phases.
 
 ## Project status
 
-**Steps 001–043 of 194 are complete. The Phase 0, Phase 1 and Phase 2 gates have
+**Steps 001–055 of 194 are complete. The Phase 0, Phase 1 and Phase 2 gates have
 passed.** The current engine supports entities, components, scheduling, deferred
-commands, grids, terrain, spatial queries, seeded world generation and headless
-rendering. The saved [20×20 milestone PNG](docs/artifacts/phase-2-grid.png) was
-validated and visually inspected.
+commands, queued events and stage-boundary dispatch, grids, terrain, spatial
+queries, seeded world generation and headless rendering. Queued actions now
+support movement, resource consumption/emission, attack events and custom
+handlers. Brain configuration and policy registration are available; automatic
+brain execution begins in Step 056. The saved
+[20×20 milestone PNG](docs/artifacts/phase-2-grid.png) was validated and visually
+inspected.
 
-Queued events, actions and brains are next. Built-in simulation modules,
-pathfinding, complete world persistence, plugins and the editor are still
-planned. The declared `simworld-editor` entry point cannot launch yet. Worlds
-currently use `modules=()`; installing simulation modules is not implemented.
+Event handlers run at stage boundaries; emitting an event only queues it.
+The [behavior guide](docs/behavior-guide.md) explains action processing and policy
+configuration with runnable examples. Built-in simulation modules, pathfinding,
+complete world persistence, plugins
+and the editor are still planned. The declared `simworld-editor` entry point
+cannot launch yet. Worlds currently use `modules=()`; installing simulation
+modules is not implemented.
 
 ## Contents
 
 - [Installation](#installation)
 - [Quick start](#quick-start)
 - [Define your own components](#define-your-own-components)
+- [Handle events](#handle-events)
 - [Generate terrain and save an image](#generate-terrain-and-save-an-image)
 - [Available features](#available-features)
 - [Run the checks](#run-the-checks)
@@ -134,6 +142,33 @@ changes during a system; the scheduler applies them after each system and at
 stage boundaries. See the developer guide for registration, ownership and stale
 entity behavior.
 
+## Handle events
+
+Register a handler directly into a World, then emit a named payload. The handler
+runs when the scheduler reaches a stage boundary:
+
+<!-- run -->
+```python
+from simworld import World
+
+world = World()
+
+@world.on("ready")
+def remember(world, event):
+    world.resources["message"] = event.message
+
+world.emit("ready", message="Simulation started")
+assert "message" not in world.resources
+world.step()
+assert world.resources["message"] == "Simulation started"
+```
+
+Global `@on(...)` functions can be attached with `world.register(function)`.
+Handlers can emit more events, which are delivered in the same FIFO dispatch.
+The default limit is 100,000 events per dispatch. Direct
+`world.events.dispatch()` delivers pending events without advancing the clock;
+apply `world.commands` explicitly afterward if those handlers queued commands.
+
 ## Generate terrain and save an image
 
 This independent example paints water blobs, spreads a food field, places
@@ -174,13 +209,15 @@ Pillow, pygame or Dear PyGui.
 | --- | --- |
 | Entities and components | Generation-checked ids, spawn/despawn, component registration/reflection/serialization, access and mutation, queries/counts, names and prefab templates |
 | Scheduling | System registration, ordered stages, enable/disable flags, every-N execution, profiling, World step/run loops and deferred structural commands |
+| Actions and brains | Queued actions support seeded ordering, movement, resources, attack events and user handlers; Brain provides policy registries, lazy caches and serializable configuration. |
+| Events | Payload attribute access, FIFO delivery, specific/wildcard handlers, stable ordering, bounded chained emissions and stage-boundary command flushing |
 | Layers | Typed scalar/vector grids, bounds and clamping, add/take, reductions, bilinear sampling, gradients, window views, neighborhoods, masked diffusion and decay |
 | Terrain | Name/id definitions, painting, costs/passability, numeric property grids, masks and metadata refresh |
 | Spatial queries | Bucket indexing, nearby queries with component filters/distances, lifecycle updates and scheduled Position synchronization |
 | World generation | Seeded value noise, terrain bands, ellipse painting and bounded passable-position sampling |
 | Rendering | RGB arrays, ASCII maps, field overlays, entity markers, scaling and PNG encoding/file output |
 
-Import World, Position, Appearance, component, prop and system from `simworld`.
+Import World, Position, Appearance, component, prop, system, Event and on from `simworld`.
 Other types and helpers currently live in their own modules, such as
 `simworld.layers`, `simworld.terrain`, `simworld.worldgen` and `simworld.render`.
 The developer guide records the exact current API and its limits.
@@ -210,6 +247,7 @@ for Step 071.
 | Document | Use it for |
 | --- | --- |
 | [Developer guide](docs/developer-guide.md) | Architecture, runnable examples, API behavior, internal data flow and implementation limits |
+| [Behavior guide](docs/behavior-guide.md) | Action requests, execution, movement/resources and brain registration as implemented |
 | [ECS contracts](docs/ecs-contracts.md) | Entity ids, component data, ordering, scheduling and later integration requirements |
 | [Grid contracts](docs/grid-contracts.md) | Coordinates, field evolution, terrain edits, spatial synchronization and the reproducible PNG milestone |
 | [Implementation plan](plans/README.md) | The 194-step sequence, phase gates and execution rules |
@@ -236,8 +274,7 @@ execution and cross-platform GUI support remain future verification work.
 
 ## Development workflow
 
-Work follows one numbered step at a time. **Step 044 — Define queued events and
-handlers** in [Phase 3](plans/03-behavior.md) is next.
+Work follows one numbered step at a time. **Step 056 — Connect the brain stage and random walks** in [Phase 3](plans/03-behavior.md) is next.
 
 1. Read the next unchecked step, its blueprint sections and the progress log.
    Inspect repository guidance and git status, preserving existing work.

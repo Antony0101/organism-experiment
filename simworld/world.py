@@ -9,7 +9,10 @@ from copy import deepcopy
 
 import numpy as np
 
+from .actions import ActionDef, ActionSystem, action_system, _energy_component, _add_energy
+
 from .ecs import INDEX_BITS, CommandBuffer, Entity, EntityAllocator
+from .events import EventBus, HandlerDef, on as on_decorator
 from .errors import (
     ConfigError, DuplicateNameError, MissingComponentError, NotAComponentError,
     SerializationError, SimWorldError, UnknownNameError, UnknownPrefabError,
@@ -80,10 +83,13 @@ class World:
         self.scheduler = Scheduler(self)
         self._systems = self.scheduler.systems
         self._current_module: str | None = None
+        self.events = EventBus(self)
+        self.actions = ActionSystem(self)
+        self._dying: set[int] = set()
         self._install_core()
 
     def _install_core(self) -> None:
-        """Install the available core services; brains/actions arrive in Phase 3."""
+        """Install spatial synchronization and scheduled action processing."""
         def sync(world):
             world.sync_spatial()
 
@@ -93,6 +99,7 @@ class World:
             self.add_system(SystemDef(
                 name, sync, stage=stage, order=order, module="core", reads=("Position",),
             ))
+        self.add_system(SystemDef("action_system", action_system, stage="act", module="core"))
 
     def sync_spatial(self) -> None:
         """Refresh bucket membership after direct Position-coordinate changes."""
@@ -204,12 +211,66 @@ class World:
         return registered
 
     def register(self, *objs):
-        """Explicitly register systems decorated outside a loading context."""
+        """Register definitions or system/event/action objects decorated outside a context."""
         for obj in objs:
-            if not isinstance(obj, SystemDef) and not hasattr(obj, "__sim_system__"):
-                raise TypeError("register() currently expects @system functions or SystemDef values.")
-            self.add_system(obj)
+            if isinstance(obj, SystemDef):
+                self.add_system(obj)
+            elif isinstance(obj, HandlerDef):
+                self.events.add_handler(obj)
+            elif isinstance(obj, ActionDef):
+                self.actions.register(obj)
+            else:
+                registered = False
+                if hasattr(obj, "__sim_system__"):
+                    self.add_system(obj)
+                    registered = True
+                for definition in getattr(obj, "__sim_handlers__", ()):
+                    self.events.add_handler(definition)
+                    registered = True
+                definition = getattr(obj, "__sim_action__", None)
+                if definition is not None:
+                    self.actions.register(definition)
+                    registered = True
+                if not registered:
+                    raise TypeError(
+                        "register() expects @system/@on/@action objects or SystemDef/HandlerDef/ActionDef values."
+                    )
         return self
+
+    def emit(self, name, **data) -> None:
+        """Queue an event for the next stage-boundary or explicit dispatch."""
+        self.events.emit(name, **data)
+
+    def act(self, entity, action) -> None:
+        """Submit action requests without executing them immediately."""
+        self.actions.submit(entity, action)
+
+    def get_energy(self, entity):
+        """Return the configured component's value, or None when absent."""
+        energy = _energy_component(self, entity)
+        return energy.value if energy is not None else None
+
+    def add_energy(self, entity, amount) -> None:
+        """Adjust configured energy, respecting an optional upper maximum."""
+        _add_energy(self, entity, amount)
+
+    def kill(self, entity, cause="unknown", **info) -> bool:
+        """Queue one death notification and despawn for a live entity this step."""
+        if not self.is_alive(entity) or entity in self._dying:
+            return False
+        self._dying.add(entity)
+        position = self.try_get(entity, "Position")
+        location = (position.x, position.y) if position is not None else None
+        self.emit("died", entity=entity, cause=cause, position=location, **info)
+        self.commands.despawn(entity)
+        return True
+
+    def on(self, event, *, order=0):
+        """Decorate and register a handler directly into this world."""
+        def decorate(fn):
+            with loading_into(self):
+                return on_decorator(event, order=order)(fn)
+        return decorate
 
     def system(self, *, stage="update", order=0, reads=(), writes=(), name=None, every=1):
         """Decorate and immediately register a system into this world."""
@@ -236,6 +297,7 @@ class World:
             self.scheduler.run_step()
             self.resources["time"] += step_dt
             self.resources["tick"] += 1
+            self._dying.clear()
         finally:
             self.resources["dt"] = previous_dt
 

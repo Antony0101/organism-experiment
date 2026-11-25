@@ -147,5 +147,5 @@ class Scheduler:
                     world.commands.apply(world)
                 finally:
                     self.timings[sd.name] = self.timings.get(sd.name, 0.0) + perf_counter() - started
-            # Phase 3 will dispatch stage events before this boundary flush.
+            world.events.dispatch()
             world.commands.apply(world)
