@@ -8,12 +8,12 @@ import json
 import operator
 from pathlib import Path
 import re
-from math import cos, sin, tau
+from math import cos, hypot, sin, tau
 import typing as t
 
 import numpy as np
 
-from .actions import Action, Consume, Custom, Move, MoveTo
+from .actions import Action, Consume, Custom, GoTo, Move, MoveTo
 from .errors import ConfigError, SerializationError, UnknownActionError, UnknownBrainError
 from .registry import Registry, component, prop
 
@@ -157,6 +157,32 @@ class SeekField(Policy):
             if scores[y, x] > max(here, 0) + self.min_signal:
                 return MoveTo(float(x0 + x + 0.5), float(y0 + y + 0.5))
         return RandomWalk().decide(world, entity)
+
+
+@brain("go_to")
+class GoToBrain(Policy):
+    """Request navigation, pausing failed searches until a retry tick."""
+
+    def __init__(self, x, y, arrive=0.1, retry=20):
+        super().__init__(x=x, y=y, arrive=arrive, retry=retry)
+        self.x, self.y, self.arrive, self.retry = x, y, arrive, retry
+        self.state, self._retry_at = "idle", 0
+
+    def decide(self, world, entity) -> Decision:
+        position = world.try_get(entity, "Position")
+        if position is None:
+            return None
+        if hypot(self.x - position.x, self.y - position.y) <= self.arrive:
+            self.state = "arrived"
+            return None
+        if world.tick < self._retry_at:
+            return None
+        if world.find_path(position, (self.x, self.y)) is None:
+            self.state = "no_path"
+            self._retry_at = world.tick + self.retry
+            return None
+        self.state = "moving"
+        return GoTo(self.x, self.y)
 
 
 @brain("callable")
@@ -352,4 +378,4 @@ def brain_system(world):
             world.actions.submit(entity, configuration.get_policy().decide(world, entity))
 
 
-__all__ = ["Decision", "Policy", "BRAINS", "BRAIN_FUNCTIONS", "brain", "brain_function", "make_policy", "Brain", "RandomWalk", "SeekField", "CallableBrain", "RuleBrain", "brain_system"]
+__all__ = ["Decision", "Policy", "BRAINS", "BRAIN_FUNCTIONS", "brain", "brain_function", "make_policy", "Brain", "RandomWalk", "SeekField", "GoToBrain", "CallableBrain", "RuleBrain", "brain_system"]

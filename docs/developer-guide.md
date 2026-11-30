@@ -1,9 +1,9 @@
 # simworld developer guide
 
 This guide explains how the current engine works and how to extend it. It covers
-package version **0.1.0**, with implementation **Steps 001–076 complete**, as of
-**26 November 2026**. The step number matters: the package version alone does not
-identify which parts of the blueprint have been built. Phases 1–3 have passed
+package version **0.1.0**, with implementation **Steps 001–086 complete**, as of
+**30 November 2026**. The step number matters: the package version alone does not
+identify which parts of the blueprint have been built. Phases 1–4 have passed
 their verification gates; the [ECS contracts](ecs-contracts.md) and
 [grid contracts](grid-contracts.md) record behavior and integration requirements
 for later phases.
@@ -1419,7 +1419,7 @@ and creates its scheduler, command buffer, event bus and action service. The
 scheduler receives the two sync systems, brain_system at decide/0 and
 action_system at act/0; event
 queues and handler lists start empty. Action definitions include the available
-core handlers; GoTo and Reproduce remain handlerless until later integrations.
+core handlers, including GoTo. Reproduce is installed by the reproduction module.
 
 | Setting | Default | Current use |
 | --- | --- | --- |
@@ -2029,9 +2029,26 @@ unless the layer object changes or the finder is explicitly invalidated.
 This makes raw array edits visible next tick. finder.invalidate() refreshes one
 finder immediately; invalidate_paths(world), imported from simworld.pathfinding,
 clears every existing finder for that world. Statistics remain cumulative.
-World.find_path and GoTo execution remain Step 077. The
+World.find_path uses the shared service. GoTo actions follow cell centers and then
+the exact goal; GoToBrain adds arrival tolerance, state and retry timing. The
 [pathfinding guide](pathfinding-guide.md) includes runnable examples and detailed
 search/cache contracts.
+
+## World persistence
+
+World.to_dict/from_dict and World.save/load delegate to simworld.serialization.
+Saves use the fixed v1 marker, preserve layer bytes and metadata, and retain
+allocator generations/free order, component-store insertion order, names,
+prefabs, module/system flags, clock, supported user resources and full RNG state.
+Restoration sets up definitions before data, then assigns saved RNG state and
+flags. Removed terrain and layers stay removed even if module setup creates them.
+
+Python definitions must already be registered. Components are saved by name;
+Brain.policy and pending action/event/command queues are omitted. Anonymous
+callable brains raise SerializationError. Saved plugin file paths never execute
+implicitly, and explicit plugin-directory loading remains unavailable until the
+plugin steps. The [persistence guide](persistence-guide.md) explains each field,
+restore ordering, executable examples and format limits.
 
 ## Scheduler execution
 
@@ -2381,6 +2398,8 @@ Use a focused file when changing one subsystem:
 | [test_registry.py](../tests/test_registry.py) | Ordered registration, duplicates, lookup and removal |
 | [test_components.py](../tests/test_components.py) | Component reflection, factories, redefinition and serialization |
 | [test_terrain.py](../tests/test_terrain.py) | Terrain identity/validation, layer preservation, sparse/undefined-id lookups, numeric property caches, masks and invalidation notifications |
+| [test_world_serialization.py](../tests/test_world_serialization.py) | V1 dictionary metadata, ordered stores, allocator/names, flags, RNG and malformed-data validation |
+| [test_world_files.py](../tests/test_world_files.py) | Plain/gzip UTF-8 files, World delegates, contextual errors and preservation after encoding failures |
 | [test_path_invalidation.py](../tests/test_path_invalidation.py) | Shared/custom finder lifetime, immediate API invalidation, next-tick checksums, layer replacement and complete cache refresh |
 | [test_layers.py](../tests/test_layers.py) | Scalar/vector allocation, dtype/defaults, coordinate access, bounded arithmetic, reductions, interpolation/gradients, windows, diffusion/decay, terrain-masked field evolution and missing layer lookups |
 | [test_core_components.py](../tests/test_core_components.py) | Built-in component defaults and metadata |
@@ -2465,8 +2484,8 @@ Run this integration coverage with the surrounding subsystem contracts:
 These checks passed without runtime changes in Step 042. Step 043 completed the
 Phase 2 gate with the accumulated suite and a saved PNG inspected at native and
 enlarged sizes. The grid contracts record the coordinate convention and the
-pathfinder integration still deferred to Steps 072–078. Actions and field
-scheduling have since been connected; route execution remains later work.
+pathfinder integration completed in Steps 072–078. Actions, field scheduling
+and automatic route execution are now connected.
 
 ### A practical extension workflow
 
@@ -2550,8 +2569,8 @@ additional effect of applying the decorator.
 
 The implementation contains the ECS foundations, World grid/spatial APIs,
 generation helpers, headless rendering/PNG output, stage-boundary event delivery,
-queued actions and policy registration through Step 076, including the passed
-Phase 3 gate, all six built-ins, independent path optimality checks and bounded
+queued actions and policy registration through Step 086, including the passed
+Phase 4 gate, all six built-ins, independent path optimality checks and bounded
 path caches with automatic terrain synchronization. The following boundaries
 are part of the current API behavior:
 
@@ -2567,13 +2586,14 @@ are part of the current API behavior:
 | World generation | Seeded value_noise, terrain painting and bounded passable-position sampling | Steps 037–039 complete |
 | Rendering | RGB/ASCII views and PNG encoding/file saving, including replacement-layer integration checks and the inspected milestone image | Steps 040–043 complete |
 | Events | Payloads, world-local FIFO delivery, specific/wildcard handlers, bounded dispatch, snapshots, module gates and World convenience methods | Steps 044–045 complete |
-| Actions and brains | Queued actions, automatic random walk/field seeking, callable adapters, declarative rules and lazy caches; Phase 3 gate passed | Through Step 061; GoTo remains Steps 077–078 |
-| Extension modules | All six built-ins, energy/diet/attack effects, age mortality, inherited mutation and capped automatic reproduction | Steps 062–071 complete; introspection/demo/gate remain |
-| Pathfinding | Grid costs, deterministic A*, independent Dijkstra agreement, bounded caches, weak shared service and automatic terrain invalidation | Steps 072–076 complete; GoTo remains 077–078 |
-| Full world persistence, plugins, configuration loading | Not implemented; component and allocator conversion already exist | Phase 5 |
+| Actions and brains | Queued actions, automatic random walk/field seeking, callable adapters, declarative rules and lazy caches; Phase 3 gate passed | Through Step 078, including GoTo |
+| Extension modules | All six built-ins, energy/diet/attack effects, age mortality, inherited mutation and capped automatic reproduction | Steps 062–081 complete, including introspection/demo/gate |
+| Pathfinding | Grid costs, deterministic A*, independent Dijkstra agreement, bounded caches, weak shared service and automatic terrain invalidation | Steps 072–078 complete |
+| World persistence | Version 1 dictionaries, JSON/gzip, validated arrays, allocator/order/RNG restoration | Steps 082–086 complete; tick-25 continuation verified through tick 100 |
+| Plugins and configuration loading | Not implemented | Later Phase 5 steps |
 | Editor and GUI | Package placeholders only | Later editor phases |
 
-For exact remaining tasks, use [Phase 4](../plans/04-modules-pathfinding.md) and the
+For exact remaining tasks, use [Phase 5](../plans/05-persistence-plugins.md) and the
 [plan index](../plans/README.md). [BLUEPRINT.md](../BLUEPRINT.md) describes the
 intended complete engine; [progress.md](../plans/progress.md) records what has
 actually been implemented and checked in this repository.

@@ -75,7 +75,7 @@ def test_bad_action_or_delegation_names_and_arguments_raise_config_errors(spec):
         policy.decide(world, world.spawn())
 
 
-def test_function_custom_actions_construct_payloads_and_goto_remains_unavailable():
+def test_function_custom_actions_construct_payloads_and_goto_is_submitted():
     world = World()
     world.actions.register(ActionDef('remember', lambda w, e, a: w.resources.update(value=a.value), cls=Custom))
     entity = world.spawn()
@@ -84,5 +84,6 @@ def test_function_custom_actions_construct_payloads_and_goto_remains_unavailable
     world.step()
     assert world.resources['value'] == 7
     requests = make_policy('rule', rules=[{'do': {'action': 'GoTo', 'x': 2, 'y': 3}}]).decide(world, entity)
-    with pytest.raises(ActionError, match='handler'):
-        world.act(entity, requests)
+    world.act(entity, requests)
+    world.step()
+    assert world.actions.rejected['go_to', 'blocked'] == 1  # Entity has no Position.

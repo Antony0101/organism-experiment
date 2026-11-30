@@ -10,7 +10,7 @@ a scene editor planned for later phases.
 
 ## Project status
 
-**Steps 001–076 of 194 are complete. The Phase 0–3 gates have passed.** The current
+**Steps 001–086 of 194 are complete. The Phase 0–4 gates have passed.** The current
 engine supports entities, components, scheduling, deferred
 commands, queued events and stage-boundary dispatch, grids, terrain, spatial
 queries, seeded world generation and headless rendering. Queued actions now
@@ -24,8 +24,9 @@ inspected.
 
 Event handlers run at stage boundaries; emitting an event only queues it.
 The [behavior guide](docs/behavior-guide.md) explains action processing and policy
-configuration with runnable examples. GoTo routing,
-complete world persistence, plugins and the editor remain planned.
+configuration with runnable examples. GoTo navigation and world introspection
+are available. Worlds support JSON/gzip persistence; plugin loading,
+configuration recipes and the editor remain planned.
 The declared `simworld-editor` entry point cannot launch yet. Worlds default to
 `modules=()`; opt into extensions with constructor modules or `world.use(...)`.
 
@@ -38,6 +39,7 @@ The declared `simworld-editor` entry point cannot launch yet. Worlds default to
 - [Use brains and modules](#use-brains-and-modules)
 - [Generate terrain and save an image](#generate-terrain-and-save-an-image)
 - [Find grid paths](#find-grid-paths)
+- [Save and restore a world](#save-and-restore-a-world)
 - [Available features](#available-features)
 - [Run the checks](#run-the-checks)
 - [Documentation](#documentation)
@@ -237,7 +239,7 @@ Pillow, pygame or Dear PyGui.
 
 PathFinder returns grid-cell routes and reuses cached suffixes for entities
 further along a path. A* respects terrain costs, blocked cells and diagonal corner
-constraints. Entity navigation connects in Steps 077–078.
+constraints. GoTo actions and brains use these routes for automatic navigation.
 
 <!-- run -->
 ```python
@@ -264,21 +266,72 @@ in the next tick; call `finder.invalidate()` to use such an edit immediately. Th
 [pathfinding guide](docs/pathfinding-guide.md) explains costs, search limits,
 cache ownership and the independent optimality checks.
 
+For automatic navigation, attach a GoToBrain through Brain:
+
+<!-- run -->
+```python
+from simworld import Brain, GoToBrain, Position, World
+
+world = World(6, 3)
+entity = world.spawn(Position(0.5, 1.5), Brain.of(GoToBrain(4.5, 1.5)))
+world.run(8)
+assert world.get(entity, Position) == Position(4.5, 1.5)
+assert world.get(entity, Brain).get_policy().state == "arrived"
+```
+
+To run the ecosystem example with periodic statistics and PNG frames:
+
+```bash
+.venv/bin/python examples/demo_water_mud.py --steps 1000 --size 20 --organisms 8 --max-population 12 --seed 7 --out out
+```
+
+The builder defaults to a 200×200 world with 300 organisms. The smaller command
+above is the verified 1,000-tick exercise. `world.describe()` prints a data and
+registration inventory; `world.describe_data()` returns that inventory as a dict.
+
+## Save and restore a world
+
+Save after a completed tick to preserve entity ids, layer data, component order
+and random-generator state. The `.gz` suffix selects compressed JSON.
+
+<!-- run -->
+```python
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from simworld import Brain, Position, World
+
+world = World(8, 5, seed=7)
+entity = world.spawn(Position(3.5, 2.5), Brain.of("random_walk"), name="walker")
+world.run(5)
+with TemporaryDirectory() as directory:
+    path = world.save(Path(directory) / "world.json.gz")
+    restored = World.load(path)
+assert restored.entity("walker") == entity
+world.run(10)
+restored.run(10)
+assert world.to_dict() == restored.to_dict()
+```
+
+The [persistence guide](docs/persistence-guide.md) explains the format, registered
+code requirements and runtime state excluded from a save. Named callable brains
+are supported; anonymous callable brains raise SerializationError.
+
 ## Available features
 
 | Area | Implemented behavior |
 | --- | --- |
 | Entities and components | Generation-checked ids, spawn/despawn, component registration/reflection/serialization, access and mutation, queries/counts, names and prefab templates |
 | Scheduling | System registration, ordered stages, enable/disable flags, every-N execution, profiling, World step/run loops and deferred structural commands |
-| Actions and brains | Seeded action ordering, movement, resources, attack events, custom handlers and scheduled random-walk, field-seeking, callable and rule policies |
+| Actions and brains | Seeded action ordering, movement, resources, attack events, custom handlers and scheduled random-walk, field-seeking, GoTo, callable and rule policies |
 | Extension modules | All six built-ins; field evolution, energy/diet/attack effects, ageing, automatic reproduction, mutation and population caps; per-world options/enablement |
-| Pathfinding | Deterministic A*, terrain-weighted costs, no corner cutting, independent Dijkstra verification, bounded route/failure caches, suffix reuse and automatic terrain invalidation |
+| Pathfinding | Deterministic A*, terrain-weighted costs, no corner cutting, independent Dijkstra verification, bounded route/failure caches, suffix reuse, automatic terrain invalidation and GoTo navigation |
 | Events | Payload attribute access, FIFO delivery, specific/wildcard handlers, stable ordering, bounded chained emissions and stage-boundary command flushing |
 | Layers | Typed scalar/vector grids, bounds and clamping, add/take, reductions, bilinear sampling, gradients, window views, neighborhoods, masked diffusion and decay |
 | Terrain | Name/id definitions, painting, costs/passability, numeric property grids, masks and metadata refresh |
 | Spatial queries | Bucket indexing, nearby queries with component filters/distances, lifecycle updates and scheduled Position synchronization |
 | World generation | Seeded value noise, terrain bands, ellipse painting and bounded passable-position sampling |
 | Rendering | RGB arrays, ASCII maps, field overlays, entity markers, scaling and PNG encoding/file output |
+| Persistence | Version 1 world dictionaries, UTF-8 JSON/gzip files, allocator/store/RNG restoration and validated array payloads |
 
 Import World, Position, Appearance, Brain, Mover, Energy, Metabolism, Age, Genome,
 Reproduction, BUILTIN_MODULES, PathFinder, the policies, action requests,
@@ -313,6 +366,7 @@ in tests/conftest.py with the blueprint's terrain definitions.
 | --- | --- |
 | [Developer guide](docs/developer-guide.md) | Architecture, runnable examples, API behavior, internal data flow and implementation limits |
 | [Behavior guide](docs/behavior-guide.md) | Actions, automatic policies, declarative rules, module loading and field updates |
+| [Persistence guide](docs/persistence-guide.md) | Save/load APIs, v1 data layout, exact continuation, registered code and format boundaries |
 | [Pathfinding guide](docs/pathfinding-guide.md) | Grid costs, A*, independent optimality checks, cache behavior and current invalidation boundary |
 | [ECS contracts](docs/ecs-contracts.md) | Entity ids, component data, ordering, scheduling and later integration requirements |
 | [Grid contracts](docs/grid-contracts.md) | Coordinates, field evolution, terrain edits, spatial synchronization and the reproducible PNG milestone |
@@ -327,6 +381,7 @@ simworld/         Engine implementation and public API
   modules/        Extension loading and all six built-in simulation modules
   editor/         Package reserved for the headless editor and GUI
 tests/            Fixtures, behavior checks and executable README examples
+examples/         Ecosystem builder and headless statistics/PNG demo
 docs/             Developer guide, contracts and milestone artifacts
 plans/            Sequential implementation steps and progress evidence
 BLUEPRINT.md      Specification for the intended complete project
@@ -340,7 +395,7 @@ execution and cross-platform GUI support remain future verification work.
 
 ## Development workflow
 
-Work follows one numbered step at a time. **Step 077 — Implement GoTo action execution** in [Phase 4](plans/04-modules-pathfinding.md) is next.
+Work follows one numbered step at a time. **Step 087 — Expose plugin definition helpers** in [Phase 5](plans/05-persistence-plugins.md) is next.
 
 1. Read the next unchecked step, its blueprint sections and the progress log.
    Inspect repository guidance and git status, preserving existing work.

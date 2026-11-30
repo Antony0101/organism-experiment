@@ -20,7 +20,7 @@ from .errors import (
     UnknownModuleError,
 )
 from .modules.base import ModuleState, resolve_module
-from .registry import component_from_dict, component_name, loading_into
+from .registry import COMPONENTS, component_from_dict, component_name, loading_into
 from .layers import Layer, LayerStore
 from .spatial import SpatialHash
 from .systems import Scheduler, SystemDef, system as system_decorator
@@ -162,6 +162,62 @@ class World:
     def disable_module(self, name) -> None:
         self.enable_module(name, False)
 
+    def describe_data(self) -> dict:
+        """Return a detached inventory of data and ordered registrations."""
+        return deepcopy({
+            "size": [self.width, self.height], "tick": self.tick,
+            "time": self.time, "entities": self.count(),
+            "layers": [{"name": layer.name, "dtype": layer.dtype.str,
+                        "shape": list(layer.data.shape), "kind": layer.kind,
+                        "props": layer.props} for layer in self.layers.values()],
+            "terrains": [terrain.to_dict() for terrain in self.terrains.by_id.values()],
+            "components": [{"name": name, "count": len(self._stores.get(name, {})),
+                            "category": info.category, "doc": info.doc,
+                            "fields": [dc.asdict(field) for field in info.fields]}
+                           for name, info in COMPONENTS.items()],
+            "systems": [{key: getattr(sd, key) for key in
+                         ("name", "stage", "order", "base_order", "reads", "writes",
+                          "module", "enabled", "every", "doc")}
+                        for sd in self.scheduler.ordered()],
+            "handlers": [{key: getattr(hd, key) for key in
+                          ("event", "name", "order", "module")}
+                         for handlers in self.events.handlers.values() for hd in handlers],
+            "actions": [{"name": ad.name, "module": ad.module, "doc": ad.doc,
+                         "handler": ad.handler is not None,
+                         "cost": "callable" if callable(ad.cost) else ad.cost}
+                        for ad in self.actions.defs.values()],
+            "modules": [dc.asdict(state) for state in self.modules.values()],
+            "prefabs": self._prefabs,
+        })
+
+    def describe(self) -> str:
+        """Render the world inventory as readable, indented text."""
+        import json
+
+        return json.dumps(self.describe_data(), indent=2, default=str)
+
+    def to_dict(self):
+        """Capture the version 1 world data format."""
+        from .serialization import world_to_dict
+        return world_to_dict(self)
+
+    @classmethod
+    def from_dict(cls, data, plugins=()):
+        """Restore registered definitions and ordered data from a world dictionary."""
+        from .serialization import world_from_dict
+        return world_from_dict(data, plugins=plugins)
+
+    def save(self, path):
+        """Save UTF-8 JSON, using gzip for a .gz suffix."""
+        from .serialization import save_world
+        return save_world(self, path)
+
+    @classmethod
+    def load(cls, path, plugins=()):
+        """Load a saved world without executing saved plugin paths."""
+        from .serialization import load_world
+        return load_world(path, plugins=plugins)
+
     def sync_spatial(self) -> None:
         """Refresh bucket membership after direct Position-coordinate changes."""
         self.spatial.sync(self._stores.get("Position", {}))
@@ -254,6 +310,12 @@ class World:
         from .pathfinding import invalidate_paths
 
         invalidate_paths(self)
+
+    def find_path(self, start, goal):
+        """Return a cached grid route between coordinates or Position values."""
+        from .pathfinding import get_pathfinder
+
+        return get_pathfinder(self).find(start, goal)
 
     def add_system(self, fn_or_SystemDef, **overrides) -> SystemDef:
         """Register a world-owned copy of a definition or function's metadata."""

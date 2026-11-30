@@ -43,8 +43,9 @@ clamps afterward; call clamp explicitly when needed.
 Layer metadata includes name, dtype, default, trailing shape, min/max, decay and
 diffusion rates, color, tooltip, kind and arbitrary props. World fields also
 store regrow, regrow_by and diffuse_on in props. Replacement uses the new
-definition's metadata. Existing metadata must remain meaningful when Phase 5
-adds world persistence; a complete world file format is not implemented yet.
+definition's metadata. Steps 082–085 preserve these properties in version 1
+world dictionaries and JSON/gzip files; array dtype and complete shape are
+validated during restoration. See the [persistence guide](persistence-guide.md).
 
 Worlds with `modules=()` run core spatial synchronization, brain decisions and
 action processing. They do not automatically decay, diffuse or regrow fields.
@@ -78,7 +79,7 @@ finder computes them at most once per tick unless the layer identity changes
 or it is explicitly invalidated. Call finder.invalidate() for one finder or
 invalidate_paths(world) for all finders to use raw edits immediately. Unchanged
 fingerprints retain cached data and statistics remain cumulative. Steps 072–076
-provide these services; route execution remains Step 077. See the
+provide these services; Step 077 connects route execution and Step 078 adds GoToBrain. See the
 [pathfinding guide](pathfinding-guide.md) for the currently usable APIs.
 
 ## Spatial ordering and synchronization

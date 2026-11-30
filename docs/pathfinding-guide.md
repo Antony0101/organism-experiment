@@ -3,7 +3,7 @@
 This guide records the available pathfinding contracts in implementation order.
 Later sections extend earlier ones.
 
-## Current API through Step 076
+## Current API through Step 081
 
 Use astar for a single grid search and get_pathfinder(world) for repeated requests
 through a shared PathFinder. Routes are lists of integer (x,y) cells, including start and goal. Position
@@ -54,8 +54,10 @@ directly when you need an independent cache with different capacity, diagonal
 defaults or a search budget. These custom instances also receive terrain change
 notifications and are tracked weakly so they can be collected independently.
 Creating a finder does not allocate terrain or build path grids. Calling a
-finder after its world has been collected raises ReferenceError. World.find_path,
-route execution and GoToBrain remain Steps 077–078.
+finder after its world has been collected raises ReferenceError. World.find_path
+uses that world's shared finder. The public find_path helper also accepts
+diagonal and max_nodes options. A non-None node budget performs an independent
+search, so a budget failure cannot poison the shared cache.
 
 Successful routes are indexed by goal and diagonal mode. A request starting on
 one of those routes can use its suffix without a search. Hits refresh LRU order;
@@ -136,6 +138,35 @@ assert finder.find((0, 0), (2, 0)) == original
 assert finder.stats.invalidations == 2
 ```
 
+## Navigation actions and brains
+
+GoTo(x, y) requests one movement step along a cached route. Intermediate targets
+are the next cell's center. Once the entity is inside the goal cell, it heads
+toward the exact requested coordinates. It uses the existing terrain speed,
+sliding, bounds and distance-energy rules. An unreachable goal rejects with
+"no path"; an entity already within 1e-9 rejects with "arrived". Rejected actions
+pay no energy.
+
+GoToBrain(x, y, arrive=0.1, retry=20), also registered as "go_to", submits these
+actions automatically. Its state starts as idle, becomes moving while a route
+exists, arrived within the configured distance, or no_path after a failed search.
+A failure suppresses further requests until tick + retry, even if terrain opens
+sooner. Arrival is checked before that wait; a missing Position returns None.
+Decisions leave Position unchanged; movement happens in the act stage.
+
+```python
+from simworld import Brain, GoToBrain, Position, World
+
+world = World(6, 3)
+entity = world.spawn(Position(0.5, 1.5), Brain.of(GoToBrain(4.5, 1.5)))
+world.run(8)
+assert world.get(entity, Position) == Position(4.5, 1.5)
+assert world.get(entity, Brain).get_policy().state == "arrived"
+```
+
+The policy cache is runtime state. Changing Brain.kind or params does not rebuild
+an existing policy; assign policy = None when an explicit rebuild is intended.
+
 ## Independent correctness evidence
 
 The tests compare A* with an exhaustive O(V²) Dijkstra oracle. The oracle scans
@@ -196,3 +227,15 @@ newly searched lists are shared with the cache and suffix results are slices. At
 075 terrain changes require explicit invalidate; the weak per-world service and
 automatic hooks/checksums are Step 076, and World.find_path/GoTo execution remain Step
 077.
+
+## Step 076 — Invalidate paths after terrain changes
+
+get_pathfinder(world) supplies a lazy, weakly owned shared finder. Terrain API
+notifications invalidate shared and custom finders immediately, including grids,
+successful routes, goal indexes and failed pairs. Raw terrain writes are detected
+by a shape/checksum/table/dimension fingerprint on the first query next tick.
+Layer identity changes trigger a check within the same tick. Unchanged
+fingerprints preserve cached data; explicit invalidate() or invalidate_paths(world)
+forces a refresh without resetting cumulative statistics. Automatic hooks do not
+allocate a service for worlds without finders. World.find_path and GoTo execution
+remain Step 077.

@@ -115,7 +115,7 @@ class ActionSystem:
         self.rejected: Counter[tuple[str, str]] = Counter()
         for cls in (Move, MoveTo, GoTo, Consume, Emit, Attack, Reproduce):
             self.register(ActionDef(cls.kind, cls=cls))
-        for kind in ("move", "move_to"):
+        for kind in ("move", "move_to", "go_to"):
             self.set_handler(kind, _move, cost=_move_cost)
         self.set_handler("consume", _consume)
         self.set_handler("emit", _emit)
@@ -145,6 +145,8 @@ class ActionSystem:
 
     def set_handler(self, kind, handler, *, cost=None, validate=None) -> None:
         definition = self.get(kind)
+        if self._world._current_module is not None:
+            definition.module = self._world._current_module
         definition.handler = handler
         if cost is not None:
             definition.cost = cost
@@ -284,11 +286,19 @@ def plan_move(world, entity, dx, dy):
 
 
 def _movement_plan(world, entity, act):
-    if act.kind == "move_to":
+    if act.kind in ("move_to", "go_to"):
         position = world.try_get(entity, "Position")
         if position is None:
             raise ActionRejected("blocked")
-        dx, dy = act.x - position.x, act.y - position.y
+        target = act.x, act.y
+        if act.kind == "go_to":
+            from .pathfinding import next_target
+            if hypot(act.x - position.x, act.y - position.y) <= 1e-9:
+                raise ActionRejected("arrived")
+            target = next_target(world.find_path(position, target), target)
+            if target is None:
+                raise ActionRejected("no path")
+        dx, dy = target[0] - position.x, target[1] - position.y
     else:
         dx, dy = act.dx, act.dy
     plan = plan_move(world, entity, dx, dy)

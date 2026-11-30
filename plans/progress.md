@@ -1434,3 +1434,203 @@ Tests first: 7 failed because PathFinder was missing. Focused cache checks: 7 pa
 - Preserved all **81 baseline paths** and their unrelated changes. This batch is
   confined to **26 expected changed/new paths**; the Git index is unchanged and
   `git diff --check` passes. No commit, push or publication was performed.
+
+## Step 076 — Invalidate paths after terrain changes
+
+**Status:** complete. **Date:** 2026-11-30. **Next:** Step 077 — Implement GoTo action execution.
+
+Added get_pathfinder(world), backed by a WeakKeyDictionary, and
+invalidate_paths(world). Connected World._paths_changed to immediate cache
+invalidation. Each finder now checks a tick/layer-identity marker before
+fingerprinting terrain shape, Adler-32 checksum, movement-cost/passability tables
+and world dimensions. Changed fingerprints clear grids, successful paths, goal
+indexes and failed pairs; unchanged fingerprints retain them. Explicit
+invalidation resets the marker and retains cumulative statistics. The service
+does not allocate terrain or build grids before use, and terrain notifications
+do not create an unused finder.
+
+Custom PathFinder instances also receive API notifications through per-world weak
+sets. This preserves automatic invalidation for the existing constructor API,
+including multiple independently configured finders, without retaining either
+the custom finders or their worlds. Raw writes are visible on the first query
+next tick, or immediately after explicit invalidation. Direct terrain layer
+insertion/replacement/removal is noticed on the next query even within a tick.
+
+Scope: simworld/pathfinding.py, simworld/world.py and simworld/__init__.py;
+tests/test_path_invalidation.py and the manual-invalidation fixture in
+tests/test_path_cache.py; README.md, the developer/behavior/grid/pathfinding
+guides, and the phase plan/index/progress record. World.find_path, next_target,
+the go_to action handler and GoToBrain remain later steps.
+
+Verification:
+
+- Tests first: `.venv/bin/python -m pytest tests/test_path_invalidation.py -q`
+  produced **17 expected failures**, because the shared service and explicit
+  world invalidation API were absent. Added two review cases for noncontiguous
+  terrain arrays and changed unit-grid dimensions, bringing the new checks to 19.
+- Adjusted the older explicit-invalidation test to define ground before creating
+  terrain and then make a raw edit, so it continues to isolate one manual
+  invalidation. The intermediate fixture failure exposed the lazy terrain
+  default (the lowest registered id); the corrected fixture preserves the
+  original route and statistics assertions. Corrected the dimensions check to
+  update world.settings.width because World.width is a read-only property.
+- Focused path verification:
+  `.venv/bin/python -m pytest tests/test_path_invalidation.py tests/test_path_cache.py tests/test_path_costs.py tests/test_astar.py tests/test_path_optimality.py -o addopts='' -q`
+  — **88 passed in 0.43s**. Checks cover immediate set/fill/replacement and
+  definition/removal invalidation, cached failure recovery, cost changes,
+  next-tick raw edits, one checksum per tick during ordinary queries, forced
+  same-tick refresh, unchanged-grid reuse, shape changes, weak lifetimes,
+  independent custom finders and unused-service laziness.
+- Full regression in the refreshed environment:
+  `.venv/bin/python -m pytest tests -o addopts='' -q`
+  — **826 passed in 4.68s**, Python 3.12.3, NumPy 2.5.4, pytest 9.2.0 on Linux.
+- Ran every Python documentation example in a fresh process and temporary
+  working directory: **49 passed** (README 6, developer guide 32, grid contracts
+  1, behavior guide 7, pathfinding guide 3). All **172 local documentation links
+  and anchors** resolve.
+
+Reviewed the cache lifecycle and kept the scope at Step 076. No later path
+execution or policy behavior was implemented. Phase 4 remains in progress.
+
+## Step 077 — Implement GoTo action execution
+
+**Status:** complete. **Date:** 2026-11-30. **Next:** Step 078 — Implement stateful GoTo brains.
+
+Added cached World.find_path, public find_path/next_target and GoTo execution through the existing movement planner and cost pipeline. Updated the earlier rule-action deferral test now that requests are executable.
+
+Tests first: 6 failed because navigation was absent. Focused command: .venv/bin/python -m pytest tests/test_goto_actions.py tests/test_movement_actions.py tests/test_rule_actions.py tests/test_actions.py -o addopts="" -q — 61 passed. Verified wall detours, exact goals, route reuse, separate node budgets, arrived/no-path rejection and success-only distance costs.
+
+Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Step 078 — Implement stateful GoTo brains
+
+**Status:** complete. **Date:** 2026-11-30. **Next:** Step 079 — Complete module introspection and ownership.
+
+Added registered/exported GoToBrain with idle, moving, arrived and no_path states, arrival tolerance and tick-based retries. Decisions return GoTo requests without changing Position.
+
+Tests first: 4 failed for the missing policy. Focused navigation/brain/rule command: 23 passed. Checked retry suppression after terrain becomes passable, arrival before retry, missing Position, seeded automatic navigation and unchanged RNG state.
+
+Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Step 079 — Complete module introspection and ownership
+
+**Status:** complete. **Date:** 2026-11-30. **Next:** Step 080 — Build and exercise the ecosystem demo.
+
+Added detached World.describe_data inventories and readable describe output for dimensions, clock, population, layers, terrains, component counts/fields, execution-ordered systems, handlers, actions, modules and prefabs. Existing registration ownership is exposed without sharing flags between worlds.
+
+Tests first: 2 failed for absent introspection. Focused describe/module/system/event tests: 57 passed. Verified ordered disabled systems, all inventory groups, detached options and independent system/handler/action ownership across two worlds.
+
+Reviewed before advancing; no later numbered feature was implemented in this step.
+
+Step 079 review follow-up: a focused regression first failed because set_handler
+inside module setup retained owner=None. It now records the active module, so
+introspection and disabled-module action gating agree. Describe/module/action/
+reproduction-state verification: 47 passed; the new case also checks that a
+replaced handler cannot execute after its module is disabled.
+
+## Step 080 — Build and exercise the ecosystem demo
+
+**Status:** complete. **Date:** 2026-11-30. **Next:** Step 081 — Verify the modules and pathfinding milestone.
+
+Added the exact §13.2 ecosystem builder and a headless CLI with periodic statistics/PNG frames, plus size/organism/seed/population-cap controls. Domain names remain in example data rather than core modules.
+
+Tests first: collection failed because examples/demo_water_mud.py did not exist. Focused demo verification: 5 passed in 2.16s after correcting two test assumptions about prefabs access and cap timing. The 1000-tick invariant run ended with 12 entities, peak12/cap12 and 48 births; all positions bounded and energy/fields finite (1.080s). CLI: .venv/bin/python examples/demo_water_mud.py --steps 1000 --size 20 --organisms 8 --max-population 12 --seed 7 --out /tmp/simworld-ecosystem-step080 — exit0, real1.498s; final tick1000/pop12/mean_energy44.084/mean_speed_gene1.227/food774.712. Verified generated PNG pixels, exact blueprint definitions and seeded independent builders.
+
+Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Step 081 — Verify the modules and pathfinding milestone
+
+**Status:** complete. **Date:** 2026-11-30. **Next:** Step 082 — Encode layer arrays for JSON.
+
+Closed the Phase 4 gate: all six modules, ownership/introspection, GoTo action/policy, cached A* and independent oracle are implemented. Phase 3 GoTo deferrals are now closed; the ecosystem CLI and bounded 1000-step exercise pass.
+
+Verification-only step: .venv/bin/python -m pytest tests -o addopts="" -q — 844 passed in 6.04s. This includes independent Dijkstra agreement, route invalidation, automatic navigation/retries, reproduction caps, module-disable/ownership checks, frozen built-in order and system names/stages, and five demo checks. Step080 records the exact 1000-tick CLI command/output. git diff --check passes. No large-scale pathfinding benchmark or GUI claim is made.
+
+Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Step 082 — Encode layer arrays for JSON
+
+**Status:** complete. **Date:** 2026-11-30. **Next:** Step 083 — Serialize a complete world dictionary.
+
+Added v1 array encoding/decoding using dtype.str, complete shape, zlib level3 and base64 text. Decoding validates payloads and returns independent writable storage; object, structured and zero-itemsize dtypes fail clearly because v1 cannot preserve them.
+
+Tests first: collection failed because simworld.serialization was absent. Array tests: 40 passed in0.27s; combined array/layer/resource/world-grid checks:174 passed. Covered scalar/vector/endian/noncontiguous/empty/zero-dimensional arrays, exact signed-zero/NaN bytes, independent standard-library payloads and malformed dtype/base64/zlib/shape/byte counts.
+
+Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Step 083 — Serialize a complete world dictionary
+
+**Status:** complete. **Date:** 2026-11-30. **Next:** Step 084 — Restore a world in dependency order.
+
+Added world_to_dict with exact ordered v1 keys, module options/flags, terrains and full layer metadata, allocator/names, insertion-ordered stores, prefabs, resource clock and RNG. JSON conversion keeps large integer state intact; Brain.policy is omitted and unsupported user resources are skipped.
+
+Tests first: 2 failed for missing world_to_dict. Focused world-dictionary/array/component/brain verification:70 passed after correcting a test that called the prefabs property. Checked exact schema order, JSON encoding, nonnative vector metadata, terrain sorting, separate resource dt, store order, lazy policy omission, skipped resources, large PCG64 integers, detached state and unchanged RNG.
+
+Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Step 084 — Restore a world in dependency order
+
+**Status:** complete. **Date:** 2026-11-30. **Next:** Step 085 — Add JSON and gzip file persistence.
+
+Added dependency-ordered world restoration: settings/modules, authoritative saved terrain/layers, prefabs/allocator, directly inserted ordered components, spatial/names/clock/resources/RNG, then flags. Validates allocator accounting, ids/names/duplicate rows, collection schemas and layer dtype/full shape. Unknown components include plugin guidance; saved plugin paths execute no code.
+
+Tests first:22 failed for absent restoration. Review added 7 failing cases for setup defaults and malformed containers, plus1 failing enabled-system/default regression; all were fixed before completion. Final focused world/array/allocator/module checks:134 passed. Verified exact normalized roundtrip, writable independent bytes, query order, future allocation/RNG, empty named entities, absent definitions and authoritative saved system flags. Plugin-directory execution remains unavailable until the later plugin steps; implicit core is excluded per exact v1 convention.
+
+Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Step 085 — Add JSON and gzip file persistence
+
+**Status:** complete. **Date:** 2026-11-30. **Next:** Step 086 — Prove exact simulation continuation.
+
+Added compact UTF-8 JSON and gzip save/load functions, parent creation, contextual file errors and World to_dict/from_dict/save/load delegates. Encoding completes before an existing save is opened.
+
+Tests first:9 failed for absent file helpers/delegates,4 marker/version checks already passed. Focused persistence checks:85 passed. Verified plain/gzip equivalence, Unicode, nested paths, malformed/truncated/invalid-UTF8 files, missing files, strict markers/versions, World delegation and preservation of an existing file when encoding fails.
+
+Reviewed before advancing; no later numbered feature was implemented in this step.
+
+Step 085 review follow-up: two plain/gzip regressions reproduced existing-file
+truncation when a JSON string contained a lone surrogate. UTF-8 encoding is now
+validated before directories or the destination are touched. All 87 focused
+array/dictionary/file checks pass, including preservation of existing bytes on
+both JSON conversion and Unicode encoding failures.
+
+## Step 086 — Prove exact simulation continuation
+
+**Status:** complete. **Date:** 2026-11-30. **Next:** Step 087 — Expose plugin definition helpers.
+
+Added the exact §9.3 build/snapshot helpers and strong continuation proofs. Saves at tick25 resume through tick100 with matching complete serialized state, raw layer bytes, allocator/ids, store order and RNG, including births and age mortality. Added stale-slot reuse, registered/anonymous callable and reachable GoTo continuation coverage.
+
+Verification-only step: first focused run passed,7 tests in2.49s; root rerun7 passed in2.22s. Plain and gzip checkpoints agree at25/26/40/60/80/100. Anonymous callable saves produce no new file/directory and do not overwrite existing files. Full accumulated suite: .venv/bin/python -m pytest tests -o addopts="" -q — 940 passed in7.75s. pip --no-cache-dir check reports no broken requirements. Runtime policy caches/retry internals remain excluded by the fixed v1 format.
+
+Reviewed before advancing; no later numbered feature was implemented in this step.
+
+### Sequential batch verification — Steps 077–086
+
+- Completed and recorded each step before starting its successor. Phase 4 passed
+  at Step 081; Phase 5 remains in progress with Step 087 next. Exactly **86/194**
+  boxes are checked, and all ten new completion entries are present.
+- Added cached GoTo execution and retrying navigation policies, ownership-aware
+  introspection, the exact ecosystem builder/CLI, v1 array/world conversion,
+  dependency-ordered restoration, JSON/gzip persistence and strong continuation
+  proofs. Review regressions fixed module ownership, removed setup definitions,
+  enabled-system defaults and failed UTF-8 encoding before final verification.
+- Final full suite: `.venv/bin/python -m pytest tests -o addopts='' -q` —
+  **940 passed in 7.75s**. Focused continuation rerun: **7 passed in 2.22s**.
+  Environment: Python 3.12.3, NumPy 2.5.4, pytest 9.2.0 on Linux.
+  `.venv/bin/python -m pip --no-cache-dir check` reports no broken requirements.
+- Exact continuation is checked for both JSON/gzip at ticks 25, 26, 40, 60, 80
+  and 100, including births and initial-generation mortality. Registered callable
+  and reachable moving/arrived GoTo worlds also continue identically. Runtime
+  queues/policy caches and the implicit core module flag remain excluded by v1;
+  the new persistence guide records these format boundaries.
+- `.venv/bin/python /tmp/verify_077_086_docs.py` checks each Python documentation
+  block in a fresh process/temporary directory: **54 examples passed** (README8,
+  developer32, grid1, behavior7, pathfinding4, persistence2). All **182 local
+  links/anchors** resolve. The public README now has eight runnable examples.
+- The 1000-tick ecosystem exercise and exact CLI output are recorded at Step 080.
+  Core modules contain no water/nutrient domain-name coupling. No GUI or
+  large-scale pathfinding/persistence performance claim is made.
+- Reviewed the **26 expected changed/new paths**, preserved all **97 baseline
+  files** and their unrelated changes, and confirmed the Git index is unchanged.
+  New-file whitespace review and `git diff --check` pass. No dependency, commit,
+  push or publication was added. Plugin execution and configuration remain pending.

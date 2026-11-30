@@ -6,35 +6,35 @@ Steps **082–101** (20 steps). Source: [BLUEPRINT.md](../BLUEPRINT.md), §§5.1
 
 **Phase exit gate:** World continuation survives save/load, plugins reload with rollback, and data-driven configs reproduce seeded worlds.
 
-All steps are planned and unstarted. Check a box only after implementing its change and satisfying its verification. Each numbered item is one implementation session, including its focused tests and review.
+Steps 082–086 are complete; Steps 087–101 are unstarted. Check a box only after implementing its change and satisfying its verification. Each numbered item is one implementation session, including its focused tests and review.
 
 ### Step 082 — Encode layer arrays for JSON
 
-- [ ] **Change:** Add serialization.py array encoding/decoding with dtype.str, full shape, zlib level three and base64.
+- [x] **Change:** Add serialization.py array encoding/decoding with dtype.str, full shape, zlib level three and base64.
 - **Verify:** Scalar/vector layers preserve exact bytes/dtype/shape; malformed payloads fail clearly and decoded arrays are writable copies.
 - **Blueprint:** §§5.16, 7.1.
 
 ### Step 083 — Serialize a complete world dictionary
 
-- [ ] **Change:** Implement world_to_dict with v1 keys, allocator, insertion-ordered components, metadata, modules, flags, resources and RNG state.
+- [x] **Change:** Implement world_to_dict with v1 keys, allocator, insertion-ordered components, metadata, modules, flags, resources and RNG state.
 - **Verify:** JSON encoding succeeds; Brain.policy is absent; large PCG64 integers remain integers; nonserializable user resources are skipped as documented.
 - **Blueprint:** §§5.16, 7.1.
 
 ### Step 084 — Restore a world in dependency order
 
-- [ ] **Change:** Implement world_from_dict with settings/modules/terrain/layers before entities and direct ordered store restoration.
+- [x] **Change:** Implement world_from_dict with settings/modules/terrain/layers before entities and direct ordered store restoration.
 - **Verify:** Roundtrip preserves allocator, names, layer metadata, module/system flags, RNG and store iteration order; unknown components include plugin guidance.
 - **Blueprint:** §§5.16, 7.1.
 
 ### Step 085 — Add JSON and gzip file persistence
 
-- [ ] **Change:** Implement save_world/load_world and World delegation, parent-directory creation and UTF-8 gzip by suffix.
+- [x] **Change:** Implement save_world/load_world and World delegation, parent-directory creation and UTF-8 gzip by suffix.
 - **Verify:** Plain and gzip files restore equally; wrong markers/versions, shape mismatch, missing files and malformed data fail clearly.
 - **Blueprint:** §5.16.
 
 ### Step 086 — Prove exact simulation continuation
 
-- [ ] **Change:** Add build/snapshot helpers and save-at-tick-25 continuation, stale-id and callable-brain tests.
+- [x] **Change:** Add build/snapshot helpers and save-at-tick-25 continuation, stale-id and callable-brain tests.
 - **Verify:** Original and loaded worlds match after further steps; registered callables roundtrip; anonymous callable brains fail to save.
 - **Blueprint:** §§9.2–9.3, 5.16.
 

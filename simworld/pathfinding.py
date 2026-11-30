@@ -257,7 +257,25 @@ def invalidate_paths(world) -> None:
         finder.invalidate()
 
 
+def find_path(world, start, goal, *, diagonal=True, max_nodes=None):
+    """Use the shared cache, or perform an independent budget-limited search."""
+    if max_nodes is not None:
+        return astar(*terrain_grids(world), start, goal,
+                     diagonal=diagonal, max_nodes=max_nodes)
+    return get_pathfinder(world).find(start, goal, diagonal=diagonal)
+
+
+def next_target(path, goal_xy):
+    """Head for the next cell center, then the exact goal within its cell."""
+    if not path:
+        return None
+    if len(path) == 1:
+        return tuple(goal_xy)
+    x, y = path[1]
+    return x + 0.5, y + 0.5
+
+
 __all__ = [
     "Cell", "PathStats", "cell_of", "terrain_grids", "path_cost", "astar",
-    "PathFinder", "get_pathfinder", "invalidate_paths",
+    "PathFinder", "get_pathfinder", "invalidate_paths", "find_path", "next_target",
 ]

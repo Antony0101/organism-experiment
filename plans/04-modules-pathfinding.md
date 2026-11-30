@@ -6,7 +6,7 @@ Steps **062–081** (20 steps). Source: [BLUEPRINT.md](../BLUEPRINT.md), §§5.1
 
 **Phase exit gate:** All built-ins and GoTo are implemented; A* agrees with an independent shortest-path oracle; the demo runs 1000 steps.
 
-Steps 062–075 are complete; Steps 076–081 are unstarted. Check a box only after implementing its change and satisfying its verification. Each numbered item is one implementation session, including its focused tests and review.
+Steps 062–081 are complete. The Phase 4 gate passed. Check a box only after implementing its change and satisfying its verification. Each numbered item is one implementation session, including its focused tests and review.
 
 ### Step 062 — Define extension modules
 
@@ -94,37 +94,37 @@ Steps 062–075 are complete; Steps 076–081 are unstarted. Check a box only af
 
 ### Step 076 — Invalidate paths after terrain changes
 
-- [ ] **Change:** Add per-world weak service, tick/checksum synchronization and explicit invalidation hooks.
+- [x] **Change:** Add per-world weak service, tick/checksum synchronization and explicit invalidation hooks.
 - **Verify:** API edits invalidate immediately; raw terrain writes invalidate next tick; terrain redefinition clears grids, success and failure caches.
 - **Blueprint:** §5.15, G10.
 
 ### Step 077 — Implement GoTo action execution
 
-- [ ] **Change:** Register go_to handler, next_target and World.find_path against the cached service.
+- [x] **Change:** Register go_to handler, next_target and World.find_path against the cached service.
 - **Verify:** Entities walk around walls toward cell centers then exact goals; no-path/arrived rejections and movement energy costs are correct.
 - **Blueprint:** §§5.10, 5.15.
 
 ### Step 078 — Implement stateful GoTo brains
 
-- [ ] **Change:** Add GoToBrain arrival threshold, no-path retry timing and moving/idle/arrived/no_path states.
+- [x] **Change:** Add GoToBrain arrival threshold, no-path retry timing and moving/idle/arrived/no_path states.
 - **Verify:** Retry suppresses repeated searches until the target tick; no Position returns None; seeded GoTo worlds match.
 - **Blueprint:** §§5.11, 5.15.
 
 ### Step 079 — Complete module introspection and ownership
 
-- [ ] **Change:** Finish World.describe_data/describe and registration metadata across systems, events and actions.
+- [x] **Change:** Finish World.describe_data/describe and registration metadata across systems, events and actions.
 - **Verify:** Introspection lists ordered systems, fields, counts, modules and prefabs; two worlds keep per-world registration and enable flags independent.
 - **Blueprint:** §§5.7, 5.12.
 
 ### Step 080 — Build and exercise the ecosystem demo
 
-- [ ] **Change:** Add examples/demo_water_mud.py build_world from §13.2 and a headless 1000-step exercise with population capped.
+- [x] **Change:** Add examples/demo_water_mud.py build_world from §13.2 and a headless 1000-step exercise with population capped.
 - **Verify:** Run completes; positions remain bounded, energy and fields remain finite, and core modules know no nutrient/water domain names.
 - **Blueprint:** §13.2, §8 Phase 4.
 
 ### Step 081 — Verify the modules and pathfinding milestone
 
-- [ ] **Change:** Run the complete suite including pathfinding oracle, reproduction cap and module-disable regressions; record the demo command/output.
+- [x] **Change:** Run the complete suite including pathfinding oracle, reproduction cap and module-disable regressions; record the demo command/output.
 - **Verify:** GoTo deferrals from Phase 3 are closed; names/stages and built-in order are frozen; no large-scale pathfinding performance claim is made.
 - **Blueprint:** §8 Phase 4.
 

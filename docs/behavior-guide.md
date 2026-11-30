@@ -4,9 +4,9 @@ This guide supplements the [developer guide](developer-guide.md). Each section r
 the behavior available after its numbered step. Later sections extend earlier ones; the
 implementation plan remains the source of execution order.
 
-## Current behavior through Step 076
+## Current behavior through Step 081
 
-The Phase 3 gate has passed. A world installs four core systems: spatial_sync in
+The Phase 3 and 4 gates have passed. A world installs four core systems: spatial_sync in
 sense/-100, brain_system in decide/0, action_system in act/0 and spatial_sync_late in
 late/100. Brain policies read data and return requests; the act stage validates and
 executes them. Stage-boundary events then expose the resulting facts to handlers.
@@ -16,6 +16,7 @@ Optional resources updates run in update/-10.
 | --- | --- | --- |
 | random_walk | step=None | One random-direction Move; default distance is speed × dt |
 | seek_field | field plus radius/bite/threshold options | Consume locally when hungry, seek a stronger signal, or wander |
+| go_to | x/y goal, arrive=0.1, retry=20 | Follow cached routes, report navigation state and wait before retrying a failed route |
 | callable | fn function or registered name | Delegate to a Python function |
 | rule | rules list/object and optional aliases | Return the first matching rule's actions or delegated decisions |
 
@@ -78,7 +79,8 @@ assert world.get_energy(entity) == 9
 ```
 
 The [pathfinding guide](pathfinding-guide.md) covers A*, shared caches and automatic
-terrain invalidation through Step 076. GoTo execution/policy remain Steps 077–078. The following
+terrain invalidation, GoTo execution and stateful navigation policies through Step 078.
+World.describe_data/describe expose registrations and ownership from Step 079. The following
 sections retain the historical boundary of each numbered step.
 
 ## Step 046 — Define action requests and handlers
