@@ -1990,3 +1990,264 @@ engine format and simulation semantics were preserved. Existing uncommitted work
 was retained. No files were staged, committed or published. Audit, gate and documentation steps used their direct checks; Step 104 reused
 the working earlier CLI rather than rewriting it. No artificial failure was
 introduced for those steps. No Step 109 installation or Step 110 delivery-gate claim was made.
+
+## Step 109 — Verify a fresh engine installation
+
+**Status:** complete. **Date:** 2026-11-30. **Next:** Step 110 — Verify the engine delivery milestone.
+
+Verified fresh core-only and test-extra installations in two isolated /tmp virtualenvs, with no system-site-packages or PYTHONPATH. Built the wheel from a byte-for-byte source snapshot to preserve checkout metadata; verified all 28 packaged Python files against it. Also verified pip install -e . from that temporary source snapshot, importing from a separate directory. No runtime dependencies or source changes were needed.
+
+Core wheel and editable audits passed with exactly pip24.0, NumPy2.5.4 and simworld0.1.0 installed. All 27 engine/modules imports stayed independent of editor/pygame/DPG; spawn, 3-tick run, RGB rendering and pip check passed. The fresh test-extra environment ran the entire suite from a separate verification tree with simworld source omitted: 1,218 passed in15.60s. Root AST/metadata audits likewise found NumPy as the sole nonstdlib runtime dependency. Wheel SHA256 bbbbbd10365a6f861bc9cd6377da97e5ca64fd4ea0ff5f4fabfe50956ab3225f; detailed commands and origins retained locally in /tmp/step109-report.txt. Dependency downloads required network escalation and were slow, but completed successfully. Git status remained clean before recording this checkpoint; no install failure or optional graphics claim.
+
+Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Step 110 — Verify the engine delivery milestone
+
+**Status:** complete. **Date:** 2026-11-30. **Next:** Step 111 — Define editor errors and widget descriptions.
+
+Passed the Phase6 engine-delivery gate after fresh-install Step109. Reviewed §5 source/service coverage and ran the accumulated suite, independent documentation programs, all three headless demos, optional viewer smoke and full default benchmark. Retained actual benchmark stdout in out/bench_step110.txt; no optimization or engine semantics changed.
+
+Full suite:1,218 passed in25.06s. Independent documentation:66 Python programs (13README) and253 local links/anchors passed. Ecosystem300ticks endedpopulation472 with14 CRC-validated200×200PNGs; toxin60ticks ended16survivors; config100ticks endedpopulation104 withvalid80×80PNG. Pygame2.6.1/SDL2.28.4 actual3-frame dummy-driver smoke and pip check passed. Earlier Step107 actual X11 Space pause/resume/Escape and inspected screenshot remain applicable to unchanged viewer code; fresh real-window input was not repeated here. No Windows/macOS/hardwareOpenGL claim. Full 200×200/1000requestedentities/warmup20/steps200/repeats3/seed7 benchmark ran after other gate processes finished: mediansdemo9.96,walkers26.64,fields337.73steps/s; all repeats endedtick220. Demo populations1000→1226→1000,walkers1000,fields0. MachineAMD Ryzen5 5500U/12CPUs/WSL2;Python3.12.3/NumPy2.5.4/simworld0.1.0. An initial overlapping benchmark was stopped before measurements were retained and restarted into the final log. Git diff --check passed. Phase6 gate passed; editor starts111.
+
+Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Step 111 — Define editor errors and widget descriptions
+
+**Status:** complete. **Date:** 2026-11-30. **Next:** Step 112 — Validate editable field values.
+
+Added headless editor/errors.py hierarchy and fields.py widget descriptions, type normalization, custom registration and metadata/choices/type precedence. Unknown types fall back to JSON; invalid explicit widget kinds reject clearly. Real typing annotations and quoted forward annotations are supported. No coercion or commands were implemented yet.
+
+Tests first:13 failures for missing editor modules. Initial implementation passed; an added actual typing.Optional[float] case then failed (returned Optional), corrected via typing.get_origin/get_args. Final focused fields/registry/public-API regressions:42 passed. Fresh subprocess blocked pygame/DPG while importing fields/errors successfully. Git diff --check passed. No GUI import or new dependency.
+
+Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Step 112 — Validate editable field values
+
+**Status:** complete. **Date:** 2026-11-30. **Next:** Step 113 — Fingerprint full world state.
+
+Implemented coerce_value shared edit validation for finite numbers, whole integers/entity ids, bool/text, tuples/vectors/colors, choices, lists and JSON-like data. Bounds reject or clamp while retaining types; values are detached before mutation. Numeric strings/JSON text require future front-end parsing. Colors round channels, integer tuple defaults require whole items, and integer clamping rounds fractional bounds inward.
+
+Tests first:38 failures for absent coerce_value; implementation passed53. Read-only review then found color rounding could cross fractional bounds and numeric choices bypassed bounds; added a failing case and fixed final integer channel validation plus underlying scalar validation for choices. Final fields/registry/components/serialization regressions:96 passed. Large entity id2**60+1 stays exact, readonly edits reject, invalid booleans/NaN/Infinity/lengths/types reject, and returned nested lists are independent. An initial regression command referenced a nonexistent test_component_serialization.py; corrected to existing test_serialization.py. Git diff --check passed; no state mutation or GUI dependency introduced.
+
+Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Step 113 — Fingerprint full world state
+
+**Status:** complete. **Date:** 2026-11-30. **Next:** Step 114 — Build exact-state editor test helpers.
+
+Added editor/state.py world_fingerprint: detached canonical descriptions of entities/components, allocator/alive ids, names, settings, layer arrays/metadata, terrains, prefabs, resources/RNG and module/system flags. Arrays carry dtype/shape/SHA1; dataclass serialize=False fields such as Brain.policy are omitted. Dictionary/store ordering is intentionally independent. Opaque resources use type/repr and callable code uses module/qualified name; this is a comparison oracle, not persistence or snapshot restoration.
+
+Tests first:23 failures for missing state.py. Final state/fields/determinism checks:85 passed. Twenty-one separate state mutations were detected, including layer bytes, allocator, settings, RNG, metadata and execution flags; reordered dictionaries and a populated runtime callable Brain cache remained equivalent. Captured fingerprints stay detached; array dtype/shape and nonfinite numeric normalization are tested. Empty stores do not change the fingerprint. Git diff --check passed. Store-order oracle and snapshots remain their later steps.
+
+Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Step 114 — Build exact-state editor test helpers
+
+**Status:** complete. **Date:** 2026-11-30. **Next:** Step 115 — Introduce the basic command stack.
+
+Added store_order (populated stores only), tests/editor_helpers.py state/roundtrip and a deterministic six-critter-plus-landmark demo builder. Fingerprints and store order are independent assertions. Empty stores are omitted because queries create them and removal/snapshot restoration retain cleared dictionaries; populated order remains exact.
+
+Tests first:7 failures for missing store_order/helpers. Final helper/state checks:30 passed. Reversed Position store order retains an equal fingerprint but changes state; demo prefab mutable data is independent. To preserve the planned ordering before Step115, roundtrip lazily imports CommandStack and its orchestration was tested with a scoped test-only delegating stack. Tests prove do/undo/redo/second-undo, check_redo=False and rejection of no-op, broken undo and inconsistent redo. No production stack or command was shipped early; real-stack roundtrip checks start115. Git diff --check passed.
+
+Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Step 115 — Introduce the basic command stack
+
+**Status:** complete. **Date:** 2026-11-30. **Next:** Step 116 — Merge edits and track clean-state tokens.
+
+Introduced Command and bounded CommandStack with execute/undo/redo, labels, history limits, clear and redo invalidation. Successful no-ops leave history and redo untouched. Failed operations retain their prior history entry; individual do/undo implementations must remain atomic because the stack cannot repair arbitrary internal side effects. No merging, tokens or transactions were implemented early.
+
+Tests first:collection failed for absent commands.py. Final accumulated editor checks:92 passed. Production stack now runs the exact fingerprint/store-order roundtrip helper; LIFO multi-command undo, repeated redo, labels, clear, truncation, invalid limits, no-op preservation and failed execute/undo/redo history behavior pass. Step114 scoped test doubles still validate the helper's own negative assertions independently. Git diff --check passed.
+
+Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Step 116 — Merge edits and track clean-state tokens
+
+**Status:** complete. **Date:** 2026-11-30. **Next:** Step 117 — Compose commands and roll back transactions.
+
+Added exact-type/non-null-key/consent merge gating, seal boundaries, revision and versioned top-command tokens. Merged edits retain one undo entry while changing the token; undo/redo seal interactions. Empty-history tokens carry a base version after truncation/clear, avoiding a false clean result when the initial undo point has been discarded. Monotonic top versions prevent recycled object ids from matching an old token.
+
+Tests first:3 failures for absent token/revision behavior. Final accumulated editor checks:96 passed. Slider edits merge with oldest undo/latest redo, sealed/type/key/declined merges stay separate, saved tokens return after undo/redo, no-ops increment revision without discarding redo, failures preserve revision/token, and limited-history undo cannot falsely match the initial clean token. Git diff --check passed. Empty-token base version clarifies the blueprint's otherwise undefined empty-top case; no transactions or lifecycle commands were pulled forward.
+
+Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Step 117 — Compose commands and roll back transactions
+
+**Status:** complete. **Date:** 2026-11-30. **Next:** Step 118 — Prepare exact lifecycle restoration helpers.
+
+Implemented Composite ordered execution/reverse rollback and nested transaction grouping. Inner failures roll back only their scope when caught; failed outer groups preserve prior history/redo. Undo/redo/clear and cross-world edits reject during groups. Composite merging preflights copied command metadata, then merges original children to preserve live identities; mismatched active-child masks decline merging. Also fixed the earlier fingerprint's mixed-resource-key sorting error found in review.
+
+Tests first:7 failures for missing Composite/transaction. Review found a formerly-noop composite child could become active during merge without an undo record; a new two-resource regression failed, then passed after active-mask gating. Mixed integer/string resource keys likewise reproduced TypeError before the normalization fix. Final accumulated editor checks:106 passed, including exact composite/group state and store-order roundtrips, partial failure rollback, nested caught/uncaught failures, history preservation and no-op groups. The blueprint's literal len-based token retains a documented false-dirty corner after older entries are truncated even if undo restores a reachable saved world; a regression pins this limitation, while false-clean empty history is prevented. Git diff --check passed. No entity lifecycle command implemented early.
+
+Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Step 118 — Prepare exact lifecycle restoration helpers
+
+**Status:** complete. **Date:** 2026-11-30. **Next:** Step 119 — Create entities undoably.
+
+Added _alive, _insert_at/_pop_with_index and _put_component/_take_component restoration helpers. They retain component instances and existing store dictionaries, preserve exact per-store ordinals and synchronize Position membership immediately. Insertion indices and component/position validity are checked before store changes. No CreateEntity or other later concrete command was implemented.
+
+Tests first:8 failures for missing helpers. Final editor/spatial/ECS regression selection:191 passed. Removing/reinserting middle Position and Appearance entries restores exact fingerprint/order and original instance/dict identity; moving Position updates old/new nearby queries immediately. Stale ids, missing/mismatched components, invalid indices/classes and NaN coordinates reject without changing state or nearby results. Read-only review found no remaining Step118 blocker. Git diff --check passed. This completes the ten requested steps109–118; Step119 is next, and the Phase7 gate remains open.
+
+Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Steps 109–118 — Final batch verification
+
+**Date:** 2026-11-30. Completed all ten steps in order, with a passing
+checkpoint before advancing. Steps 001–118 are checked (118/194); Step 119,
+Create entities undoably, is next. The Phase 6 engine-delivery gate passed;
+the Phase 7 editor-core gate remains open.
+
+Delivered fresh-install/delivery verification, headless editor errors and field
+validation, canonical fingerprints plus separate store ordering, exact-state
+test helpers, bounded undo history, merging/tokens, nested transactions and
+component restoration primitives. Updated README, the plan index and the
+existing developer guide, including three independent editor examples.
+Concrete entity editing commands, snapshots and GUI workflows remain future steps.
+
+Final evidence:
+
+- `.venv/bin/python -m pytest tests -o addopts='' -q`: **1,332 passed in 19.98s**,
+  including 114 new editor checks.
+- `.venv/bin/python /tmp/verify_099_108_docs.py`: **69 independent Python
+  programs** passed (README 13, developer guide 37, other guides 19);
+  **262 local links/anchors** passed. The verifier reads current files dynamically.
+- Step 109 fresh core wheel/editable installs and test-extra install passed
+  outside the checkout with PYTHONPATH removed and system-site-packages disabled.
+  The installed-wheel full suite passed 1,218 tests before editor work.
+- A final offline wheel built from the current source packaged all **32 Python
+  files**, byte-for-byte equal to its source snapshot. Outside-directory imports
+  audited all 27 engine modules without loading editor; explicit imports of all
+  four editor modules passed without pygame/DPG installed. Coercion, fingerprint,
+  stack execute/undo/redo and Position restoration smoke checks passed. Exact
+  core packages: pip 24.0, NumPy 2.5.4, simworld 0.1.0. Detailed local report:
+  /tmp/step118-wheel-report.txt; wheel SHA256
+  a42308eeb8697ff6ff246b5f3c4eace4c694250f9ba51adc99ada3fc66d27e08.
+- Engine delivery reran the 300-tick ecosystem, 60-tick toxin and 100-tick config
+  demos. All frames decoded with valid PNG CRCs. The optional pygame viewer ran
+  three frames using SDL's dummy driver; real X11 input evidence from unchanged
+  Step 107 remains recorded. No new editor GUI/platform verification is claimed.
+- Default benchmark output is retained in out/bench_step110.txt. Actual medians:
+  demo **9.96**, walkers **26.64**, fields **337.73 steps/second**. Timing ran
+  separately after the other gate processes finished; no optimization was made.
+- Existing-file hash audit retained all **139 baseline files**, with edits only
+  to eight intended documentation/plan/editor-package files. Staged index stayed
+  unchanged. Exact completed-step sequence and headless AST import boundaries
+  passed. `.venv/bin/python -m pip --no-cache-dir check` and `git diff --check`
+  passed.
+
+Review found and closed numeric-choice/color-bound, mixed-resource-key and
+composite no-op/merge cases with failing regressions before their fixes. The
+blueprint's literal length-based token has a tested false-dirty corner after
+older history is truncated; the developer guide documents it. Fingerprints
+exclude runtime Brain.policy and opaque hidden resource internals as described
+in the guide. No existing engine behavior/save format changed, and no files
+were staged, committed or published.
+
+## Step 119 — Create entities undoably
+
+**Status:** complete. **Date:** 2026-11-30. **Next:** Step 120 — Delete entities undoably.
+
+Added CreateEntity and detached component-template helpers for instance sequences or name/class-to-field mappings. Templates are copied at construction and each do; names and entity ids are retained by the command. Undo follows despawn→revive→rollback_alloc to restore the allocator exactly. Position indexing is preflighted before engine spawn, avoiding its partial-allocation behavior on invalid coordinates.
+
+Tests first:17 failures for missing CreateEntity. Entity/history/restoration/ECS regressions:103 passed. Exact fingerprint/store-order roundtrips cover empty entities, instance/mapping templates and names; fresh/recycled allocation with multiple free slots restores the next spawn id. Mutable templates are independent before execute and after redo. Tuple-list specs, duplicates, unknown fields/components, invalid/duplicate names and NaN/Infinity/invalid Position coordinates reject without changing world/history/spatial results. Git diff --check passed. Existing dirty work was preserved; no DeleteEntity or later command implemented early.
+
+Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Step 120 — Delete entities undoably
+
+**Status:** complete. **Date:** 2026-11-30. **Next:** Step 121 — Duplicate and rename entities.
+
+Added DeleteEntity capturing original component instances, independent per-store ordinals and the optional name. Undo revives the original generation and reinstalls the same objects at their original positions through the spatial-aware helpers. Bare deletion intentionally leaves child Parent references untouched.
+
+Tests first:9 failures for missing DeleteEntity. Final entity/history/restoration/spatial/ECS regressions:132 passed. Exact roundtrips cover named and empty entities (including empty-string names), differently ordered Position/Appearance/Energy stores, original store/component identities and nearby queries. Combined Create/Delete LIFO undo/redo restores allocator/free-list exactly; invalid ids leave state/history unchanged. Git diff --check passed. No hierarchy-aware deletion or later command implemented early.
+
+Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Step 121 — Duplicate and rename entities
+
+**Status:** complete. **Date:** 2026-11-30. **Next:** Step 122 — Model hierarchy relationships.
+
+Added DuplicateEntity and mergeable RenameEntity. Duplicates copy all components (including Parent), apply a validated two-number Position offset, choose the first free name suffix and freeze their successful templates/name for exact redo. Unnamed entities use Entity #<slot> as their base; empty names are preserved. Rename supports None removal, no-ops and oldest-old/latest-new merging. A narrow private name helper supports this step until the hierarchy API arrives in122.
+
+Tests first:16 failures for missing DuplicateEntity/RenameEntity. Final entity/history/restoration/spatial/ECS regressions:148 passed. Exact roundtrips cover duplication, renamed/removed/empty names and merged rename undo/redo. Mutable data/Parent objects are independent; suffix holes/collisions and spatial offsets are checked. Bad offsets, stale sources, invalid Position, uncopyable runtime policy and rename conflicts reject atomically. Read-only review independently verified a recycled-ID Duplicate→Rename(empty)→Delete sequence through repeated exact-state undo/redo. Git diff --check passed. No hierarchy module or later operations implemented early.
+
+Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Step 122 — Model hierarchy relationships
+
+**Status:** complete. **Date:** 2026-11-30. **Next:** Step 123 — Reparent and delete hierarchy branches.
+
+Added read-only hierarchy.py TreeNode models, display names, parent/child maps, roots, iterative ancestors/descendants/tree flattening, cycle detection and unique_name. Children sort by slot index even when generations differ. Dead/self/zero parents are roots; malformed closed cycles get a deterministic cycle representative while retaining attached branches. Moved the narrow121 name helper into this canonical API. Filtering uses case-insensitive label substrings/exact entity ids, retaining matching nodes and ancestor context, pruning unmatched descendants; the blueprint did not prescribe filter semantics.
+
+Tests first:11 failures for absent hierarchy module. Review identified a lower-index leaf could be promoted before its cyclic ancestor; a failing regression preceded selecting an actual cycle representative. Final hierarchy/entity/history/state regressions:99 passed. Coverage includes read-only state equality, explicit empty names, dead/self parents, recycled-id ordering, cyclic data/view models, a1,101-node chain, contextual filters, unique suffix holes and independent child lists. Git diff --check passed. No ReparentEntity or hierarchy deletion implemented early.
+
+Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Step 123 — Reparent and delete hierarchy branches
+
+**Status:** complete. **Date:** 2026-11-30. **Next:** Step 124 — Add and remove entity components.
+
+Added ReparentEntity and delete_entity_command. Reparenting validates live ids/cycles before adding, updating or removing Parent; None/0 removes it, while undo restores absent-versus-explicit-zero distinctions, raw values, original objects and Parent-store ordinals. Nonrecursive deletion reparents direct children to the grandparent; recursive deletion uses cycle-deduplicated reverse pre-order. Each factory result is one Composite history entry.
+
+Tests first:16 failures for missing reparent/delete factory. Added absent-store and leaf-factory cases before final verification. Entity/hierarchy/history/restoration/spatial/ECS regressions:179 passed. Exact state/order/identity roundtrips cover live/absent/zero/dead/self Parent values, root/nonroot branches, interleaved Parent-store positions, repeated redo, spatial results and recursive malformed cycles. Dead/self/descendant/cyclic targets reject atomically; partial branch failure rolls back prior reparenting and preserves history. Read-only review independently verified a stale second-child failure and rejection of joining an existing cycle. Git diff --check passed. Completed the five requested steps119–123; Step124 is next and the Phase7 gate remains open.
+
+Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Steps 119–123 — Final batch verification
+
+**Date:** 2026-11-30. Completed the five requested steps sequentially, with a
+passing checkpoint before each successor. Steps 001–123 are checked (123/194).
+Step 124 — Add and remove entity components — is next. The Phase 7 gate remains
+open; no later command, snapshot or GUI workflow was implemented.
+
+Delivered CreateEntity, DeleteEntity, DuplicateEntity, RenameEntity,
+ReparentEntity and the hierarchy-aware deletion factory, plus read-only Parent
+maps, iterative traversals, tree filtering and unique names. All five entity command
+classes and both deletion modes have exact fingerprint/store-order roundtrip
+coverage. Existing instances/store dictionaries, allocator generations/free-list,
+names, mutable independence and spatial results are checked where relevant.
+
+Final evidence:
+
+- `.venv/bin/python -m pytest tests -o addopts='' -q`: **1,406 passed in 21.18s**,
+  including **74 new entity/hierarchy tests** in this batch.
+- `.venv/bin/python /tmp/verify_099_108_docs.py`: **71 independent programs**
+  passed (README 13, developer guide 39, other guides 19); **264 local
+  links/anchors** passed. Two new developer examples cover lifecycle history
+  and hierarchy editing/deletion.
+- Current headless import subprocess blocks pygame/DPG while importing errors,
+  fields, state, commands and hierarchy. Editor AST import-boundary audit passed.
+  No new dependency or engine import boundary changed.
+- `.venv/bin/python -m pip --no-cache-dir check`: no broken requirements.
+  `git diff --check`: passed.
+- Baseline hash audit retained all **150 pre-existing files** and earlier dirty
+  work. This batch changed only seven intended existing files; new files are
+  hierarchy.py and three focused test modules. The staged index is unchanged;
+  checked plan steps are exactly 001–123. No files were staged, committed or
+  published.
+
+Review independently exercised recycled-ID lifecycle sequences, empty-name
+renames, partial child-reparent failure and rejection of an existing cycle.
+A cycle-promotion regression was fixed before completing Step 122. Final review
+also found DeleteEntity could record an invalid raw Position that undo could
+not reindex; a failing regression preceded adding preflight validation before
+mutation. Its affected checks passed 62, followed by the final full-suite result
+above (the earlier full run passed 1,405 before this added case).
+
+Filter behavior is explicitly documented because the blueprint leaves it open:
+case-insensitive name substrings/exact ids, matching nodes plus ancestor context,
+unmatched branches pruned. Cycle display promotion retains attached branches;
+recursive deletion deduplicates cycle members. The existing bounded-history
+length-token limitation remains documented. Core engine behavior and persistence
+formats were preserved.
+
+## Step 124 — Add and remove entity components
+
+**Status:** complete. **Date:** 2026-12-01. **Next:** Step 125 — Edit component fields undoably.
+
+Added AddComponent/RemoveComponent in simworld/editor/commands.py. Add accepts a registered name/class with optional field values or an instance, detaches mutable templates at construction and copies on each do, and rejects existing components before replacement. Remove rejects missing components, retains the attached instance and its store ordinal, and restores the same instance/dictionary/order during undo. Position membership updates immediately on do/undo/redo; removal preflights raw coordinates so an invalid Position cannot enter history with an impossible undo. Core APIs and persistence formats are unchanged. Added tests/test_editor_components.py and updated README/developer documentation with a runnable example. Consolidated editor exports remain Step 140; no Step 125 field-editing command was added.
+
+Tests first: the new module failed collection because AddComponent/RemoveComponent were absent. The first implementation run exposed a test snapshot using the nonexistent SpatialHash._buckets attribute; corrected it to the existing _cells member before rerunning. Final focused command/lifecycle/entity/hierarchy checks (`.venv/bin/python -m pytest -o addopts= -q tests/test_editor_components.py tests/test_editor_lifecycle_helpers.py tests/test_editor_entities.py tests/test_editor_hierarchy_commands.py`): 118 passed in 1.03s. Full suite (`.venv/bin/python -m pytest -o addopts= -q tests`): 1,454 passed in 24.19s, including 48 new component-command cases. Coverage includes exact fingerprint/store-order roundtrips, mutable independence, absent/empty/populated stores, same-instance restoration, stale/reused ids, missing/already-present/invalid-spec failures preserving history/token/revision/redo and all existing instances, immediate spatial queries, invalid Position atomicity and transaction rollback/repeated redo. Read-only contract review confirmed template, identity, store-order, validation and spatial requirements; final local review checked both command implementations against Blueprint §6.3. `.venv/bin/python /tmp/verify_099_108_docs.py`: 72 independent Python programs (README 13, developer guide 40, other guides 19) and 265 local links/anchors passed. A fresh subprocess blocked pygame/DPG imports and passed component command do/undo. `git diff --check` passed. Baseline audit retained all 154 pre-existing files and unrelated dirty changes; only six intended existing files and one new test module changed, with the staged index unchanged. Steps 001–124 are complete; the Phase 7 gate remains open. No files were staged, committed or published.
+
+Reviewed before advancing; no later numbered feature was implemented in this step.

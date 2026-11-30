@@ -6,89 +6,89 @@ Steps **111–142** (32 steps). Source: [BLUEPRINT.md](../BLUEPRINT.md), §§6.1
 
 **Phase exit gate:** Every editor command roundtrips exact fingerprints and store order; snapshots restore in place; no headless editor module imports DPG.
 
-All steps are planned and unstarted. Check a box only after implementing its change and satisfying its verification. Each numbered item is one implementation session, including its focused tests and review.
+Steps 111–124 are complete; Steps 125–142 are unstarted. Check a box only after implementing its change and satisfying its verification. Each numbered item is one implementation session, including its focused tests and review.
 
 ### Step 111 — Define editor errors and widget descriptions
 
-- [ ] **Change:** Add editor/errors.py and fields.py type normalization, widget-kind mapping, precedence and custom registration.
+- [x] **Change:** Add editor/errors.py and fields.py type normalization, widget-kind mapping, precedence and custom registration.
 - **Verify:** Explicit widget metadata beats choices and types; unknown types fall back to JSON; headless imports require no DPG.
 - **Blueprint:** §§6.1–6.2.
 
 ### Step 112 — Validate editable field values
 
-- [ ] **Change:** Implement coerce_value for finite numeric, bool, text, tuple/vector/color, entity, choice, list and JSON values.
+- [x] **Change:** Implement coerce_value for finite numeric, bool, text, tuple/vector/color, entity, choice, list and JSON values.
 - **Verify:** Bad lengths/types/bounds reject before mutation; clamp preserves requested types; booleans are not accepted as floats.
 - **Blueprint:** §6.2.
 
 ### Step 113 — Fingerprint full world state
 
-- [ ] **Change:** Implement world_fingerprint in editor/state.py including arrays, allocator, metadata, resources, RNG and flags.
+- [x] **Change:** Implement world_fingerprint in editor/state.py including arrays, allocator, metadata, resources, RNG and flags.
 - **Verify:** Equivalent state compares canonically regardless of dictionary ordering; a layer-byte/RNG/setting change is detected; runtime Brain.policy is excluded.
 - **Blueprint:** §6.6.
 
 ### Step 114 — Build exact-state editor test helpers
 
-- [ ] **Change:** Add store_order and tests/editor_helpers.py state/roundtrip plus the small demo builder before implementing commands.
+- [x] **Change:** Add store_order and tests/editor_helpers.py state/roundtrip plus the small demo builder before implementing commands.
 - **Verify:** Tests distinguish equal fingerprints with different store order; roundtrip checks changed do, exact undo, identical redo and second undo.
 - **Blueprint:** §§6.6, 9.2.
 
 ### Step 115 — Introduce the basic command stack
 
-- [ ] **Change:** Define Command and CommandStack execute/undo/redo, labels, history limit and redo invalidation.
+- [x] **Change:** Define Command and CommandStack execute/undo/redo, labels, history limit and redo invalidation.
 - **Verify:** A tiny test command proves LIFO and repeatable redo; no-op commands do not enter history; failure does not create a successful history entry.
 - **Blueprint:** §6.3.
 
 ### Step 116 — Merge edits and track clean-state tokens
 
-- [ ] **Change:** Add merge_key/type gating, seal, revision and versioned top-command tokens.
+- [x] **Change:** Add merge_key/type gating, seal, revision and versioned top-command tokens.
 - **Verify:** A merged slider edit stays one undo but changes the token; undo back to a saved token is clean; sealed interactions stay separate.
 - **Blueprint:** §6.3.
 
 ### Step 117 — Compose commands and roll back transactions
 
-- [ ] **Change:** Implement Composite and nested transaction grouping with reverse rollback on failure.
+- [x] **Change:** Implement Composite and nested transaction grouping with reverse rollback on failure.
 - **Verify:** Partial composite failure restores state/order; nested groups become one undo; failed groups leave prior history intact.
 - **Blueprint:** §6.3.
 
 ### Step 118 — Prepare exact lifecycle restoration helpers
 
-- [ ] **Change:** Add _insert_at/_pop_with_index and component put/take helpers preserving Position indexing.
+- [x] **Change:** Add _insert_at/_pop_with_index and component put/take helpers preserving Position indexing.
 - **Verify:** Removing/reinserting middle-store entries restores order and instance identity; spatial results agree before/after helper operations.
 - **Blueprint:** §6.3.
 
 ### Step 119 — Create entities undoably
 
-- [ ] **Change:** Implement CreateEntity for instances/mappings and exact allocator rollback on undo.
+- [x] **Change:** Implement CreateEntity for instances/mappings and exact allocator rollback on undo.
 - **Verify:** Fresh/recycled ids, names and mutable templates roundtrip; invalid tuple-list specs reject; next spawn receives the correct id after undo.
 - **Blueprint:** §6.3.
 
 ### Step 120 — Delete entities undoably
 
-- [ ] **Change:** Implement DeleteEntity capturing component instances, individual store positions and names.
+- [x] **Change:** Implement DeleteEntity capturing component instances, individual store positions and names.
 - **Verify:** Deleting a middle entity then undo restores exact fingerprint, store order, id generation and nearby results.
 - **Blueprint:** §6.3.
 
 ### Step 121 — Duplicate and rename entities
 
-- [ ] **Change:** Implement DuplicateEntity offsets/unique names and mergeable RenameEntity.
+- [x] **Change:** Implement DuplicateEntity offsets/unique names and mergeable RenameEntity.
 - **Verify:** Duplicate mutable components are independent; names gain deterministic suffixes; duplicate failures and rename no-ops leave state unchanged.
 - **Blueprint:** §6.3.
 
 ### Step 122 — Model hierarchy relationships
 
-- [ ] **Change:** Add hierarchy.py display names, root/parent/child maps, traversals, filtering, cycle detection and unique_name.
+- [x] **Change:** Add hierarchy.py display names, root/parent/child maps, traversals, filtering, cycle detection and unique_name.
 - **Verify:** Dead/self parents appear as roots; malformed cycles terminate; children follow entity-index order; filters return documented tree behavior.
 - **Blueprint:** §6.4.
 
 ### Step 123 — Reparent and delete hierarchy branches
 
-- [ ] **Change:** Add ReparentEntity and delete_entity_command for recursive deletion or reparenting children to the grandparent.
+- [x] **Change:** Add ReparentEntity and delete_entity_command for recursive deletion or reparenting children to the grandparent.
 - **Verify:** Cycles/dead parents reject; both delete modes undo exactly across Parent store positions; each operation is a single history entry.
 - **Blueprint:** §§6.3–6.4.
 
 ### Step 124 — Add and remove entity components
 
-- [ ] **Change:** Implement AddComponent/RemoveComponent validation and exact instance/store-position restoration.
+- [x] **Change:** Implement AddComponent/RemoveComponent validation and exact instance/store-position restoration.
 - **Verify:** Missing/already-present errors are atomic; Position edits synchronize spatial state; component removal/undo restores the same instance.
 - **Blueprint:** §6.3.
 

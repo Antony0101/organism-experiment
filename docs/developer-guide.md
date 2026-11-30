@@ -1,9 +1,9 @@
 # simworld developer guide
 
 This guide explains how the current engine works and how to extend it. It covers
-package version **0.1.0**, with implementation **Steps 001–108 complete**, as of
-**30 November 2026**. The step number matters: the package version alone does not
-identify which parts of the blueprint have been built. Phases 1–4 have passed
+package version **0.1.0**, with implementation **Steps 001–124 complete**, as of
+**1 December 2026**. The step number matters: the package version alone does not
+identify which parts of the blueprint have been built. Phases 0–6 have passed
 their verification gates; the [ECS contracts](ecs-contracts.md) and
 [grid contracts](grid-contracts.md) record behavior and integration requirements
 for later phases.
@@ -59,6 +59,7 @@ Python process with this package installed.
 - [Deferred commands](#deferred-commands)
 - [Errors and debugging](#errors-and-debugging)
 - [Testing and extending the engine](#testing-and-extending-the-engine)
+- [Headless editor foundations](#headless-editor-foundations)
 - [Python patterns used in this code](#python-patterns-used-in-this-code)
 - [Current implementation boundary](#current-implementation-boundary)
 
@@ -191,12 +192,17 @@ spawning an entity affects one world.
 | [examples/config_demo.py](../examples/config_demo.py) | Data-only JSON recipe runner with optional final PNG |
 | [examples/viewer_pygame.py](../examples/viewer_pygame.py) | Optional live display over the public renderer; graphics imports stay local |
 | [benchmarks/bench.py](../benchmarks/bench.py) | Fresh seeded benchmark repeats, warmup exclusion, medians and optional profiles |
+| [simworld/editor/fields.py](../simworld/editor/fields.py) | Headless widget descriptions and shared value validation |
+| [simworld/editor/state.py](../simworld/editor/state.py) | Detached world fingerprints and component-store ordering |
+| [simworld/editor/commands.py](../simworld/editor/commands.py) | Command protocol, undo history, merging, transactions and restoration primitives |
+| [simworld/editor/hierarchy.py](../simworld/editor/hierarchy.py) | Parent/child maps, cycle-safe traversals, filtered trees and unique names |
 | [tests](../tests) | Executable behavior contracts |
 | [plans](../plans/README.md) | Sequential implementation plan and progress evidence |
 
 `simworld/modules/` contains extension definitions and all six built-ins.
-`simworld/editor/` remains a
-package placeholder. A Python module is an importable file such as simworld.ecs;
+`simworld/editor/` contains headless foundations and entity/hierarchy editing
+commands; component/field/layer edits, snapshots and front ends are still planned.
+A Python module is an importable file such as simworld.ecs;
 a simulation extension module is a named definition loaded into a World.
 
 The package root exports the stable engine surface listed in
@@ -221,7 +227,7 @@ A component instance describes one aspect of an entity. The built-in types are:
 | --- | --- | --- |
 | Position | `x=0.0`, `y=0.0` | Coordinates; no automatic movement or bounds enforcement |
 | Appearance | `color=(255, 255, 255)`, `size=1` | Color used by headless rendering; size retained for later editor/viewer behavior |
-| Parent | `entity=0` | Optional parent reference; no hierarchy enforcement or cascading deletion |
+| Parent | `entity=0` | Raw optional parent reference; editor commands validate cycles and provide hierarchy deletion |
 
 ### What the component decorator does
 
@@ -2669,6 +2675,308 @@ Make package metadata changes in pyproject.toml rather than editing generated
 files. [requirements-dev.txt](../requirements-dev.txt) records installed development
 versions; it does not lock the Python interpreter or every isolated-build dependency.
 
+## Headless editor foundations
+
+Steps 111–124 provide models, verification tools and entity/hierarchy/component editing
+operations. Import them from their modules for now; consolidated editor exports
+arrive in Step 140. They need no display, pygame or Dear PyGui. Importing the
+engine never imports the editor. Component field editing starts Step 125;
+snapshot capture/restore remains Steps 137–138, and no editor GUI can launch yet.
+
+### Field descriptions and validation
+
+[fields.py](../simworld/editor/fields.py) turns a reflected FieldInfo into a widget
+description; it does not construct GUI widgets. Selection follows explicit
+`meta["widget"]`, choices, normalized type, then JSON for unknown types.
+`normalize_type` handles classes, forward annotations, generic containers and
+optional/unions, choosing the first non-None member. `register_field_widget`
+maps custom types to one of the supported kinds.
+
+| Kind | Accepted data and result |
+| --- | --- |
+| float | Finite real number; returns float; rejects bool |
+| int / entity | Whole finite number; returns int; entity is nonnegative and large ids retain their bits |
+| bool | True, False, 0 or 1; returns bool |
+| text | String |
+| color | Three finite channels in 0–255; Python round() then integer tuple |
+| vec2 | Two finite numbers; float tuple |
+| tuple | Numeric tuple; default tuple controls length and integer-item validation |
+| choice | Listed value; known scalar types still enforce their type and bounds |
+| list | List or tuple input; detached list output |
+| json | JSON-compatible Python data; dict-typed fields require a dictionary |
+| readonly | Rejects editing |
+
+`coerce_value` takes parsed Python data; numeric strings and JSON text require
+front-end parsing. Numeric bounds reject by default; `clamp=True` restricts
+values while preserving type. Integer bounds round inward, so an impossible
+integer range is an error. Mutable results are copied. Validation completes
+before mutation; ValidationError includes the field name or supplied label.
+
+```python
+from simworld.registry import FieldInfo
+from simworld.editor.fields import coerce_value, widget_kind
+
+speed = FieldInfo("speed", "float", default=1.0, min=0, max=5)
+assert widget_kind(speed) == "float"
+assert coerce_value(speed, 9, clamp=True) == 5.0
+color = FieldInfo("color", "tuple", meta={"widget": "color"})
+assert coerce_value(color, [10.2, 20.8, 300], clamp=True) == (10, 21, 255)
+```
+
+[errors.py](../simworld/editor/errors.py) defines EditorError under SimWorldError,
+plus ValidationError, EditorModeError, SceneError, ProjectError and SchemaError.
+The latter names establish a vocabulary for workflows that are still planned.
+
+### Comparing exact state
+
+`world_fingerprint(world)` returns detached canonical data covering components,
+alive ids, allocator/free-list, names, settings, layers/metadata, terrains,
+prefabs, resources, RNG and module/system flags. Arrays include dtype, shape and
+SHA1 of contents. Nonserialized dataclass fields such as Brain.policy are omitted,
+so constructing a policy cache does not appear as an edit.
+
+Fingerprints ignore dictionary and store iteration order. `store_order(world)`
+records entity order separately for populated stores; that order affects
+simulation execution. Empty stores are omitted because queries create them
+and removals retain them. This example changes order while retaining values:
+
+```python
+from simworld import Position, World
+from simworld.editor.state import store_order, world_fingerprint
+
+world = World()
+first = world.spawn(Position(1, 1))
+world.spawn(Position(2, 2))
+before, order = world_fingerprint(world), store_order(world)
+position = world.get(first, Position)
+world.remove(first, Position)
+world.add(first, position)
+assert world_fingerprint(world) == before
+assert store_order(world) != order
+```
+
+This is a comparison oracle, not persistence or snapshot restoration. Executable
+code, queues and derived caches are outside it. Opaque resources use type/repr;
+their hidden state is not guaranteed to compare canonically.
+
+### Commands, history and transactions
+
+Editor CommandStack executes immediately and supports undo. The engine's
+`world.commands` instead queues structural operations between systems without
+undo history. A Command supplies do/undo, a label, optional merge_key and merge.
+Its do must validate before mutation, be atomic on failure, and repeat exactly
+after undo. Undo runs in strict reverse order. A failing operation is not recorded
+as successful; the stack cannot repair partial mutations inside a faulty command.
+Commands set noop=True when nothing changes, preserving history and redo.
+
+CommandStack defaults to 200 entries and exposes labels, can_undo/can_redo,
+undo_label/redo_label, revision and token. Labels are empty strings when unavailable.
+New edits invalidate redo; old history drops at the limit. Revision increases for
+successful execute (including no-ops), undo/redo, clear and transaction rollbacks.
+
+Two edits merge only with the same exact class and non-None key, consent from the
+older command, and an unsealed interaction. The older edit retains original undo
+values and takes the latest redo values. Its version changes, so a merged slider
+edit remains dirty. seal() ends the interaction; undo/redo also seal. merge must
+be deterministic and mutate only its receiver.
+
+Tokens are process-local history markers, not persistence identifiers or
+fingerprints. Undo to an untruncated saved point restores its token. Because the
+blueprint token includes undo length, truncating older entries can leave a
+restored, still-reachable saved world marked dirty. This conservative false-dirty
+case is tested. Empty-history base versions prevent truncation from falsely
+claiming that the original clean world was restored.
+
+Transactions execute edits immediately and record one Composite on success.
+Nested scopes join the outer group. A failed scope reverses its completed edits;
+a caught inner failure preserves earlier outer work. Composite.do likewise rolls
+back completed children on failure. Cross-world edits and history operations
+reject while a transaction is open.
+
+```python
+from simworld import World
+from simworld.editor.commands import Command, CommandStack
+
+class Increment(Command):
+    label = "Increase demo counter"
+    def do(self, world):
+        self.old = world.resources["counter"]
+        world.resources["counter"] = self.old + 1
+    def undo(self, world):
+        world.resources["counter"] = self.old
+
+world, stack = World(), CommandStack()
+world.resources["counter"] = 0
+saved = stack.token
+with stack.transaction(world, "Two increments"):
+    stack.execute(world, Increment())
+    stack.execute(world, Increment())
+assert world.resources["counter"] == 2 and len(stack) == 1
+stack.undo(world)
+assert world.resources["counter"] == 0 and stack.token == saved
+stack.redo(world)
+assert world.resources["counter"] == 2
+```
+
+### Undoable entity operations
+
+Use these classes from `simworld.editor.commands` with CommandStack. Each
+successful edit supports do/undo/redo with exact allocator and store restoration.
+
+| Operation | Behavior |
+| --- | --- |
+| CreateEntity(components=(), name=None) | Accepts a sequence of component instances or a mapping from name/class to field mappings; copies templates at construction and each do |
+| DeleteEntity(entity) | Deletes that entity; undo restores its original component objects, name, generation and individual store positions |
+| DuplicateEntity(entity, offset=(0, 0)) | Copies all components, offsets Position and chooses a unique name; copies Parent but does not duplicate children |
+| RenameEntity(entity, name) | Assigns a unique name or removes it with None; consecutive unsealed edits of the same entity merge |
+| ReparentEntity(entity, parent) | Adds/updates Parent, or removes it for None/0; rejects stale ids and cyclic parent chains |
+| delete_entity_command(world, entity, recursive=False) | Returns one Composite: reparent direct children to the grandparent, then delete; recursive=True deletes descendants first |
+| AddComponent(entity, comp, values=None) | Adds an independent instance from a name, class or instance; rejects an already-present component; undo removes it |
+| RemoveComponent(entity, comp) | Removes a component identified by name, class or instance; rejects missing components; undo restores the original object at its original store position |
+
+Create undo returns the allocator to its prior state, so the next spawn gets
+the same id/generation. Invalid tuple-pair sequences are rejected; use a mapping
+for field specifications. Position coordinates are checked before spawning so
+bad coordinates cannot leave a partially allocated entity. Mapping field names
+are checked through the component registry; ordinary constructors still govern
+the component data, as they do in the engine API. Deletion likewise checks that
+Position can be indexed again during undo before recording the operation.
+
+Duplicates use the first free suffix, such as `critter (2)`. An unnamed entity
+uses `Entity #<slot>` as its base; an explicit empty name remains a valid base.
+Mutable component data is independent. A successful duplicate freezes its
+templates/name for redo, and its undo uses the same allocator rollback as Create.
+
+```python
+from simworld import Brain, Position, World
+from simworld.editor.commands import CommandStack, CreateEntity, DuplicateEntity, RenameEntity
+from simworld.editor.state import store_order, world_fingerprint
+
+world, stack = World(20, 20), CommandStack()
+before = world_fingerprint(world), store_order(world)
+create = CreateEntity({Position: {"x": 2, "y": 3}, Brain: {}}, name="critter")
+stack.execute(world, create)
+stack.execute(world, RenameEntity(create.entity, "traveller"))
+copy = DuplicateEntity(create.entity, offset=(2, 0))
+stack.execute(world, copy)
+assert world.name_of(copy.entity) == "traveller (2)"
+after = world_fingerprint(world), store_order(world)
+while stack.can_undo:
+    stack.undo(world)
+assert (world_fingerprint(world), store_order(world)) == before
+while stack.can_redo:
+    stack.redo(world)
+assert (world_fingerprint(world), store_order(world)) == after
+```
+
+Bare DeleteEntity leaves child references untouched. Use the deletion factory
+when you want hierarchy handling. Reparent undo distinguishes an absent Parent
+from explicit Parent(0), and restores even raw dead/self parent values if they
+existed before the edit. Updating an existing Parent retains that object;
+removing and undoing it also restores the original object and store ordinal.
+
+AddComponent follows the same template rules as CreateEntity: a registered name
+or class accepts an optional field mapping; an instance must be supplied without
+values. Mutable input is copied at construction, and each do copies the template
+again. Registry construction checks field names and constructor arguments;
+field coercion through SetFields is a later step. Adding cannot replace an
+existing component. RemoveComponent identifies the type from its argument and
+removes the attached instance, even when the supplied instance is a different
+object. Removing the last entry leaves its empty store available for reuse.
+
+Both commands reject stale entity ids and leave the world and history unchanged
+on validation failure. Position membership changes immediately, including during
+undo/redo. Removal checks that Position can be indexed again before detaching it;
+an invalid raw coordinate therefore fails before losing the ability to undo.
+Ordinary component removal does not change entity allocation, names or other
+components. Removing Parent changes the hierarchy read model through that data.
+
+```python
+from simworld import Appearance, Position, World
+from simworld.editor.commands import AddComponent, CommandStack, RemoveComponent
+from simworld.editor.state import store_order, world_fingerprint
+
+world, stack = World(), CommandStack()
+entity = world.spawn(Appearance(), name="marker")
+before = world_fingerprint(world), store_order(world)
+stack.execute(world, AddComponent(entity, Position, {"x": 4, "y": 2}))
+assert world.nearby((4, 2), 0) == [entity]
+original = world.get(entity, Position)
+stack.execute(world, RemoveComponent(entity, "Position"))
+assert world.nearby((4, 2), 0) == [] and world.is_alive(entity)
+stack.undo(world)
+assert world.get(entity, Position) is original
+stack.undo(world)
+assert (world_fingerprint(world), store_order(world)) == before
+stack.redo(world)
+stack.redo(world)
+assert not world.has(entity, Position)
+```
+
+### Reading and filtering hierarchies
+
+[hierarchy.py](../simworld/editor/hierarchy.py) provides read-only models. A Parent
+that is absent, zero, dead or self-referential appears as a root. display_name
+keeps explicit names, including empty strings, otherwise using Entity #<slot>.
+parent_map includes every live entity; children_map includes None for natural
+roots and an entry for each entity, including empty child lists. Children sort
+by slot index, which differs from sorting encoded ids after slot reuse.
+
+ancestors returns nearest parent first; descendants returns pre-order without
+self. Both stop at cycles. roots returns natural roots. build_tree creates a
+TreeNode forest; malformed closed cycles get a deterministic cycle member as a
+display root, retaining attached branches. flatten_tree returns pre-order nodes.
+These traversals are iterative and support chains beyond Python's recursion
+limit. Tree construction never rewrites the world's Parent data.
+
+The blueprint leaves tree-filter semantics open. Here filter accepts text:
+case-insensitive display-name substrings or exact encoded entity ids. Results
+retain matches and their ancestors, pruning unmatched branches. Matching a parent
+does not automatically retain its descendants. This model is separate from the
+future GUI's flat search rows.
+
+```python
+from simworld import World
+from simworld.components import Parent
+from simworld.editor.commands import CommandStack, ReparentEntity, delete_entity_command
+from simworld.editor.hierarchy import build_tree, flatten_tree, parent_of
+from simworld.editor.state import store_order, world_fingerprint
+
+world, stack = World(), CommandStack()
+grand = world.spawn(name="grand")
+branch = world.spawn(Parent(grand), name="branch")
+leaf = world.spawn(Parent(branch), name="leaf")
+before = world_fingerprint(world), store_order(world)
+assert [n.label for n in flatten_tree(build_tree(world, filter="leaf"))] == ["grand", "branch", "leaf"]
+stack.execute(world, ReparentEntity(leaf, grand))
+assert parent_of(world, leaf) == grand
+stack.undo(world)
+stack.execute(world, delete_entity_command(world, branch))
+assert parent_of(world, leaf) == grand and world.is_alive(leaf)
+stack.undo(world)
+assert (world_fingerprint(world), store_order(world)) == before
+stack.execute(world, delete_entity_command(world, branch, recursive=True))
+assert not world.is_alive(branch) and not world.is_alive(leaf)
+stack.undo(world)
+assert (world_fingerprint(world), store_order(world)) == before
+```
+
+### Exact restoration and tests
+
+Private `_insert_at`/`_pop_with_index` retain store ordinals and dictionary
+identity. `_put_component`/`_take_component` retain component instances and update
+Position's spatial membership immediately. The entity commands use these private
+primitives; they are not public editing commands themselves.
+
+[tests/editor_helpers.py](../tests/editor_helpers.py) combines fingerprint and
+store order in state(). Its roundtrip helper requires changed do, exact undo,
+identical redo and a second exact undo. Every concrete editor command must use
+these checks as it arrives. Its fixture builds six independent critters and a
+landmark. Current tests also cover every implemented entity command, hierarchy
+factory modes, mutable independence, spatial results and failure rollback.
+[test_editor_components.py](../tests/test_editor_components.py) verifies component
+addition/removal, exact object/store restoration and atomic validation failures.
+
 ## Python patterns used in this code
 
 These patterns recur across the implementation. Understanding them makes the
@@ -2716,7 +3024,8 @@ additional effect of applying the decorator.
 
 The implementation contains the ECS foundations, World grid/spatial APIs,
 generation helpers, headless rendering/PNG output, stage-boundary event delivery,
-queued actions, policy registration, plugin reload and configuration through Step 108, including the passed
+queued actions, policy registration, plugin reload and configuration through Step
+124, including headless entity/hierarchy/component editing and the passed
 Phase 4 gate, all six built-ins, independent path optimality checks and bounded
 path caches with automatic terrain synchronization. The following boundaries
 are part of the current API behavior:
@@ -2740,10 +3049,11 @@ are part of the current API behavior:
 | Plugins | Context-aware helpers, fresh-source loading, metadata, registration rollback, live migration and compatible painted arrays | Steps 087–100 complete, including supported post-reload continuation and documented v1 limits |
 | Configuration recipes | Detached dictionary/JSON recipes, fixed definition/terrain/spawn order, position pins and bounded seeded placement | Steps 093–096 complete |
 | Public API and determinism | Stable root exports/version; same-seed full-state/order/RNG equality, different seeds and action/spatial ordering | Steps 097–101 complete; Phase 5 gate passed |
-| Engine delivery | Thirteen independent README examples; ecosystem/toxin/config demos; optional pygame viewer; repeatable benchmark scenarios | Steps 102–108 complete; fresh install and delivery gate remain Steps 109–110 |
-| Editor and GUI | Package placeholders only | Later editor phases |
+| Engine delivery | Thirteen independent README examples; ecosystem/toxin/config demos; optional pygame viewer; repeatable benchmarks and fresh core/test installs | Steps 102–110 complete; Phase 6 gate passed |
+| Headless editor | Field validation, fingerprints/store order, bounded history, merging, transactions, exact entity operations, hierarchy models/edits and component addition/removal | Steps 111–124 complete; field editing starts 125 |
+| Editor workflows and GUI | Planned | Later editor steps/phases |
 
-For exact remaining tasks, use [Phase 6](../plans/06-engine-delivery.md) and the
+For exact remaining tasks, use [Phase 7](../plans/07-editor-core.md) and the
 [plan index](../plans/README.md). [BLUEPRINT.md](../BLUEPRINT.md) describes the
 intended complete engine; [progress.md](../plans/progress.md) records what has
 actually been implemented and checked in this repository.
@@ -2766,5 +3076,6 @@ does not verify the future editor, Windows/macOS or hardware OpenGL.
 The [benchmark guide](benchmarks.md) records workload composition, timing
 boundaries and actual local medians. Every repeat builds a fresh same-seed world;
 construction and warmup are excluded. The default run and separate instrumented
-sample are retained under out/. Fresh isolated installs and the delivery gate
-remain Steps 109–110; no such acceptance is inferred from these examples.
+sample are retained under out/. Fresh isolated core/test installs passed Step 109;
+the installed-wheel suite passed 1,218 tests before editor work. Step 110 passed
+the delivery gate and retained its actual benchmark in out/bench_step110.txt.

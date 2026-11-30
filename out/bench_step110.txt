@@ -1,0 +1,16 @@
+Machine: Linux-5.15.167.4-microsoft-standard-WSL2-x86_64-with-glibc2.39 | CPU: AMD Ryzen 5 5500U with Radeon Graphics
+Logical CPUs: 12 | affinity CPUs: 12
+Python: 3.12.3 | NumPy: 2.5.4 | simworld: 0.1.0
+size=200x200 entities=1000 warmup=20 steps=200 repeats=3 seed=7 profile=False
+demo repeat 1: 9.84 steps/s (20.328387s) tick=220 population=1000->1226->1000
+demo repeat 2: 9.97 steps/s (20.057305s) tick=220 population=1000->1226->1000
+demo repeat 3: 9.96 steps/s (20.075430s) tick=220 population=1000->1226->1000
+demo median: 9.96 steps/s (100.377 ms/step)
+walkers repeat 1: 26.64 steps/s (7.506822s) tick=220 population=1000->1000->1000
+walkers repeat 2: 23.41 steps/s (8.542290s) tick=220 population=1000->1000->1000
+walkers repeat 3: 27.42 steps/s (7.292860s) tick=220 population=1000->1000->1000
+walkers median: 26.64 steps/s (37.534 ms/step)
+fields repeat 1: 394.37 steps/s (0.507143s) tick=220 population=0->0->0
+fields repeat 2: 337.73 steps/s (0.592188s) tick=220 population=0->0->0
+fields repeat 3: 217.32 steps/s (0.920285s) tick=220 population=0->0->0
+fields median: 337.73 steps/s (2.961 ms/step)

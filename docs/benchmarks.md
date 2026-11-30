@@ -67,9 +67,10 @@ that run's wall-clock result, so keep profiled and unprofiled results separate.
 Step 108 retained its actual default-run output in
 [out/bench_step108.txt](../out/bench_step108.txt). Generated frames under out/ are
 ignored by Git; benchmark text logs remain available for version control and
-review. The fresh-install verification
-and final delivery gate are separate Steps 109–110; this benchmark makes no claim
-that those checks have run.
+review. Fresh core/test installs passed Step 109; the Phase 6 delivery gate passed Step 110.
+Its separate default rerun is retained in [out/bench_step110.txt](../out/bench_step110.txt):
+medians 9.96 demo, 26.64 walkers and 337.73 fields steps/second on the same versions.
+These are separate observed runs; no optimization or speed comparison is claimed.
 
 The 2026-11-30 run used Linux WSL2 kernel 5.15.167.4, an AMD Ryzen 5 5500U,
 12 visible/affinity CPUs, Python 3.12.3, NumPy 2.5.4 and simworld 0.1.0. With the

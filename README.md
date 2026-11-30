@@ -10,7 +10,7 @@ a scene editor planned for later phases.
 
 ## Project status
 
-**Steps 001–108 of 194 are complete. The Phase 0–5 gates have passed.** The current
+**Steps 001–124 of 194 are complete. The Phase 0–6 gates have passed.** The current
 engine supports entities, components, scheduling, deferred
 commands, queued events and stage-boundary dispatch, grids, terrain, spatial
 queries, seeded world generation and headless rendering. Queued actions now
@@ -27,8 +27,13 @@ The [behavior guide](docs/behavior-guide.md) explains action processing and poli
 configuration with runnable examples. GoTo navigation and world introspection
 are available. Worlds support JSON/gzip persistence and plugin source loading
 with transactional reload, live component migration and painted-layer
-preservation. Configuration recipes build seeded worlds from dictionaries or JSON;
-the editor remains planned. Definition
+preservation. Configuration recipes build seeded worlds from dictionaries or JSON.
+Headless editor foundations now provide field validation, state fingerprints,
+store-order comparisons, command history, merging and transactions. Undoable
+entity creation, deletion, duplication, naming, hierarchy edits and component
+addition/removal are available; see the
+[developer guide](docs/developer-guide.md#headless-editor-foundations).
+Component-field/layer editing commands, snapshots and the GUI remain later steps. Definition
 helpers are available from the package root; see the [plugin guide](docs/plugin-guide.md).
 The declared `simworld-editor` entry point cannot launch yet. Worlds default to
 `modules=()`; opt into extensions with constructor modules or `world.use(...)`.
@@ -611,7 +616,7 @@ in tests/conftest.py with the blueprint's terrain definitions.
 ```text
 simworld/         Engine implementation and public API
   modules/        Extension loading and all six built-in simulation modules
-  editor/         Package reserved for the headless editor and GUI
+  editor/         Headless validation, state comparisons and command history
 tests/            Fixtures, behavior checks and executable README examples
 examples/         Ecosystem/toxin/config demos, JSON recipe and optional pygame viewer
 benchmarks/       Repeatable demo, walkers and fields timing CLI
@@ -629,7 +634,7 @@ remain future verification work.
 
 ## Development workflow
 
-Work follows one numbered step at a time. **Step 109 — Verify a fresh engine installation** in [Phase 6](plans/06-engine-delivery.md) is next.
+Work follows one numbered step at a time. **Step 125 — Edit component fields undoably** in [Phase 7](plans/07-editor-core.md) is next.
 
 1. Read the next unchecked step, its blueprint sections and the progress log.
    Inspect repository guidance and git status, preserving existing work.

@@ -1,1 +1,1 @@
-"""Headless editor package; implementations arrive in their planned steps."""
+"""Headless editor foundations; consolidated exports arrive in Step 140."""

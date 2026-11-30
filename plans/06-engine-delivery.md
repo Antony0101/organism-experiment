@@ -6,7 +6,7 @@ Steps **102–110** (9 steps). Source: [BLUEPRINT.md](../BLUEPRINT.md), §§8 Ph
 
 **Phase exit gate:** The documented engine can be installed fresh, demonstrated headlessly and measured with a repeatable benchmark.
 
-Steps 102–108 are complete; Steps 109–110 are unstarted. Check a box only after implementing its change and satisfying its verification. Each numbered item is one implementation session, including its focused tests and review.
+Steps 102–110 are complete. The Phase 6 gate passed. Check a box only after implementing its change and satisfying its verification. Each numbered item is one implementation session, including its focused tests and review.
 
 ### Step 102 — Document the minimal engine workflow
 
@@ -52,13 +52,13 @@ Steps 102–108 are complete; Steps 109–110 are unstarted. Check a box only af
 
 ### Step 109 — Verify a fresh engine installation
 
-- [ ] **Change:** Install core-only and test configurations in fresh temporary virtualenvs; audit imports from outside the checkout.
+- [x] **Change:** Install core-only and test configurations in fresh temporary virtualenvs; audit imports from outside the checkout.
 - **Verify:** Core import requires only stdlib/NumPy; no engine import reaches editor/DPG/pygame; no new runtime dependency was introduced.
 - **Blueprint:** §§2.3, 8 Phase 6.
 
 ### Step 110 — Verify the engine delivery milestone
 
-- [ ] **Change:** Run the full suite, eight-plus README blocks, demos and benchmark; retain actual baseline output under out/.
+- [x] **Change:** Run the full suite, eight-plus README blocks, demos and benchmark; retain actual baseline output under out/.
 - **Verify:** Engine §5 coverage is complete; document skipped optional viewer/display work and measured versions; do not claim reference timings.
 - **Blueprint:** §§8 Phase 6, 10.
 
