@@ -1,0 +1,15 @@
+Machine: Linux-5.15.167.4-microsoft-standard-WSL2-x86_64-with-glibc2.39 | CPU: AMD Ryzen 5 5500U with Radeon Graphics
+Logical CPUs: 12 | affinity CPUs: 12
+Python: 3.12.3 | NumPy: 2.5.4 | simworld: 0.1.0
+size=200x200 entities=1000 warmup=5 steps=20 repeats=1 seed=7 profile=True
+demo repeat 1: 7.32 steps/s (2.732861s) tick=25 population=1000->1000->1234
+demo median: 7.32 steps/s (136.643 ms/step)
+  brain_system: 103.383227 ms/step
+  action_system: 20.944283 ms/step
+  basal_burn: 2.331945 ms/step
+  update_fields: 2.170937 ms/step
+  spatial_sync_late: 0.912758 ms/step
+  auto_reproduce: 0.864626 ms/step
+  spatial_sync: 0.771708 ms/step
+  ageing: 0.533345 ms/step
+  reproduction_timers: 0.406153 ms/step

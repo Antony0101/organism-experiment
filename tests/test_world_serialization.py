@@ -44,6 +44,16 @@ def test_world_dictionary_has_exact_v1_keys_and_json_compatible_state():
     world, a, b = dictionary_world()
     data = world_to_dict(world)
     assert list(data) == KEYS
+    assert list(data['settings']) == ['width', 'height', 'seed', 'dt', 'cell_size',
+                                      'energy_component', 'default_speed', 'shuffle_actions', 'extra']
+    assert list(data['modules'][0]) == ['name', 'options', 'enabled']
+    assert list(data['terrains'][0]) == ['name', 'id', 'move_cost', 'passable', 'color', 'props']
+    assert list(data['layers'][0]) == ['name', 'dtype', 'default', 'shape', 'min', 'max',
+                                     'decay', 'diffusion', 'color', 'tooltip', 'kind', 'props', 'array']
+    assert list(data['layers'][0]['array']) == ['dtype', 'shape', 'data']
+    assert list(data['entities']) == ['allocator', 'names']
+    assert list(data['entities']['allocator']) == ['generations', 'alive', 'free']
+    assert list(data['components']) == list(world._stores)
     assert data['format'] == 'simworld' and data['version'] == 1
     assert json.loads(json.dumps(data)) == data
     assert data['settings']['dt'] == 1 and data['dt'] == 0.5
@@ -66,6 +76,35 @@ def test_world_dictionary_has_exact_v1_keys_and_json_compatible_state():
     velocity = next(layer for layer in data['layers'] if layer['name'] == 'velocity')
     assert velocity['shape'] == [2] and velocity['array']['shape'] == [3, 4, 2]
     assert velocity['dtype'] == '>f4' and velocity['props'] == {'unit': 'm/s'}
+
+
+def test_resource_conversion_keeps_large_integers_and_skips_whole_unsupported_entries():
+    from dataclasses import dataclass
+
+    @dataclass
+    class ResourceRecord:
+        count: int
+        labels: tuple
+
+    world = World()
+    cyclic = []
+    cyclic.append(cyclic)
+    world.resources.update(
+        record=ResourceRecord(np.int64(2**60 + 3), ('a', 'b')),
+        nested={'array': np.array([[1, 2]]), 'big': 2**100 + 7},
+        key_collision={7: 'integer key', '7': 'string key'},
+        unsupported_nested={'value': object()}, cyclic=cyclic,
+    )
+    data = json.loads(json.dumps(world.to_dict()))
+    assert data['resources'] == {
+        'record': {'count': 2**60 + 3, 'labels': ['a', 'b']},
+        'nested': {'array': [[1, 2]], 'big': 2**100 + 7},
+        'key_collision': {'7': 'string key'},
+    }
+    restored = World.from_dict(data)
+    assert restored.resources['record'] == data['resources']['record']
+    assert isinstance(restored.resources['record'], dict)
+    assert restored.resources['nested']['big'] == 2**100 + 7
 
 
 def test_dictionary_is_detached_and_serialization_does_not_consume_rng():

@@ -1634,3 +1634,359 @@ Reviewed before advancing; no later numbered feature was implemented in this ste
   files** and their unrelated changes, and confirmed the Git index is unchanged.
   New-file whitespace review and `git diff --check` pass. No dependency, commit,
   push or publication was added. Plugin execution and configuration remain pending.
+
+## Step 087 — Expose plugin definition helpers
+
+**Status:** complete. **Date:** 2026-11-30. **Next:** Step 088 — Discover and execute plugin source files.
+
+Added simworld/plugin.py with current_world and define_terrain/layer/field/prefab.
+Each call resolves registry.active_world, forwards arguments and returns the
+corresponding World result. Outside loading_into, the helpers raise PluginError
+with advice to call world.define_* directly. Nested contexts reuse the existing
+registry stack; World validation exceptions retain their original types. The four
+definition helpers are exported from simworld, matching the blueprint authoring API.
+
+Scope: simworld/plugin.py, simworld/__init__.py, tests/test_plugin_helpers.py,
+README.md, docs/developer-guide.md, and the Phase 5 plan/index/progress record.
+No source-file discovery, execution, plugin module state or reload was added.
+
+Verification:
+
+- Tests first: `.venv/bin/python -m pytest tests/test_plugin_helpers.py -o addopts='' -q`
+  produced **11 expected failures** because simworld.plugin did not exist.
+- Focused checks:
+  `.venv/bin/python -m pytest tests/test_plugin_helpers.py tests/test_modules.py tests/test_systems.py tests/test_world_grid.py tests/test_prefabs.py -o addopts='' -q`
+  — **52 passed in 0.63s**. Verified metadata/positional/keyword forwarding,
+  returned object identity, usable prefabs, all outside-context errors, inner-world
+  routing, nested failure cleanup, unchanged validation/replacement semantics,
+  World.use integration and package-root exports.
+- Full regression: `.venv/bin/python -m pytest tests -o addopts='' -q`
+  — **951 passed in 8.10s**.
+- All **33 developer-guide Python examples** pass in fresh processes and temporary
+  working directories with the checkout explicitly supplied through PYTHONPATH.
+  The first attempt without that path failed to import simworld from a temporary
+  directory in this environment; the corrected check validates the current checkout
+  without changing installed packages.
+- Reviewed the thin helper implementation against §5.13/§5.20 and confirmed that
+  context cleanup leaves completed definitions intact. No contract deviation or
+  dependency was introduced. Step 088 and all later steps remain pending.
+
+Final audit: exactly **87/194** steps complete and Step 088 pending; all **173**
+local links/anchors in the touched documentation/plans resolve. Changes are
+confined to eight expected paths, all 108 baseline files remain present, and the
+Git index is unchanged. New-file whitespace review and `git diff --check` pass.
+No commit, push or publication was performed.
+
+## Step 088 — Discover and execute plugin source files
+
+**Status:** complete. **Date:** 2026-11-30. **Next:** Step 089 — Verify plugin isolation and failures.
+
+Added World.load_plugins and _exec_plugin_file. Discovery uses sorted direct
+Python files, skips underscore names/non-files/nested directories, and rejects
+invalid directories with PluginError. Each new plugin receives ModuleState and
+registration ownership; UTF-8 source and optional setup(world) execute inside
+loading_into with a temporary simworld_plugin_<stem> namespace. Prior ownership,
+world context and sys.modules entries are restored after success or failure.
+
+The loader compiles source directly with its own future-import semantics, ignoring
+cached bytecode even when source mtime/size are unchanged. It returns qualified
+plugin module names in discovery order. Repeated loading of an existing module
+name skips execution, preserving live data rather than acting as an implicit reload.
+Resolved source paths remain in options.file; symlink aliases keep their discovered
+filename identity. No plugin_names, plugin_dirs tracking, descriptions, chained
+execution-error wrapping, reload or migration was added; those remain later steps.
+
+Scope: simworld/world.py, tests/test_plugin_loading.py, README.md,
+docs/developer-guide.md, docs/persistence-guide.md and the Phase 5 plan/index/log.
+The persistence guide now accurately describes explicit directory forwarding to
+the loader; its dedicated plugin/save integration verification remains Step 092.
+
+Verification:
+
+- Tests first: `.venv/bin/python -m pytest tests/test_plugin_loading.py -o addopts='' -q`
+  produced **12 expected failures** because World.load_plugins was absent.
+- Added one failing review regression for symlink filename identity, then derived
+  ownership before resolving source paths. The complete loader file has 13 checks.
+- Focused command:
+  `.venv/bin/python -m pytest tests/test_plugin_loading.py tests/test_plugin_helpers.py tests/test_modules.py tests/test_world_serialization.py -o addopts='' -q`
+  — **61 passed in 0.92s**. Verified toxin-style component/field/system/setup,
+  event/action ownership, sorting/skipping, invalid/empty directories, preexisting
+  same-size/same-mtime pyc avoidance, temporary-module restoration (including None),
+  normal annotation semantics, nested failure cleanup, idempotent loading and
+  symlink aliases. Component registrations are restored by clean_components.
+- Final full regression: `.venv/bin/python -m pytest tests -o addopts='' -q`
+  — **964 passed in 8.17s**.
+- All **36 Python examples** in the developer/persistence guides pass in fresh
+  processes and temporary directories using the checkout via PYTHONPATH:
+  developer guide 34, persistence guide 2.
+- Execution errors currently propagate unchanged after cleanup. Directory errors
+  are PluginError; chained execution-error wrapping is deliberately Step 089.
+  Failed execution does not roll back definitions made before the error.
+
+## Step 089 — Verify plugin isolation and failures
+
+**Status:** complete. **Date:** 2026-11-30. **Next:** Step 090 — Reload plugin registrations transactionally.
+
+Added loaded plugin names, deduplicated directory tracking, first-docstring-line descriptions and contextual PluginError chaining. Plugin data/registrations/enable flags are per-world while component definitions remain global. Basic failed-load state and context cleanup remain intact.
+
+Tests first:5 failed and1 already passed in the new isolation file. Focused isolation/loading/helper/module checks:35 passed in0.70s. Verified two-world isolation, global class replacement identity, metadata/description, source/setup/syntax causes, clean retry after failure and invalid-directory tracking. Updated the former raw-error expectation to the completed PluginError contract.
+
+Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Step 090 — Reload plugin registrations transactionally
+
+**Status:** complete. **Date:** 2026-11-30. **Next:** Step 091 — Preserve live plugin data on reload.
+
+Added transactional plugin registration reload with rollback of systems, handlers, actions, layers, global components, module state and registration counters; retained alias identities and invalidated scheduler ordering.
+
+Tests first: tests/test_plugin_reload.py failed 9 before implementation and passed 9 afterward. Plugin, layer, component, scheduler, event and action regressions passed 274 tests. git diff --check passed.
+
+Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Step 091 — Preserve live plugin data on reload
+
+**Status:** complete. **Date:** 2026-11-30. **Next:** Step 092 — Make plugin loading explicit for world saves.
+
+Preserved live component values through staged class migration, including defaults, factories, frozen and init=False fields; retained compatible painted ndarrays with new metadata, matching enable flags and edited orders. Files: simworld/world.py and tests/test_plugin_reload_data.py.
+
+New tests first: 5 failed and 3 passed; initial implementation passed 8. Added frozen coverage, then plugin/grid/component/scheduler/event/action/persistence regressions passed 322 tests in 4.00s. git diff --check passed. Arbitrary direct plugin mutations remain outside the registration transaction.
+
+Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Step 092 — Make plugin loading explicit for world saves
+
+**Status:** complete. **Date:** 2026-11-30. **Next:** Step 093 — Validate configuration recipes.
+
+Completed explicit plugin directory integration for saved worlds; removed obsolete loader fallback and added actionable collection validation. New tests/test_plugin_persistence.py covers saved paths as data, missing-class guidance, definition-before-data order, JSON/gzip delegation, input immutability and restored RNG.
+
+Verification-first focused baseline: 7 passed, 2 failed for missing single-path guidance; after implementation 9 passed in 0.31s. Related plugin/persistence regressions passed 111 in 3.05s. git diff --check passed. Existing data restoration already implemented most of this contract; no artificial failure was introduced.
+
+Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Step 093 — Validate configuration recipes
+
+**Status:** complete. **Date:** 2026-11-30. **Next:** Step 094 — Apply config definitions in fixed order.
+
+Added simworld/config.py and tests/test_config.py for detached dictionary or UTF-8 JSON-path recipes, exact keys, World defaults/settings and contextual ConfigError causes. Validated collection shapes and module/terrain entries before application.
+
+Tests first: importing the missing simworld.config failed collection. Focused checks passed 69 in 0.54s; combined config/World/grid/module regressions passed 149 in 1.17s; git diff --check passed. Temporary sequential boundary: this step constructs settings only and explicitly rejects nonempty deferred sections; default built-ins and definition application follow in 094, terrain generation 095 and spawn 096.
+
+Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Step 094 — Apply config definitions in fixed order
+
+**Status:** complete. **Date:** 2026-11-30. **Next:** Step 095 — Apply config terrain generation.
+
+Applied recipe modules, explicit plugins, terrains, layers with separate fill handling, fields and prefabs in fixed dependency order. Missing modules load all six builtins; explicit [] keeps core only. Files: simworld/config.py, tests/test_config.py and tests/test_config_definitions.py.
+
+New definition tests first failed 9 for missing application behavior, then all 71 parser/definition tests passed. Combined config/World/grid/module/plugin regressions passed 172 in 0.95s; git diff --check passed. Removed only Step 094 temporary rejection cases and updated default-module expectations. Terrain/spawn remain explicit pending sections.
+
+Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Step 095 — Apply config terrain generation
+
+**Status:** complete. **Date:** 2026-11-30. **Next:** Step 096 — Spawn configured prefab populations.
+
+Applied terrain fill, noise, ordered blobs and ordered rectangles after definitions. Added strict nested recipe validation, contextual errors and bounded integer rectangle painting in y/x order with path invalidation. Files: simworld/config.py, tests/test_config.py and tests/test_config_terrain.py.
+
+Tests first: 55 new terrain cases failed against pending095. All 125 parser/definition/terrain checks then passed; config/worldgen/terrain/grid/path regressions passed 287 in 1.38s. git diff --check passed. Rectangles reject negative/noninteger/outside bounds; validated zero extents are no-ops, including no allocation/RNG/notification. Seeded arrays and next RNG match an independently ordered manual build.
+
+Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Step 096 — Spawn configured prefab populations
+
+**Status:** complete. **Date:** 2026-11-30. **Next:** Step 097 — Freeze the public engine API.
+
+Added configured prefab populations with nonnegative counts, bounded/passable sampling, override pins and nonposition support. Added exact examples/config_world.json from BLUEPRINT.md §7.6. Files: simworld/config.py, tests/test_config.py, tests/test_config_spawn.py and example JSON.
+
+New 29 cases failed before implementation (missing spawn/example); after correcting two test-only terrain API calls and an extraction-script marker, all 153 config tests passed. Relevant config/prefab/worldgen/World/builtin regressions passed 293 in 1.41s; git diff --check passed. Sampling is one batch per unpinned Position population; explicit Position, Position.x or Position.y (including empty/removal/partial pins) suppress all sampling. Nonposition and zero-count entries consume no placement RNG. Full 60-grazer example loads/runs reproducibly and matches subsequent RNG.
+
+Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Step 097 — Freeze the public engine API
+
+**Status:** complete. **Date:** 2026-11-30. **Next:** Step 098 — Prove same-seed and different-seed behavior.
+
+Completed package-root exports from BLUEPRINT.md §5.20, including world_from_config, Layer, Terrain, SpatialHash, render/PNG helpers, worldgen and __version__ = "0.1.0". Kept Custom/BRAIN_FUNCTIONS compatibility extras and Parent in components only. Files: simworld/__init__.py and tests/test_public_api.py.
+
+Tests first: 14 failed for missing exports/version, then 14 focused passed in 0.58s. PublicAPI/config/README/render/builtin/worldgen/plugin-persistence regressions passed 315 in 2.97s. Fresh-process builtin registration, direct aliases, wildcard/errors and root-only config-to-PNG flow passed. git diff --check passed.
+
+Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Step 098 — Prove same-seed and different-seed behavior
+
+**Status:** complete. **Date:** 2026-11-30. **Next:** Step 099 — Exercise persistence and reload together.
+
+Added tests/test_determinism.py using shared BLUEPRINT.md §9.3 build/snapshot helpers. Verified same-seed 60-step full state/store/RNG equality, different seeds, 40-step entity IDs/allocator reuse, exact action-permutation budget and sorted spatial ties versus unshuffled store order.
+
+Verification-only step: all 8 new checks passed on first run in 1.83s; no artificial failure or engine patch was needed. Related determinism/continuation/resource/spatial/builtin/milestone checks passed 40 in 3.00s; git diff --check passed. Reproducibility applies to the recorded Python/NumPy environment. Steps 099–101 and editor phases remain unstarted.
+
+Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Steps 089–098 — Final batch verification
+
+**Date:** 2026-11-30. Each step was implemented, checked and recorded before its
+successor started. All ten requested steps are complete. Step 099 is next;
+Steps 099–101 and the Phase 5 gate remain unstarted.
+
+Documentation was updated in README.md, docs/developer-guide.md and
+docs/persistence-guide.md, with new docs/plugin-guide.md and docs/config-guide.md.
+The plan index, checkboxes and current-status descriptions agree on 98/194 steps.
+The plugin guide records registration-transaction limits, process-global component
+schemas and live migration behavior. The configuration guide records defaults,
+fixed operation order, bounded rectangles, explicit position pins and RNG rules.
+
+Final commands and actual results:
+
+- `.venv/bin/python -m pytest tests -o addopts='' -q`: **1,173 passed in 11.60s**.
+- `.venv/bin/python /tmp/verify_089_098_docs.py`: **62 independent Python examples**
+  passed (README 9, developer guide 34, grid 1, behavior 7, pathfinding 4,
+  persistence 2, plugins 2, configuration 3); **213 local links/anchors** passed.
+- `.venv/bin/python -m pip --no-cache-dir check`: no broken requirements.
+- Direct JSON comparison with BLUEPRINT.md §7.6: examples/config_world.json matches;
+  the world started with 60 entities at tick zero and completed ten ticks.
+- Plan audit: exactly Steps 001–098 checked; Steps 099–194 unchecked.
+- `.venv/bin/python /tmp/audit_089_098.py`: all 111 pre-existing files retained;
+  only expected existing files changed; staged index unchanged.
+- `git diff --check`: passed. New code and tests received scoped diff/behavior
+  reviews; independent reviews found no blocking contract gaps.
+
+Environment: Python 3.12.3, NumPy 2.5.4, pytest 9.2.0 on the existing Linux
+workspace. No editor/GUI checks were claimed. No files were staged or committed.
+No optional future feature or Step 099 integration scenario was implemented.
+
+## Step 099 — Exercise persistence and reload together
+
+**Status:** complete. **Date:** 2026-11-30. **Next:** Step 100 — Audit persisted v1 contracts.
+
+Added tests/test_plugin_save_reload.py with nine integrated cases for successful/failed registration reload, explicit plugin loading, JSON/gzip continuation, migrated components, painted arrays, disabled modules/systems, edited prefab templates and spawn overrides, allocator reuse and ordered stores. Clarified prefab-template rollback exclusions in docs/plugin-guide.md; no engine change was needed.
+
+Focused command: .venv/bin/python -m pytest tests/test_plugin_save_reload.py -o addopts='' -q — 9 passed in 0.77s. Initial 7 passed/2 failed exposed an unsupported expectation: failed setup changed prefab value 1 to 2, outside the specified registration backup. Failed-reload continuation now leaves that declaration unchanged; wrapper expectations were corrected to SerializationError→PluginError→RuntimeError. Related plugin/persistence/config/determinism command passed 155 in 4.04s; git diff --check passed. Only module inventory-list order is normalized: options/flags match by name, while component rows, stores, layers, allocator and RNG remain exact. A separate case proves runtime-edited system order is omitted by v1 and can change continuation; supported cases use distinct declared priorities.
+
+Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Step 100 — Audit persisted v1 contracts
+
+**Status:** complete. **Date:** 2026-11-30. **Next:** Step 101 — Verify the persistence milestone.
+
+Audited v1 output against BLUEPRINT.md §§7.1/7.6. Expanded docs/persistence-guide.md with exact nested keys, conversion/omission boundaries and post-reload continuation limits. Added a complete runtime-generated docs/artifacts/world-v1-example.json rather than copying editorial truncated payloads. Extended tests/test_world_serialization.py with nested-key/store order assertions and a resource-conversion case; no engine or format change.
+
+Focused serialization/files/plugin integration/config checks passed 146 in 1.28s. PYTHONPATH=. .venv/bin/python /tmp/audit_v1_100.py verified all 15 ordered world keys, exact roundtrip of the generated sample, Position row order [4294967297, 4294967296], a 39-digit PCG64 integer, exact §7.6 recipe equality and 60 entities. It confirmed 15 allowed config keys, rejection of the literal truncated §7.1 payload and Python JSON nonfinite tokens. Resource tests cover dataclass/tuple/array conversion, exact large integers, string-key collision and whole-entry skipping for nested unsupported/cyclic data. git diff --check passed. Verification-only work passed without an artificial failure.
+
+Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Step 101 — Verify the persistence milestone
+
+**Status:** complete. **Date:** 2026-11-30. **Next:** Step 102 — Document the minimal engine workflow.
+
+Completed the Phase 5 persistence gate before starting delivery work. Full accumulated tests include explicit/no-plugin save loading, successful/failed reloads, component migration, config construction, stable exports, deterministic continuation and unsupported-version rejection. Updated the phase gate and next-step status; no engine patch was needed.
+
+.venv/bin/python -m pytest tests -o addopts='' -q: 1, 183 passed in 14.42s. Direct complete-config exercise loaded 60 entities, saved at tick 25 and verified further plain/gzip continuation using full dictionaries, store order and RNG state; complete generated v1 example loaded at tick 1. Independent documentation check: 62 Python examples and 216 local links/anchors passed. pip check reported no broken requirements; git diff --check passed. Environment remains Python 3.12.3 / NumPy 2.5.4 / pytest 9.2.0. Phase 5 gate passed; no editor, optional viewer or fresh-install check is claimed here.
+
+Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Step 102 — Document the minimal engine workflow
+
+**Status:** complete. **Date:** 2026-11-30. **Next:** Step 103 — Document extensions and persistence.
+
+Expanded README minimal workflows with a multi-component Position/DemoEnergy query, a standalone non-square layer/terrain example and a queued Move example. Explained x/y versus row/column indexing, actual take amounts and decide/act request timing. Added contents links; no engine change.
+
+.venv/bin/python -m pytest tests/test_readme.py -o addopts='' -q: 12 passed in 0.25s, exercising all 11 marked blocks with clean_components and temporary directories. All 11 blocks also passed as separate Python processes from independent temporary working directories. git diff --check passed. Documentation verification used direct checks without artificial failing tests; extension/plugin examples and the minimum-eight threshold remain Step 103.
+
+Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Step 103 — Document extensions and persistence
+
+**Status:** complete. **Date:** 2026-11-30. **Next:** Step 104 — Complete the headless ecosystem CLI.
+
+Added standalone README module and plugin examples using exported APIs. Converted rendering imports to package-root helpers and expanded config example to create/read its own JSON recipe. Existing independent save/load and rendering blocks complete the extension/persistence workflow. Raised tests/test_readme.py minimum runnable-block threshold to eight; README now contains thirteen marked programs.
+
+README/module/plugin/config/file/render regressions passed 132 in 2.12s. All 13 README programs also passed as independent processes from temporary working directories; AST/import audit confirmed engine imports use only simworld root exports. Every marked block runs through clean_components. Module example uses a direct Module instance so it leaves no global module registration; plugin components are cleaned by the fixture. git diff --check passed. No engine change or artificial red test was needed for this documentation step.
+
+Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Step 104 — Complete the headless ecosystem CLI
+
+**Status:** complete. **Date:** 2026-11-30. **Next:** Step 105 — Ship the toxin plugin example.
+
+Completed delivery verification of the existing headless ecosystem CLI, reusing the steps/out arguments, periodic population/energy/speed-gene/food metrics and frame generation implemented in Step 080. Documented the full 300-step command and output cadence in README; ignored generated out/ artifacts in .gitignore. No redundant CLI rewrite was needed.
+
+Ran .venv/bin/python examples/demo_water_mud.py --steps 300 --out out/step-104-ecosystem with default 200×200 world, 300 organisms, seed42: completed in 6.245s; actual population 300→472, mean energy44.928→39.426, mean speed gene1.200→1.202, food22861.800→95340.684. Metrics retained in out/step-104-ecosystem.txt. Validated all 13 metric rows at ticks0, 25, …, 300 and 14 decoded200×200 uint8 PNGs including CRC checks; final.png exactly matches frame_0300.png and differs from initial. Visually inspected final terrain/field/entity image. Ecosystem/render/README regressions passed 64 in 2.78s; git diff --check passed. These are local measured outcomes, not fixed survivor expectations.
+
+Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Step 105 — Ship the toxin plugin example
+
+**Status:** complete. **Date:** 2026-11-30. **Next:** Step 106 — Ship the data-only config demo.
+
+Added examples/plugin_toxin/toxin.py with the specified Toxin component, purple decay/diffusion field and dose-based update-order5 damage. Added examples/plugin_demo.py for a 30×30 world, patch[10:20, 10:20]=4, twenty victim-prefab entities and 10-tick survivor reports; documented it in README/plugin guide. Added tests/test_plugin_demo.py. Scripts use world.rng and run directly from outside the checkout.
+
+Tests first:6 failed because plugin/demo files did not exist. After implementation, corrected a test fixture to include Metabolism for metabolism-driven death; plugin/demo/loader/reload/metabolism/resources/README checks passed 53 in 1.82s. Verified dose×component rate×dt, required query components, delayed metabolism death and CLI counts against the same model. Actual .venv/bin/python examples/plugin_demo.py --steps 60 --seed 7 printed ticks0, 10, 20, 30, 40, 50, 60 and survivors 20, 17, 17, 17, 17, 17, 16. These are measured local outcomes. git diff --check passed. No engine patch or later feature was implemented.
+
+Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Step 106 — Ship the data-only config demo
+
+**Status:** complete. **Date:** 2026-11-30. **Next:** Step 107 — Add the optional pygame viewer.
+
+Added examples/config_demo.py as a thin JSON-recipe loader/runner with optional final PNG output; it embeds no world setup logic. Default recipe resolution works outside the checkout, and an optional positional path selects custom data. Documented recipe-versus-save semantics and invocation in README/config guide. Added tests/test_config_demo.py.
+
+Tests first:4 failed because the script was missing. After implementation, config/demo/render/README regressions passed 216 in 2.76s. Tests verify default/custom recipes, external working directories, unchanged recipe bytes, zero/negative steps and output pixels against the engine renderer. Actual .venv/bin/python examples/config_demo.py --steps 100 --out out/config-final.png reported population 60 at tick 0 and104 at tick 100; decoded80×80 PNG/CRCs passed. git diff --check passed. No setup logic was copied from JSON into Python.
+
+Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Step 107 — Add the optional pygame viewer
+
+**Status:** complete. **Date:** 2026-11-30. **Next:** Step 108 — Build repeatable benchmark scenarios.
+
+Added examples/viewer_pygame.py as a minimal optional live ecosystem view over render_rgb. Lazy pygame import keeps core/headless imports independent; controls support Space pause/resume, Escape/close, fps/scale/entity settings and bounded frame runs. Added tests/test_viewer_boundary.py and README install/control documentation. No engine or runtime dependency declaration changed.
+
+Tests first:9 failed before the viewer existed. Viewer/publicAPI/render/ecosystem checks passed 73 before installing the extra; after installing pygame2.6.1, viewer/publicAPI/render/README checks passed 82 in 2.00s. Initial sandbox pip download failed DNS; authorized network retry installed pygame. SDL2.28.4 dummy driver rendered3 frames/advanced3 ticks and quit cleanly. Authorized real X11 check used actual XTest key events: started, advanced, paused at tick 2 for0.3s, resumed to tick 3, Escape exited0. Two temporary discovery attempts could not locate window metadata; inspecting SDL own-window ID resolved the harness without changing viewer code. Screenshot out/step-107-viewer.png was visually inspected; report retained in out/step-107-viewer.txt. Core imports still passed with graphics modules blocked; pip check and git diff --check passed. Verification is local Linux X11/software SDL, with no Windows/macOS/OpenGL claim.
+
+Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Step 108 — Build repeatable benchmark scenarios
+
+**Status:** complete. **Date:** 2026-11-30. **Next:** Step 109 — Verify a fresh engine installation.
+
+Added benchmarks/bench.py and tests/test_benchmarks.py with fresh same-seed demo/walkers/fields scenarios, configurable controls, 20-step warmup exclusion, 200 measured steps, three repeats, medians and optional scheduler profile output. Added docs/benchmarks.md and README usage. Actual baseline/profile text is retained under out/; .gitignore keeps these logs reviewable while excluding generated frames. No engine optimization or Step 109 install work was performed.
+
+Tests first:1 failed/11 fixture errors because benchmarks/bench.py did not exist; implementation passed all 12 focused checks. Full accumulated suite passed 1,218 in 18.65s. Timing-boundary tests observe ticks2→5 per fresh repeat and prove identical serialized state/RNG with a manual unprofiled run. Actual command .venv/bin/python benchmarks/bench.py --steps 200 --repeats 3 used 200×200/1000 requested entities/warmup 20/seed7; medians:demo 10.82, walkers 26.63, fields 530.16 steps/s. All samples endedtick220; demo population 1000→1226→1000 repeated identically, walkers 1000, fields 0. Machine:AMD Ryzen 5 5500U, 12 visible/affinity CPUs, WSL2 Linux 5.15.167.4, Python 3.12.3/NumPy 2.5.4/simworld 0.1.0. Separate demo --profile run (warmup 5, steps 20, repeats 1) printed per-system ms/step and is retained separately. pip check and git diff --check passed. Documentation checks are recorded in the final batch entry.
+
+Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Steps 099–108 — Final batch verification
+
+**Date:** 2026-11-30. All ten requested steps were completed in order with a
+passing checkpoint before advancing. Steps 001–108 are checked; Step 109 is next.
+The Phase 5 gate passed. The Phase 6 fresh-install and delivery checks remain
+Steps 109–110; editor work is unstarted.
+
+Final evidence:
+
+- `.venv/bin/python -m pytest tests -o addopts='' -q`: **1,218 passed in 18.65s**.
+- `.venv/bin/python /tmp/verify_099_108_docs.py`: **66 independent Python examples**
+  passed (README 13, developer guide 34, grid 1, behavior 7, pathfinding 4,
+  persistence 2, plugins 2, configuration 3); **253 local links/anchors** passed.
+- `.venv/bin/python -m pip --no-cache-dir check`: no broken requirements.
+- Full unprofiled benchmark: 200×200, 1,000 requested entities, seed 7, 20 warmups,
+  200 measured steps, three fresh repeats; demo **10.82**, walkers **26.63** and
+  fields **530.16 steps/second**. Raw output and machine/version details are in
+  out/bench_step108.txt. A separate shorter profile is in out/bench_profile_step108.txt.
+- Pygame 2.6.1 / SDL 2.28.4: actual three-frame dummy-driver rendering passed;
+  actual X11 window with XTest Space pause/resume and Escape quit passed. The
+  screenshot and input-check report are retained locally under out/step-107-*.
+  Only the viewer window was captured and visually inspected.
+- Ecosystem 300-step CLI: valid metric rows and fourteen decoded PNGs; actual final
+  population 472. Config 100-step CLI: actual final population 104 and valid PNG.
+  Toxin 60-step CLI: actual final survivor count 16. No reference survivor count
+  or cross-platform/hardware-OpenGL result is claimed.
+- `.venv/bin/python /tmp/audit_099_108.py`: all 125 pre-existing files retained,
+  expected existing-file edits only, staged index unchanged, exact plan sequence
+  and benchmark-log ignore exceptions checked. `git diff --check`: passed.
+
+The code changes are examples, benchmark tooling and focused verification; the
+engine format and simulation semantics were preserved. Existing uncommitted work
+was retained. No files were staged, committed or published. Audit, gate and documentation steps used their direct checks; Step 104 reused
+the working earlier CLI rather than rewriting it. No artificial failure was
+introduced for those steps. No Step 109 installation or Step 110 delivery-gate claim was made.

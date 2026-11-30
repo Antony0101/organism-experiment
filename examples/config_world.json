@@ -1,0 +1,28 @@
+{
+  "width": 80, "height": 80, "seed": 5,
+  "modules": ["terrain", "resources", "movement", "metabolism", "reproduction", "ageing"],
+  "terrains": [
+    {"name": "water", "id": 0, "move_cost": 4.0, "color": [35, 85, 170], "fertility": 0.0, "char": "~"},
+    {"name": "mud",   "id": 1, "move_cost": 2.5, "color": [120, 90, 55], "fertility": 1.4, "char": ":"},
+    {"name": "land",  "id": 2, "move_cost": 1.0, "color": [95, 140, 70], "fertility": 0.8, "char": "."}
+  ],
+  "terrain_init": {"fill": "land", "blobs": [
+    {"terrain": "water", "count": 4, "radius": [6, 14]},
+    {"terrain": "mud", "count": 6, "radius": [4, 9]}]},
+  "fields": {
+    "nutrients": {"initial": 1.0, "max": 3.0, "regrow": 0.01, "regrow_by": "fertility",
+                  "diffusion": 0.04, "color": [60, 255, 90]}
+  },
+  "prefabs": {
+    "grazer": {
+      "Position": {}, "Appearance": {"color": [255, 240, 120]},
+      "Energy": {"value": 40, "max": 100},
+      "Metabolism": {"basal": 0.3, "diet": {"nutrients": 3.0}},
+      "Mover": {"speed": 1.2},
+      "Brain": {"kind": "seek_field", "params": {"field": "nutrients"}},
+      "Reproduction": {"threshold": 60, "offspring_energy": 25},
+      "Genome": {"genes": {"Mover.speed": 1.2}}
+    }
+  },
+  "spawn": [{"prefab": "grazer", "count": 60}]
+}

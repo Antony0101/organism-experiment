@@ -9,6 +9,7 @@ from copy import deepcopy
 import gzip
 import json
 from math import prod
+from os import PathLike
 from pathlib import Path
 import zlib
 
@@ -157,10 +158,7 @@ def _restore_world(data, plugins):
 
     world = World(**data["settings"])
     for directory in plugins:
-        loader = getattr(world, "load_plugins", None)
-        if loader is None:
-            raise SerializationError("Explicit plugin loading is not implemented in this version.")
-        loader(directory)
+        world.load_plugins(directory)
     for module in data["modules"]:
         if not module["name"].startswith("plugin:"):
             world.use(module["name"], **module["options"])
@@ -238,6 +236,11 @@ def world_from_dict(data, plugins=()):
         raise SerializationError(f"Expected world format {FORMAT!r}.")
     if type(data.get("version")) is not int or data["version"] != VERSION:
         raise SerializationError(f"Unsupported world version {data.get('version')!r}; expected {VERSION}.")
+    if isinstance(plugins, (str, bytes, PathLike)):
+        raise SerializationError(
+            "Plugin directories must be a collection; pass plugins=[directory] "
+            "instead of a single path."
+        )
     try:
         for name, expected in (
             ("settings", dict), ("rng_state", dict), ("modules", list),

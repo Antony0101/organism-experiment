@@ -1,0 +1,247 @@
+{
+  "format": "simworld",
+  "version": 1,
+  "settings": {
+    "width": 4,
+    "height": 3,
+    "seed": 1,
+    "dt": 1.0,
+    "cell_size": 8.0,
+    "energy_component": "Energy",
+    "default_speed": 1.0,
+    "shuffle_actions": true,
+    "extra": {}
+  },
+  "time": 1.0,
+  "tick": 1,
+  "dt": 1.0,
+  "rng_state": {
+    "bit_generator": "PCG64",
+    "state": {
+      "state": 183275694112599655215491715457714976113,
+      "inc": 194290289479364712180083596243593368443
+    },
+    "has_uint32": 1,
+    "uinteger": 2198257139
+  },
+  "modules": [
+    {
+      "name": "terrain",
+      "options": {},
+      "enabled": true
+    },
+    {
+      "name": "resources",
+      "options": {},
+      "enabled": true
+    },
+    {
+      "name": "movement",
+      "options": {},
+      "enabled": true
+    },
+    {
+      "name": "metabolism",
+      "options": {},
+      "enabled": true
+    }
+  ],
+  "disabled_systems": [],
+  "terrains": [
+    {
+      "name": "land",
+      "id": 0,
+      "move_cost": 1.0,
+      "passable": true,
+      "color": [
+        90,
+        140,
+        70
+      ],
+      "props": {
+        "fertility": 1
+      }
+    },
+    {
+      "name": "rock",
+      "id": 1,
+      "move_cost": 1.0,
+      "passable": false,
+      "color": [
+        110,
+        110,
+        120
+      ],
+      "props": {}
+    }
+  ],
+  "layers": [
+    {
+      "name": "terrain",
+      "dtype": "<i2",
+      "default": 0,
+      "shape": [],
+      "min": null,
+      "max": null,
+      "decay": 0.0,
+      "diffusion": 0.0,
+      "color": null,
+      "tooltip": "terrain id per cell",
+      "kind": "terrain",
+      "props": {},
+      "array": {
+        "dtype": "<i2",
+        "shape": [
+          3,
+          4
+        ],
+        "data": "eF5jYMAGGBkAABoAAg=="
+      }
+    },
+    {
+      "name": "nutrients",
+      "dtype": "<f8",
+      "default": 1,
+      "shape": [],
+      "min": 0.0,
+      "max": 3,
+      "decay": 0.0,
+      "diffusion": 0.0,
+      "color": [
+        60,
+        255,
+        90
+      ],
+      "tooltip": "",
+      "kind": "field",
+      "props": {
+        "regrow": 0.01,
+        "regrow_by": "fertility",
+        "diffuse_on": null
+      },
+      "array": {
+        "dtype": "<f8",
+        "shape": [
+          3,
+          4
+        ],
+        "data": "eF7bIdf6OnDHPPugHSDGB5w0WJoIdTBzGMDggz0ARD0uYA=="
+      }
+    }
+  ],
+  "prefabs": {
+    "grazer": {
+      "Position": {},
+      "Energy": {
+        "value": 40,
+        "max": 100
+      },
+      "Mover": {
+        "speed": 1.2
+      },
+      "Brain": {
+        "kind": "seek_field",
+        "params": {
+          "field": "nutrients"
+        }
+      }
+    }
+  },
+  "entities": {
+    "allocator": {
+      "generations": [
+        1,
+        1
+      ],
+      "alive": [
+        true,
+        true
+      ],
+      "free": []
+    },
+    "names": {
+      "grazer": 4294967296,
+      "neighbor": 4294967297
+    }
+  },
+  "components": {
+    "Position": [
+      [
+        4294967297,
+        {
+          "x": 0.5,
+          "y": 0.5
+        }
+      ],
+      [
+        4294967296,
+        {
+          "x": 1.5,
+          "y": 1.5
+        }
+      ]
+    ],
+    "Energy": [
+      [
+        4294967296,
+        {
+          "value": 40,
+          "max": 100
+        }
+      ],
+      [
+        4294967297,
+        {
+          "value": 40,
+          "max": 100
+        }
+      ]
+    ],
+    "Mover": [
+      [
+        4294967296,
+        {
+          "speed": 1.2,
+          "energy_per_unit": 0.0
+        }
+      ],
+      [
+        4294967297,
+        {
+          "speed": 1.2,
+          "energy_per_unit": 0.0
+        }
+      ]
+    ],
+    "Brain": [
+      [
+        4294967296,
+        {
+          "kind": "seek_field",
+          "params": {
+            "field": "nutrients"
+          }
+        }
+      ],
+      [
+        4294967297,
+        {
+          "kind": "seek_field",
+          "params": {
+            "field": "nutrients"
+          }
+        }
+      ]
+    ],
+    "Metabolism": []
+  },
+  "resources": {
+    "exact_integer": 1152921504606846979,
+    "matrix": [
+      [
+        1,
+        2
+      ]
+    ]
+  }
+}

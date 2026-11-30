@@ -1,7 +1,7 @@
 # simworld developer guide
 
 This guide explains how the current engine works and how to extend it. It covers
-package version **0.1.0**, with implementation **Steps 001–086 complete**, as of
+package version **0.1.0**, with implementation **Steps 001–108 complete**, as of
 **30 November 2026**. The step number matters: the package version alone does not
 identify which parts of the blueprint have been built. Phases 1–4 have passed
 their verification gates; the [ECS contracts](ecs-contracts.md) and
@@ -53,6 +53,8 @@ Python process with this package installed.
 - [Extension modules](#extension-modules)
 - [Life cycles and inheritance](#life-cycles-and-inheritance)
 - [Grid pathfinding](#grid-pathfinding)
+- [Definition helpers for loading worlds](#definition-helpers-for-loading-worlds)
+- [Loading plugin source files](#loading-plugin-source-files)
 - [Scheduler execution](#scheduler-execution)
 - [Deferred commands](#deferred-commands)
 - [Errors and debugging](#errors-and-debugging)
@@ -166,6 +168,9 @@ spawning an entity affects one world.
 | [simworld/spatial.py](../simworld/spatial.py) | Standalone spatial buckets, membership synchronization and deterministic radius searches |
 | [simworld/worldgen.py](../simworld/worldgen.py) | Seeded value noise, terrain painting and bounded passable-position sampling |
 | [simworld/render.py](../simworld/render.py) | RGB/ASCII composition, PNG byte encoding and frame saving |
+| [simworld/config.py](../simworld/config.py) | Detached dictionary/JSON recipes, contextual validation and ordered world construction |
+| [simworld/serialization.py](../simworld/serialization.py) | V1 world data, exact array payloads and JSON/gzip persistence |
+| [simworld/plugin.py](../simworld/plugin.py) | Active-world definition helpers used by plugin source |
 | [simworld/components.py](../simworld/components.py) | Position, Appearance, and Parent data types |
 | [simworld/ecs.py](../simworld/ecs.py) | Entity ids, slot allocation, allocator undo/serialization, command buffer |
 | [simworld/world.py](../simworld/world.py) | World state, grids, spatial lifecycle/nearby queries, entities, prefabs, registration, action/event helpers and energy/death helpers |
@@ -181,6 +186,11 @@ spawning an entity affects one world.
 | [simworld/modules/reproduction.py](../simworld/modules/reproduction.py) | Reproduction/Genome, eligibility, population caps, independent offspring and automatic requests |
 | [simworld/pathfinding.py](../simworld/pathfinding.py) | Grid costs, deterministic A*, statistics and bounded route/failure caching |
 | [simworld/events.py](../simworld/events.py) | Event payloads, handler metadata/context registration, FIFO emission and bounded dispatch |
+| [examples/demo_water_mud.py](../examples/demo_water_mud.py) | Ecosystem builder, measured metrics and headless PNG CLI |
+| [examples/plugin_demo.py](../examples/plugin_demo.py) | Toxin plugin loading, victim populations and measured survivor CLI |
+| [examples/config_demo.py](../examples/config_demo.py) | Data-only JSON recipe runner with optional final PNG |
+| [examples/viewer_pygame.py](../examples/viewer_pygame.py) | Optional live display over the public renderer; graphics imports stay local |
+| [benchmarks/bench.py](../benchmarks/bench.py) | Fresh seeded benchmark repeats, warmup exclusion, medians and optional profiles |
 | [tests](../tests) | Executable behavior contracts |
 | [plans](../plans/README.md) | Sequential implementation plan and progress evidence |
 
@@ -189,14 +199,19 @@ spawning an entity affects one world.
 package placeholder. A Python module is an importable file such as simworld.ecs;
 a simulation extension module is a named definition loaded into a World.
 
-The package root exports World, WorldSettings, Position, Appearance, component,
-prop, COMPONENTS, system, Event, on, DEFAULT_STAGES, entity id decoding helpers, and the
-engine exceptions. Import Parent from `simworld.components`; import
-EntityAllocator and CommandBuffer from `simworld.ecs`; import SystemDef and
-Scheduler from `simworld.systems`. Serialization and context helpers are available
-from `simworld.registry`. Import Layer and LayerStore from `simworld.layers`,
-and SpatialHash from `simworld.spatial`. HandlerDef and EventBus are available
-from `simworld.events`.
+The package root exports the stable engine surface listed in
+simworld.__all__: World/WorldSettings and world_from_config; component, system,
+event, action, brain and module APIs; Layer, Terrain and SpatialHash; builtin
+components, policies and pathfinding; render/PNG helpers and worldgen; definition
+helpers, entity-id decoding, all engine errors and __version__="0.1.0".
+Custom and BRAIN_FUNCTIONS remain available for compatibility.
+
+Parent stays registered but is imported from simworld.components rather than the
+root wildcard API. EntityAllocator and CommandBuffer live in simworld.ecs;
+SystemDef/Scheduler in simworld.systems; LayerStore in simworld.layers;
+HandlerDef/EventBus in simworld.events. Reflection, component serialization and
+registration contexts remain available from simworld.registry. World-file
+functions live in simworld.serialization.
 
 ## Components and their metadata
 
@@ -864,7 +879,8 @@ allocates a new Layer and array filled from the new default; painted values are
 discarded from the world's mapping. Old references still point to the old object.
 The name retains its dictionary position. Allocation completes before the mapping
 changes, so failed construction preserves an existing layer. This applies to both
-ordinary layers and fields. Plugin reload data preservation belongs to Phase 5.
+ordinary layers and fields. During plugin reload, compatible arrays instead keep
+their painted data while receiving fresh metadata; see the [plugin guide](plugin-guide.md#keeping-live-data).
 
 `define_field(name, *, initial=0.0, min=0.0, max=None, decay=0.0, diffusion=0.0,
 regrow=0.0, regrow_by=None, diffuse_on=None, color=None, tooltip="",
@@ -932,9 +948,8 @@ sends a notification. Direct array writes bypass the hook and are detected on
 the first path request in the next tick. Replacing the terrain layer object is
 detected on the next request even within the same tick.
 
-Root imports for Layer and Terrain remain a later public-export task; import
-those types from simworld.layers and simworld.terrain. World methods already
-return the corresponding real objects.
+Layer, Terrain and SpatialHash are exported from simworld as direct aliases of
+their defining-module classes. World methods return those same real objects.
 
 ## Spatial indexing
 
@@ -2034,7 +2049,120 @@ the exact goal; GoToBrain adds arrival tolerance, state and retry timing. The
 [pathfinding guide](pathfinding-guide.md) includes runnable examples and detailed
 search/cache contracts.
 
+## Definition helpers for loading worlds
+
+The package exports define_terrain, define_layer, define_field and define_prefab.
+They accept the same arguments as the corresponding World methods and return
+the same values. Import current_world from simworld.plugin to inspect the world
+receiving those definitions.
+
+These helpers use the existing loading_into context. World.use establishes that
+context while module setup runs, so setup functions can define data without
+passing a world to each helper:
+
+```python
+import numpy as np
+from simworld import Module, Position, World
+from simworld import define_field, define_layer, define_prefab, define_terrain
+from simworld.plugin import current_world
+
+class Garden(Module):
+    name = "documentation_garden"
+
+    def setup(self, world):
+        assert current_world() is world
+        define_terrain("land", 0, fertility=1.0)
+        define_layer("heat", np.float32, 1.5)
+        define_field("food", initial=1, max=3, regrow=0.02, regrow_by="fertility")
+        define_prefab("walker", {"Position": {"x": 1.5, "y": 0.5}})
+
+world = World(4, 3)
+world.use(Garden)
+entity = world.spawn_prefab("walker")
+assert world.get(entity, Position) == Position(1.5, 0.5)
+assert world.layers["food"].kind == "field"
+assert world.layers["heat"].data.dtype == np.float32
+```
+
+Outside a loading context, all five helpers raise PluginError with advice to use
+world.define_* methods directly. Each call resolves the current world anew.
+Nested loading contexts route definitions to the innermost world and restore the
+outer world on exit, including after exceptions. Context cleanup does not undo
+definitions already made. World validation exceptions, such as ConfigError for
+invalid field regrowth or DuplicateNameError for a layer collision, propagate
+unchanged. Source-file discovery and execution are available through World.load_plugins.
+
+## Loading plugin source files
+
+World.load_plugins(directory) executes direct `.py` files in filename order,
+skipping underscore-prefixed files, subdirectories and non-Python files. It
+returns ordered module names such as ["plugin:signal"]. An empty directory returns
+an empty list; a missing path or ordinary file raises PluginError with the path.
+Loading a directory executes its Python code.
+
+Each file executes in a fresh namespace named simworld_plugin_<stem>, with its
+resolved __file__ available. That namespace is temporarily registered in
+sys.modules so dataclasses and decorators can resolve their declaring module.
+Both top-level statements and an optional setup(world) function run inside the
+world's loading context and inherit the plugin's registration ownership.
+
+```python
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from simworld import World
+
+source = """from simworld import define_field, system
+
+define_field("signal", initial=0, max=5)
+
+@system(stage="update")
+def add_signal(world):
+    world.layers["signal"].add(0, 0, 0.25)
+
+def setup(world):
+    world.resources["plugin_ready"] = True
+"""
+
+world = World(3, 2)
+with TemporaryDirectory() as directory:
+    Path(directory, "signal.py").write_text(source, encoding="utf-8")
+    assert world.load_plugins(directory) == ["plugin:signal"]
+assert world.resources["plugin_ready"]
+assert world.scheduler.get("add_signal").module == "plugin:signal"
+world.step()
+assert world.layers["signal"].get(0, 0) == 0.25
+```
+
+The loader compiles UTF-8 source directly and ignores cached bytecode, including
+when a file's size and modification time match an old `.pyc`. An already loaded
+module name is returned without running it again; loading a directory is not a
+reload operation. Use world.reload_plugin("signal") or the qualified
+world.reload_plugin("plugin:signal") to execute replacement source.
+
+Previous ownership, active-world context and Python module entries are restored
+on exit, including failures. A failed initial load removes its new ModuleState;
+completed registrations/data are not rolled back. Execution exceptions raise PluginError with the source path and original exception
+as __cause__. world.plugin_names() lists qualified names; world.plugin_dirs records
+requested directory strings once; module descriptions use the first docstring line.
+Registrations/layers/flags are world-local; component definitions remain global.
+Reload backs up registration mappings before removing the plugin's systems,
+handlers and actions. Success removes obsolete owned registrations; failure
+restores the previous systems, handlers, actions, layers, component registry,
+module state and sequence counters. It invalidates cached scheduler ordering in
+either case. This transaction covers registration replacement: arbitrary
+in-place changes to world data made by plugin code are outside its boundary.
+Reload preserves matching module/system flags and orders edited away from the
+previous base_order. Compatible layers keep their arrays with new metadata;
+redefined component classes receive shared live fields and new defaults.
+All component constructors succeed before any store replacements are installed.
+The [plugin guide](plugin-guide.md) gives a standalone example and explains the
+transaction boundary in detail.
+
 ## World persistence
+
+For new starting conditions, use [configuration recipes](config-guide.md).
+They construct definitions in a fixed dependency order and differ from saves,
+which capture an existing world's runtime data.
 
 World.to_dict/from_dict and World.save/load delegate to simworld.serialization.
 Saves use the fixed v1 marker, preserve layer bytes and metadata, and retain
@@ -2046,8 +2174,10 @@ flags. Removed terrain and layers stay removed even if module setup creates them
 Python definitions must already be registered. Components are saved by name;
 Brain.policy and pending action/event/command queues are omitted. Anonymous
 callable brains raise SerializationError. Saved plugin file paths never execute
-implicitly, and explicit plugin-directory loading remains unavailable until the
-plugin steps. The [persistence guide](persistence-guide.md) explains each field,
+implicitly. Explicit plugin directories are forwarded to World.load_plugins
+before ordinary module and component restoration. Without them, already
+registered component data can load but plugin behavior is not recreated.
+The [persistence guide](persistence-guide.md) explains each field,
 restore ordering, executable examples and format limits.
 
 ## Scheduler execution
@@ -2400,6 +2530,18 @@ Use a focused file when changing one subsystem:
 | [test_terrain.py](../tests/test_terrain.py) | Terrain identity/validation, layer preservation, sparse/undefined-id lookups, numeric property caches, masks and invalidation notifications |
 | [test_world_serialization.py](../tests/test_world_serialization.py) | V1 dictionary metadata, ordered stores, allocator/names, flags, RNG and malformed-data validation |
 | [test_world_files.py](../tests/test_world_files.py) | Plain/gzip UTF-8 files, World delegates, contextual errors and preservation after encoding failures |
+| [test_plugin_loading.py](../tests/test_plugin_loading.py) | Source discovery, ownership, stale-bytecode avoidance, temporary namespaces and context cleanup |
+| [test_plugin_isolation.py](../tests/test_plugin_isolation.py) | Per-world registrations, global component classes, metadata and contextual load failures |
+| [test_plugin_reload.py](../tests/test_plugin_reload.py) | Registration replacement, rollback, action mutation, control-flow failures and symlink identity |
+| [test_plugin_reload_data.py](../tests/test_plugin_reload_data.py) | Shared fields, defaults/factories, frozen fields, staged migration failure, layer compatibility and flags/orders |
+| [test_plugin_persistence.py](../tests/test_plugin_persistence.py) | Explicit directory loading, saved-path isolation, missing-class guidance and saved data/RNG restoration |
+| [test_config.py](../tests/test_config.py) | Dictionary/path input, defaults, detached data, structural validation and contextual failures |
+| [test_config_definitions.py](../tests/test_config_definitions.py) | Default versus empty modules, dependency order, plugin definitions, options and layer fills |
+| [test_config_terrain.py](../tests/test_config_terrain.py) | Ordered terrain operations, RNG continuation, rectangle bounds/no-ops and path invalidation |
+| [test_config_spawn.py](../tests/test_config_spawn.py) | Populations, pins/removal, areas/passability, copy/RNG behavior and the full example recipe |
+| [test_public_api.py](../tests/test_public_api.py) | Stable exports, errors/version, fresh imports and a root-only config/render flow |
+| [test_determinism.py](../tests/test_determinism.py) | Same/different seeds, full state/order/RNG, entity ids, action permutations and spatial ties |
+| [test_plugin_helpers.py](../tests/test_plugin_helpers.py) | Active-world forwarding, module setup, outside-context errors and nested failure cleanup |
 | [test_path_invalidation.py](../tests/test_path_invalidation.py) | Shared/custom finder lifetime, immediate API invalidation, next-tick checksums, layer replacement and complete cache refresh |
 | [test_layers.py](../tests/test_layers.py) | Scalar/vector allocation, dtype/defaults, coordinate access, bounded arithmetic, reductions, interpolation/gradients, windows, diffusion/decay, terrain-masked field evolution and missing layer lookups |
 | [test_core_components.py](../tests/test_core_components.py) | Built-in component defaults and metadata |
@@ -2439,7 +2581,12 @@ Use a focused file when changing one subsystem:
 | [test_events.py](../tests/test_events.py) | Payloads/errors, FIFO delivery, specific/wildcard ordering, registration and snapshots, module gates, budgets, failures and World helpers |
 | [test_commands.py](../tests/test_commands.py) | Reservations, ordered mutation, callback rounds and bounds, stale skips, strict mode and exception propagation |
 | [test_run.py](../tests/test_run.py) | Bound registration, World clock/run loops, callbacks, temporary dt, stage event delivery/command visibility, event failures and profiling |
-| [test_readme.py](../tests/test_readme.py) | Marked runnable examples in the root README |
+| [test_readme.py](../tests/test_readme.py) | Thirteen independent README programs and a minimum-eight guard |
+| [test_plugin_save_reload.py](../tests/test_plugin_save_reload.py) | Supported post-reload continuation, flags/prefabs and explicit v1 omissions |
+| [test_plugin_demo.py](../tests/test_plugin_demo.py) | Shipped toxin dose/timing, victim population and measured CLI reports |
+| [test_config_demo.py](../tests/test_config_demo.py) | Default/custom JSON recipes, external cwd, output pixels and zero/invalid steps |
+| [test_viewer_boundary.py](../tests/test_viewer_boundary.py) | Graphics-free imports, help, argument validation and dependency guidance |
+| [test_benchmarks.py](../tests/test_benchmarks.py) | Scenario defaults/composition, fresh repeats, timing boundaries, unchanged RNG and profiles |
 
 The clean_components fixture in [conftest.py](../tests/conftest.py) snapshots
 COMPONENTS and restores registrations after a requesting test. Use it for tests
@@ -2569,7 +2716,7 @@ additional effect of applying the decorator.
 
 The implementation contains the ECS foundations, World grid/spatial APIs,
 generation helpers, headless rendering/PNG output, stage-boundary event delivery,
-queued actions and policy registration through Step 086, including the passed
+queued actions, policy registration, plugin reload and configuration through Step 108, including the passed
 Phase 4 gate, all six built-ins, independent path optimality checks and bounded
 path caches with automatic terrain synchronization. The following boundaries
 are part of the current API behavior:
@@ -2590,10 +2737,34 @@ are part of the current API behavior:
 | Extension modules | All six built-ins, energy/diet/attack effects, age mortality, inherited mutation and capped automatic reproduction | Steps 062–081 complete, including introspection/demo/gate |
 | Pathfinding | Grid costs, deterministic A*, independent Dijkstra agreement, bounded caches, weak shared service and automatic terrain invalidation | Steps 072–078 complete |
 | World persistence | Version 1 dictionaries, JSON/gzip, validated arrays, allocator/order/RNG restoration | Steps 082–086 complete; tick-25 continuation verified through tick 100 |
-| Plugins and configuration loading | Not implemented | Later Phase 5 steps |
+| Plugins | Context-aware helpers, fresh-source loading, metadata, registration rollback, live migration and compatible painted arrays | Steps 087–100 complete, including supported post-reload continuation and documented v1 limits |
+| Configuration recipes | Detached dictionary/JSON recipes, fixed definition/terrain/spawn order, position pins and bounded seeded placement | Steps 093–096 complete |
+| Public API and determinism | Stable root exports/version; same-seed full-state/order/RNG equality, different seeds and action/spatial ordering | Steps 097–101 complete; Phase 5 gate passed |
+| Engine delivery | Thirteen independent README examples; ecosystem/toxin/config demos; optional pygame viewer; repeatable benchmark scenarios | Steps 102–108 complete; fresh install and delivery gate remain Steps 109–110 |
 | Editor and GUI | Package placeholders only | Later editor phases |
 
-For exact remaining tasks, use [Phase 5](../plans/05-persistence-plugins.md) and the
+For exact remaining tasks, use [Phase 6](../plans/06-engine-delivery.md) and the
 [plan index](../plans/README.md). [BLUEPRINT.md](../BLUEPRINT.md) describes the
 intended complete engine; [progress.md](../plans/progress.md) records what has
 actually been implemented and checked in this repository.
+
+
+## Delivery examples and measurements
+
+The README has thirteen marked programs, each executed with an independent
+namespace and temporary working directory. Its engine imports use the stable
+package-root API. The [ecosystem demo](../examples/demo_water_mud.py) reports
+population, mean energy, speed genes and food and writes periodic PNGs. The
+[toxin demo](../examples/plugin_demo.py) loads a real Python plugin; the
+[config demo](../examples/config_demo.py) delegates its setup to JSON.
+
+The [optional viewer](../examples/viewer_pygame.py) imports pygame only inside
+main. Its local pygame 2.6.1 / SDL 2.28.4 check exercised an actual X11 window,
+Space pause/resume and Escape exit, and captured only the viewer window. This
+does not verify the future editor, Windows/macOS or hardware OpenGL.
+
+The [benchmark guide](benchmarks.md) records workload composition, timing
+boundaries and actual local medians. Every repeat builds a fresh same-seed world;
+construction and warmup are excluded. The default run and separate instrumented
+sample are retained under out/. Fresh isolated installs and the delivery gate
+remain Steps 109–110; no such acceptance is inferred from these examples.

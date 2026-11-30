@@ -17,8 +17,7 @@ BLOCKS = re.findall(
 
 
 def test_readme_has_runnable_blocks():
-    # Raise this threshold to eight when the engine documentation is complete.
-    assert len(BLOCKS) >= 1
+    assert len(BLOCKS) >= 8
 
 
 @pytest.mark.parametrize("i", range(len(BLOCKS)))

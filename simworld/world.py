@@ -6,6 +6,9 @@ import dataclasses as dc
 import typing as t
 from collections.abc import Mapping
 from copy import deepcopy
+from pathlib import Path
+import sys
+from types import ModuleType
 
 import numpy as np
 
@@ -17,7 +20,7 @@ from .events import EventBus, HandlerDef, on as on_decorator
 from .errors import (
     ConfigError, DuplicateNameError, MissingComponentError, NotAComponentError,
     SerializationError, SimWorldError, UnknownNameError, UnknownPrefabError,
-    UnknownModuleError,
+    UnknownModuleError, PluginError,
 )
 from .modules.base import ModuleState, resolve_module
 from .registry import COMPONENTS, component_from_dict, component_name, loading_into
@@ -83,7 +86,9 @@ class World:
         self.scheduler = Scheduler(self)
         self._systems = self.scheduler.systems
         self._current_module: str | None = None
+        self._reload_layers = False
         self.modules: dict[str, ModuleState] = {}
+        self.plugin_dirs: list[str] = []
         self._loading_modules: list[str] = []
         self.events = EventBus(self)
         self.actions = ActionSystem(self)
@@ -140,6 +145,166 @@ class World:
         finally:
             self._loading_modules.pop()
         return self
+
+    def load_plugins(self, directory) -> list[str]:
+        """Execute direct Python source files in filename order, skipping private files."""
+        requested_directory = str(directory)
+        directory = Path(directory).resolve()
+        if not directory.is_dir():
+            raise PluginError(f"Plugin directory {directory} is not a directory.")
+        if requested_directory not in self.plugin_dirs:
+            self.plugin_dirs.append(requested_directory)
+        return [
+            self._exec_plugin_file(path)
+            for path in sorted(directory.glob("*.py"))
+            if path.is_file() and not path.name.startswith("_")
+        ]
+
+    def plugin_names(self) -> list[str]:
+        """Return loaded plugin module names in registration order."""
+        return [name for name in self.modules if name.startswith("plugin:")]
+
+    def reload_plugin(self, name) -> list[str]:
+        """Replace a plugin's registrations, restoring them if execution fails.
+
+        Layer and component registry mappings are backed up; arbitrary in-place
+        changes to world data performed by plugin code are outside this transaction.
+        """
+        name = name if name.startswith("plugin:") else f"plugin:{name}"
+        if name not in self.modules:
+            raise UnknownModuleError(name, self.plugin_names(), "plugin")
+        state = self.modules[name]
+        path = state.options["file"]
+        systems = dict(self.scheduler.systems)
+        handlers = {event: list(definitions) for event, definitions in self.events.handlers.items()}
+        actions = dict(self.actions.defs)
+        action_values = {key: dc.replace(definition) for key, definition in actions.items()}
+        layers = dict(self.layers)
+        components = dict(COMPONENTS.items())
+        modules = dict(self.modules)
+        scheduler_seq, event_seq = self.scheduler._seq, self.events._seq
+        previous_reload_layers = self._reload_layers
+        try:
+            for key, definition in systems.items():
+                if definition.module == name:
+                    self.scheduler.remove(key)
+            for event, definitions in handlers.items():
+                retained = [definition for definition in definitions if definition.module != name]
+                if retained:
+                    self.events.handlers[event] = retained
+                else:
+                    self.events.handlers.pop(event, None)
+            for key, definition in actions.items():
+                if definition.module == name:
+                    del self.actions.defs[key]
+            del self.modules[name]
+            self._reload_layers = True
+            self._exec_plugin_file(path, name=name)
+            self.modules[name].enabled = state.enabled
+            for key, definition in self.scheduler.systems.items():
+                previous = systems.get(key)
+                if definition.module == name and previous is not None and previous.module == name:
+                    definition.enabled = previous.enabled
+                    if previous.order != previous.base_order:
+                        definition.order = previous.order
+            self._migrate_reloaded_components(components, name)
+        except BaseException:
+            self.scheduler.systems.clear()
+            self.scheduler.systems.update(systems)
+            self.events.handlers.clear()
+            self.events.handlers.update(handlers)
+            # set_handler() mutates a registered ActionDef rather than replacing it.
+            for key, definition in actions.items():
+                for field in dc.fields(definition):
+                    setattr(definition, field.name, getattr(action_values[key], field.name))
+            self.actions.defs.clear()
+            self.actions.defs.update(actions)
+            self.layers.clear()
+            self.layers.update(layers)
+            COMPONENTS._items.clear()
+            COMPONENTS._items.update(components)
+            self.modules.clear()
+            self.modules.update(modules)
+            self.scheduler._seq, self.events._seq = scheduler_seq, event_seq
+            raise
+        finally:
+            self._reload_layers = previous_reload_layers
+            self.scheduler._sorted = None
+        return [key for key, definition in self.scheduler.systems.items() if definition.module == name]
+
+    def _migrate_reloaded_components(self, previous_components, plugin_name) -> None:
+        """Construct every replacement before updating any live component store."""
+        migrations = []
+        for name, store in self._stores.items():
+            previous = previous_components.get(name)
+            current = COMPONENTS._items.get(name)
+            if previous is None or current is None or previous.cls is current.cls:
+                continue
+            fields = {field.name: field for field in dc.fields(current.cls)}
+            replacements = {}
+            for entity, instance in store.items():
+                if type(instance) is current.cls:
+                    continue
+                try:
+                    # Another world can have replaced the global metadata already.
+                    # Inspect the actual instance, and isolate constructor mutations.
+                    shared = deepcopy({
+                        field.name: getattr(instance, field.name)
+                        for field in dc.fields(instance) if field.name in fields
+                    })
+                    migrated = current.cls(**{
+                        key: value for key, value in shared.items() if fields[key].init
+                    })
+                    for key, value in shared.items():
+                        if not fields[key].init:
+                            object.__setattr__(migrated, key, value)
+                    replacements[entity] = migrated
+                except Exception as exc:
+                    raise PluginError(
+                        f"Could not migrate component {name!r} for entity {entity} "
+                        f"while reloading {plugin_name!r}: {exc}"
+                    ) from exc
+            migrations.append((store, replacements))
+        for store, replacements in migrations:
+            store.update(replacements)
+
+    def _exec_plugin_file(self, path, *, name=None) -> str:
+        """Run fresh source inside a temporary Python module and world-loading context."""
+        stem = Path(path).stem if name is None else name.removeprefix("plugin:")
+        path = Path(path).resolve()
+        name = f"plugin:{stem}"
+        if name in self.modules:
+            return name
+        python_name = f"simworld_plugin_{stem}"
+        namespace = ModuleType(python_name)
+        namespace.__file__ = str(path)
+        absent = object()
+        previous_python_module = sys.modules.get(python_name, absent)
+        previous_owner = self._current_module
+        self.modules[name] = ModuleState(name, {"file": str(path)})
+        self._current_module = name
+        sys.modules[python_name] = namespace
+        try:
+            with loading_into(self):
+                source = path.read_text(encoding="utf-8")
+                exec(compile(source, str(path), "exec", dont_inherit=True), namespace.__dict__)
+                doc = (namespace.__doc__ or "").strip()
+                self.modules[name].description = doc.splitlines()[0] if doc else ""
+                setup = namespace.__dict__.get("setup")
+                if setup is not None:
+                    setup(self)
+        except BaseException as exc:
+            self.modules.pop(name, None)
+            if isinstance(exc, Exception):
+                raise PluginError(f"Could not load plugin {name!r} from {path}: {exc}") from exc
+            raise
+        finally:
+            self._current_module = previous_owner
+            if previous_python_module is absent:
+                sys.modules.pop(python_name, None)
+            else:
+                sys.modules[python_name] = previous_python_module
+        return name
 
     def module_enabled(self, name) -> bool:
         """Gate loaded modules; tags without loaded state remain enabled."""
@@ -249,7 +414,7 @@ class World:
         replace=False, **props,
     ) -> Layer:
         """Allocate a named grid; replacing an existing name requires opt-in."""
-        if name in self.layers and not replace:
+        if name in self.layers and not (replace or self._reload_layers):
             raise DuplicateNameError(
                 f"A layer named {name!r} already exists. Pass replace=True to replace it."
             )
@@ -258,6 +423,13 @@ class World:
             min=min, max=max, decay=decay, diffusion=diffusion, color=color,
             tooltip=tooltip, kind=kind, props=props,
         )
+        previous = self.layers.get(name)
+        if (
+            self._reload_layers and previous is not None
+            and previous.data.dtype == layer.data.dtype
+            and previous.data.shape == layer.data.shape
+        ):
+            layer.data = previous.data
         self.layers[name] = layer
         if name == TERRAIN_LAYER:
             self._paths_changed()

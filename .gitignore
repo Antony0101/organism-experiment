@@ -5,5 +5,7 @@ __pycache__/
 .venv/
 build/
 dist/
+out/*
+!out/bench*.txt
 .sim_sandbox/
 
