@@ -30,7 +30,9 @@ from .world import World, WorldSettings
 from .systems import DEFAULT_STAGES, system
 from .events import Event, on
 from .actions import Action, Move, MoveTo, GoTo, Consume, Emit, Attack, Reproduce, Custom, action
-from .brains import Brain, Policy, BRAINS, BRAIN_FUNCTIONS, brain, brain_function, make_policy
+from .brains import Brain, Policy, RandomWalk, SeekField, CallableBrain, RuleBrain, BRAINS, BRAIN_FUNCTIONS, brain, brain_function, make_policy
+from .modules import Age, BUILTIN_MODULES, Energy, Genome, Metabolism, Module, Mover, Reproduction, module
+from .pathfinding import PathFinder, get_pathfinder
 
 __all__ = [
     *_error_names, "COMPONENTS", "component", "prop", "Position", "Appearance",
@@ -40,5 +42,7 @@ __all__ = [
     "DEFAULT_STAGES",
     "Action", "Move", "MoveTo", "GoTo", "Consume", "Emit", "Attack", "Reproduce", "Custom",
     "action",
-    "Brain", "Policy", "BRAINS", "BRAIN_FUNCTIONS", "brain", "brain_function", "make_policy",
+    "Brain", "Policy", "RandomWalk", "SeekField", "CallableBrain", "RuleBrain", "BRAINS", "BRAIN_FUNCTIONS", "brain", "brain_function", "make_policy",
+    "Module", "Mover", "Energy", "Metabolism", "Age", "Genome", "Reproduction", "BUILTIN_MODULES", "module",
+    "PathFinder", "get_pathfinder",
 ]

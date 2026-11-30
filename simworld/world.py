@@ -10,13 +10,16 @@ from copy import deepcopy
 import numpy as np
 
 from .actions import ActionDef, ActionSystem, action_system, _energy_component, _add_energy
+from .brains import brain_system
 
 from .ecs import INDEX_BITS, CommandBuffer, Entity, EntityAllocator
 from .events import EventBus, HandlerDef, on as on_decorator
 from .errors import (
     ConfigError, DuplicateNameError, MissingComponentError, NotAComponentError,
     SerializationError, SimWorldError, UnknownNameError, UnknownPrefabError,
+    UnknownModuleError,
 )
+from .modules.base import ModuleState, resolve_module
 from .registry import component_from_dict, component_name, loading_into
 from .layers import Layer, LayerStore
 from .spatial import SpatialHash
@@ -57,9 +60,6 @@ class World:
                 f"Unknown world settings: {', '.join(sorted(unknown))}. "
                 f"Valid additional settings: {', '.join(sorted(valid))}."
             )
-        if modules:
-            raise NotImplementedError("World module installation is not implemented yet.")
-
         self.settings = WorldSettings(
             width=width, height=height, seed=seed, dt=dt, cell_size=cell_size,
             extra={} if extra is None else dict(extra), **settings,
@@ -83,13 +83,21 @@ class World:
         self.scheduler = Scheduler(self)
         self._systems = self.scheduler.systems
         self._current_module: str | None = None
+        self.modules: dict[str, ModuleState] = {}
+        self._loading_modules: list[str] = []
         self.events = EventBus(self)
         self.actions = ActionSystem(self)
         self._dying: set[int] = set()
         self._install_core()
+        for entry in modules:
+            if isinstance(entry, tuple) and len(entry) == 2 and isinstance(entry[1], Mapping):
+                self.use(entry[0], **entry[1])
+            else:
+                self.use(entry)
 
     def _install_core(self) -> None:
-        """Install spatial synchronization and scheduled action processing."""
+        """Install spatial synchronization, decisions and action processing."""
+        self.modules["core"] = ModuleState("core", {}, description="Core simulation services.", builtin=True)
         def sync(world):
             world.sync_spatial()
 
@@ -99,7 +107,60 @@ class World:
             self.add_system(SystemDef(
                 name, sync, stage=stage, order=order, module="core", reads=("Position",),
             ))
+        self.add_system(SystemDef("brain_system", brain_system, stage="decide", module="core", reads=("Brain",)))
         self.add_system(SystemDef("action_system", action_system, stage="act", module="core"))
+
+    def use(self, module, **options) -> World:
+        """Load dependencies and setup once; repeated calls preserve loaded options."""
+        definition = resolve_module(module)
+        name = definition.name
+        if name in self.modules:
+            return self
+        if name in self._loading_modules:
+            chain = " -> ".join([*self._loading_modules, name])
+            raise ConfigError(f"Module dependency cycle: {chain}.")
+        self._loading_modules.append(name)
+        try:
+            for dependency in definition.requires:
+                self.use(dependency)
+            self.modules[name] = ModuleState(
+                name, deepcopy(options), description=definition.description,
+                builtin=definition.builtin,
+            )
+            previous = self._current_module
+            self._current_module = name
+            try:
+                with loading_into(self):
+                    definition.setup(self, **deepcopy(options))
+            except BaseException:
+                self.modules.pop(name, None)
+                raise
+            finally:
+                self._current_module = previous
+        finally:
+            self._loading_modules.pop()
+        return self
+
+    def module_enabled(self, name) -> bool:
+        """Gate loaded modules; tags without loaded state remain enabled."""
+        state = self.modules.get(name)
+        return state is None or state.enabled
+
+    def _module_state(self, name) -> ModuleState:
+        try:
+            return self.modules[name]
+        except KeyError:
+            raise UnknownModuleError(name, self.modules) from None
+
+    def module_options(self, name) -> dict:
+        """Return the loaded module's live, editable options mapping."""
+        return self._module_state(name).options
+
+    def enable_module(self, name, enabled=True) -> None:
+        self._module_state(name).enabled = bool(enabled)
+
+    def disable_module(self, name) -> None:
+        self.enable_module(name, False)
 
     def sync_spatial(self) -> None:
         """Refresh bucket membership after direct Position-coordinate changes."""
@@ -189,7 +250,10 @@ class World:
         self._paths_changed()
 
     def _paths_changed(self) -> None:
-        """Terrain-change extension hook; path-cache integration is Step 076."""
+        """Discard cached paths after a terrain API or world-generation edit."""
+        from .pathfinding import invalidate_paths
+
+        invalidate_paths(self)
 
     def add_system(self, fn_or_SystemDef, **overrides) -> SystemDef:
         """Register a world-owned copy of a definition or function's metadata."""

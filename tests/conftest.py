@@ -26,5 +26,15 @@ def clean_components():
             COMPONENTS.register(name, info, replace=True)
 
 
-# The complete world fixture from BLUEPRINT.md §9.2 is deferred to Step 071
-# (Phase 4), when World, BUILTIN_MODULES and terrain definitions are available.
+@pytest.fixture
+def world():
+    """The complete built-in world from BLUEPRINT.md §9.2."""
+    from simworld import BUILTIN_MODULES, World
+
+    instance = World(20, 20, seed=1, modules=BUILTIN_MODULES)
+    instance.define_terrain("land", 0, 1.0, True, (90, 140, 70), fertility=1.0)
+    instance.define_terrain("mud", 1, 2.0, True, (120, 90, 55), fertility=1.5)
+    instance.define_terrain("water", 2, 4.0, True, (40, 90, 200), fertility=0.0)
+    instance.define_terrain("rock", 3, 1.0, False, (100, 100, 100))
+    instance.fill_terrain("land")
+    return instance

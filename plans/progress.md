@@ -1219,3 +1219,218 @@ Confirm scope is limited to the core component module, required package exports,
   are confined to the **18 expected changed/new paths**, pre-existing event and
   scheduler work is preserved, and the Git index is unchanged. `git diff --check`
   passes. No commit or future-step implementation was made.
+
+## Step 056 — Connect the brain stage and random walks
+
+**Status:** complete. **Date:** 2026-11-25. **Next:** Step 057 — Implement local field seeking.
+
+Added RandomWalk and the core brain_system at decide/order 0. Decisions use a Brain-store snapshot and submit requests; movement executes in act. Root exports RandomWalk.
+
+Focused tests first: 3 failed, 1 passed because random_walk/brain_system were absent. Focused verification: 4 passed. Initial regression: 9 failed, 641 passed, all obsolete core-system lists/timing expectations; updated those assertions to include brain_system while retaining their ordering and isolation checks. Final regression: 650 passed. Reviewed the step diff before advancing.
+
+## Step 057 — Implement local field seeking
+
+**Status:** complete. **Date:** 2026-11-25. **Next:** Step 058 — Support callable brain adapters.
+
+Added SeekField and its public export: hungry entities request Consume; other decisions seek the strongest local passable signal or fall back to RandomWalk. No field or Position mutation occurs in decide.
+
+Tests first: 6 failed because seek_field was unregistered. Focused verification: 6 passed. Full regression: 656 passed. Hand-checked hungry/full/no-energy behavior, actual bite, blocked-cell masks, exact target centers, window-noise and fallback-angle RNG budgets, missing Position and missing-layer errors. Reviewed before advancing.
+
+## Step 058 — Support callable brain adapters
+
+**Status:** complete. **Date:** 2026-11-25. **Next:** Step 059 — Compile declarative rule conditions.
+
+Added CallableBrain and root export. Named and direct functions return requests unchanged, and Brain.of(function) integrates with the scheduled decision/action stages.
+
+Tests first: 6 failed because callable was unregistered. Focused verification: 6 passed. Full regression: 662 passed. Verified list and None decisions, execution of direct lambdas, serialization refusal for unregistered functions, named configuration reconstruction and early invalid-function errors. Reviewed before advancing.
+
+## Step 059 — Compile declarative rule conditions
+
+**Status:** complete. **Date:** 2026-11-25. **Next:** Step 060 — Execute rule actions and delegation.
+
+Added RuleBrain construction, rule/do schema checks and restricted condition compilation: operators, literals, component fields, fields, terrain, random and aliases. Execution remains the next step.
+
+Tests first: 16 failed because rule/compiler interfaces were missing. Focused verification: 16 passed. Full regression: 678 passed. Checked string/list/dict forms, quoted conjunctions, nested/cyclic aliases, None propagation, RNG-free compilation, short-circuit evaluation and rejection of arbitrary Python expressions. Reviewed before advancing.
+
+## Step 060 — Execute rule actions and delegation
+
+**Status:** complete. **Date:** 2026-11-25. **Next:** Step 061 — Verify the behavior milestone.
+
+Implemented RuleBrain first-match execution, action lookup/construction, retained per-spec delegated policies, JSON loading and public export. Custom function action payloads use Custom; GoTo requests still fail submission until their Phase 4 service exists.
+
+Tests first: 9 failed due to missing decide/from_json. Focused condition/action verification: 25 passed. Full regression: 687 passed. Checked JSON/dict parity, component reconstruction, first-match lists/no-match, case-insensitive action names, bad constructor arguments, independent retained delegate state and explicit GoTo deferral. Reviewed before advancing.
+
+## Step 061 — Verify the behavior milestone
+
+**Status:** complete. **Date:** 2026-11-25. **Next:** Step 062 — Define extension modules.
+
+Passed the Phase 3 gate and saved docs/artifacts/phase-3-behavior.json with the exact two-brain contention result and actual environment versions. Available random_walk, seek_field, callable and rule policies are verified; GoTo remains deferred.
+
+Milestone integration: 1 passed. Full gate regression: 688 passed in 2.07s. pip check: no broken requirements. Seed 3 yields permutation [1,0]: slot 1 consumes exactly 1, slot 0 rejects with field empty here, cell becomes 0 and both entities remain alive at tick 1. RNG state equals exactly one independent permutation(2). Audited all brain/action draws: only world.rng, no draws from compilation/empty processing; no action shuffle changes. Python 3.12.3, NumPy 2.5.4, pytest 9.2.0 on Linux. git diff --check passes. No commit requested or made.
+
+## Step 062 — Define extension modules
+
+**Status:** complete. **Date:** 2026-11-25. **Next:** Step 063 — Load modules into individual worlds.
+
+Added modules/base.py definitions and resolver, function-module decorator and package/root exports. Module definitions remain separate from per-world loading state.
+
+Tests first: 3 errors because modules.base was absent. Focused verification: 3 passed. Full regression: 691 passed. Checked class/instance/name resolution, replacement registration, dependency/description metadata, option forwarding and helpful unknown/invalid module errors. Phase 3 gate passed before this step began; reviewed before advancing.
+
+## Step 063 — Load modules into individual worlds
+
+**Status:** complete. **Date:** 2026-11-25. **Next:** Step 064 — Provide terrain and movement modules.
+
+Connected World.use, constructor module entries, dependency resolution, per-world ModuleState, live options, enable/disable methods and decorator ownership. Core now has an explicit builtin ModuleState. Setup failures remove their state and restore loading context; cycles raise ConfigError.
+
+Tests first: 4 failed because World.use/loading were absent. Added constructor class/instance/options-pair coverage. Focused module verification: 8 passed. Full regression: 696 passed. Updated the old unavailable-module assertion to the implemented unknown-module error. Verified dependency order, independent option copies, repeat-use semantics, nested context, setup retry and system/handler/action gates. git diff --check passes. Reviewed before advancing.
+
+## Step 064 — Provide terrain and movement modules
+
+**Status:** complete. **Date:** 2026-11-25. **Next:** Step 065 — Update fields with the resources module.
+
+Added opt-in terrain and movement modules, builtin registration/metadata and public Mover. Terrain accepts definition dictionaries and ensures its grid; movement depends on terrain and supplies reflected speed/distance-cost fields. Existing core movement remains usable without modules.
+
+Tests first: 2 failed, 1 passed because terrain/Mover were unavailable. Replaced temporary test-only Mover definitions with the real component at equivalent explicit values. Focused movement/brain/module verification: 18 passed. Full regression: 699 passed. Verified option terrains, preserved layer data on repeat use, dependency order, Mover [0..20] speed metadata and actual distance energy payment. Reviewed before advancing.
+
+## Step 065 — Update fields with the resources module
+
+**Status:** complete. **Date:** 2026-11-25. **Next:** Step 066 — Add metabolic energy and food conversion.
+
+Added the opt-in resources module and update_fields at update/order -10. Field updates apply decay, terrain-weighted bounded regrowth, stable masked diffusion substeps and final clamping; ordinary layers remain unchanged.
+
+Tests first: 5 failed because resources was unregistered. Focused verification: 5 passed. Full regression: 704 passed. Hand-calculated decay/regrow/two-step diffusion yields [2.625,1.875,1.5]. A masked 72-substep large-dt case matches an independent two-cell exchange formula, conserves mass and consumes no RNG. Checked regrowth prerequisites, negative/large fertility, final clamps, repeat use and module disabling. Reviewed before completing the ten-step batch.
+
+### Sequential batch verification — Steps 056–065
+
+- Completed, checked and recorded each step before starting its successor. The
+  Phase 3 gate passed at Step 061 before module work began. Its exact seed-3
+  contention result and environment versions are saved in
+  `docs/artifacts/phase-3-behavior.json`; GoTo remains deferred to Steps 077–078.
+- Final review found that a field named `and` was incorrectly split as a
+  conjunction. Added a failing regression (**1 failed, 16 passed**), then limited
+  conjunctions to whitespace-delimited keywords outside quoted strings. Focused
+  verification: **17 passed**. Also checked exactly five alias expansions,
+  terrain-weighted vector-field regrowth and the new runnable README example.
+- Final targeted checks: **29 passed in 0.25s**. Final full regression:
+  **707 passed in 1.73s**. The suite uses stdlib plus the installed NumPy/pytest;
+  `pip check` reports no broken requirements. No new dependency was added.
+- Updated README, developer guide, behavior guide and grid contracts for the
+  four core systems, available policies, module ownership/options/enablement,
+  setup-failure boundaries and scheduled field formulas. Ran **43 independent
+  Python examples**: README 5, developer guide 31, grid contracts 1, behavior
+  guide 6. All passed. **151 local documentation links/anchors** resolve.
+- Scope audit confirms exactly **65/194 steps complete**, all ten new progress
+  entries present, and Steps 066–194 pending. Phase 4 remains in progress;
+  metabolism, reproduction, ageing and pathfinding were not implemented early.
+- All **66 baseline files** remain. The diff is confined to **33 expected
+  changed/new paths**, the Git index is unchanged, and `git diff --check` passes.
+  No commit, push or publication was requested or performed.
+
+## Step 066 — Add metabolic energy and food conversion
+
+**Status:** complete. **Date:** 2026-11-26. **Next:** Step 067 — Apply attack effects through metabolism.
+
+Added Energy/Metabolism, basal_burn (update/0), eat_consumed and optional metabolism module/root exports. Core resource actions retain event-only behavior in worlds without metabolism.
+
+Tests first: 4 failed because Energy/Metabolism were missing. Focused checks: 21 passed including rule conditions. Full regression: 711 passed. Replaced the old rule test Energy stand-in with the real component at equivalent values. Verified actual-take diet conversion, max-before-burn ordering, independent diets, unknown food, module disable and one deferred starvation death. Reviewed before advancing.
+
+## Step 067 — Apply attack effects through metabolism
+
+**Status:** complete. **Date:** 2026-11-26. **Next:** Step 068 — Add age-based mortality.
+
+Connected apply_attack to metabolism: damage, capped attacker gain, killed deaths and duplicate-fatal-event suppression. Core range validation and module enablement remain unchanged.
+
+Tests first: 2 failed, 2 passed because attacks had no metabolic effects. Focused verification: 8 passed. Full regression: 715 passed. Verified range failures, disabled metabolism, no-energy targets, normal damage/steal, max clamping, overkill and a single killed event. Blueprint does not specify overkill theft arithmetic: steal is interpreted as a fraction of actual available target energy removed; negative damage causes no gain. Reviewed before advancing.
+
+## Step 068 — Add age-based mortality
+
+**Status:** complete. **Date:** 2026-11-26. **Next:** Step 069 — Define reproductive state and eligibility.
+
+Added Age and the opt-in ageing module/system at update/order 10 with root exports. Zero lifespan is immortal; positive lifespans queue old_age death when reached.
+
+Tests first: 4 failed because Age was missing. Focused verification: 4 passed. Full regression: 719 passed. Verified dt accumulation, inclusive lifespan boundary, disabled ageing, and starvation winning before ageing without duplicate death. Reviewed before advancing.
+
+## Step 069 — Define reproductive state and eligibility
+
+**Status:** complete. **Date:** 2026-11-26. **Next:** Step 070 — Create and mutate offspring.
+
+Added Reproduction/Genome, sense-stage timers, eligibility reasons, total action cost and pending-population accounting. Reproduction module owns the action definition; offspring execution remains Step 070.
+
+Tests first: 4 failed because reproductive components were missing. Focused verification: 4 passed. Full regression: 723 passed. Checked independent genes, threshold versus affordability, cooldown, pending population cap, timer/reset behavior and disabled-module gate. At this intermediate step the handler remains absent rather than reporting a fake successful birth; Step 070 connects creation. Reviewed before advancing.
+
+## Step 070 — Create and mutate offspring
+
+**Status:** complete. **Date:** 2026-11-26. **Next:** Step 071 — Connect automatic reproduction and built-in exports.
+
+Connected reproduction to deferred offspring creation, deep-copy inheritance, gene validation/mutation/clamping, bounded passable jitter, timer reset and born(parent, child). Parents pay only after success.
+
+Tests first: 8 failed because reproduction had no handler. Offspring verification: 9 passed after adding a boundary/RNG check; full regression: 732 passed. Checked total cost including offspring energy, insufficient funds, raised inherited max, Age/timer reset, pending cap across two parents, independent cached policies/genes, blocked and clamped placement, and exact mutation/jitter RNG state. Invalid gene targets fail before RNG/payment/spawn. Aligned born payload with blueprint parent/child fields. Reviewed before advancing.
+
+## Step 071 — Connect automatic reproduction and built-in exports
+
+**Status:** complete. **Date:** 2026-11-26. **Next:** Step 072 — Implement the grid path cost model.
+
+Added auto_reproduce at decide/50, complete BUILTIN_MODULES/root exports and the blueprint world fixture with all six built-ins and exact terrain definitions.
+
+Tests first: 2 failed and 1 fixture error due to absent automatic births, BUILTIN_MODULES and world fixture. Focused reproduction/built-in checks: 16 passed. Full regression: 735 passed. Verified cooldown/cap over repeated steps, disabled reproduction, canonical module order, exact persisted system names/stages/orders and fixture terrain metadata. Kept the earlier timer-only test auto=False now that automatic births are connected. Reviewed before advancing.
+
+## Step 072 — Implement the grid path cost model
+
+**Status:** complete. **Date:** 2026-11-26. **Next:** Step 073 — Implement deterministic A-star.
+
+Added Cell, PathStats, cell_of, terrain_grids, grid validation and path_cost. Kept search/cache/world routing deferred to their numbered steps.
+
+Tests first: 5 failed because pathfinding.py was absent. Focused verification: 5 passed. Full regression: 740 passed. Verified rectangular unit grids without terrain allocation, sub-unit terrain costs, zero/negative blocked terrain normalization, averaged diagonal/orthogonal costs, blocked-start escape, corners and malformed grids. Negative blocked terrain costs normalize to zero for search; raw supplied cost grids must be finite/nonnegative. Reviewed before advancing.
+
+## Step 073 — Implement deterministic A-star
+
+**Status:** complete. **Date:** 2026-11-26. **Next:** Step 074 — Prove path optimality independently.
+
+Implemented deterministic A* with fixed neighbor order, stable heap tie counters, cheapest-cell-scaled octile heuristic, blocked-start escape, corner checks and node-budget/statistics support.
+
+Tests first: 6 failed because astar was missing. Focused path checks: 11 passed. Full regression: 746 passed. Verified open-grid optimal costs, cheap detour cost 1.5 versus direct 4, deterministic ties, out-of-grid/blocked/unreachable/empty cases, same-cell paths, immutable inputs and per-search budgets. Per blueprint the budget guard runs after closing a node, so a failed budget-N search can count N+1 expanded nodes. Reviewed before advancing.
+
+## Step 074 — Prove path optimality independently
+
+**Status:** complete. **Date:** 2026-11-26. **Next:** Step 075 — Cache successful and failed paths.
+
+Added an independent O(V²) Dijkstra oracle and route-cost/legality measurement without production search, heuristic, neighbor or cost helpers.
+
+Verification-only step: all 50 new checks passed on their first run. The matrix covers 24 seeds times two diagonal modes, eight requests each (384 random comparisons), plus two hand-built blocked-start/cheap-terrain cases. Full regression: 796 passed. Oracle scans all unsettled vertices/edges and uses independent hypot-based costs; comparisons include unreachable goals, blocked starts, cheap terrain and corners with 1e-12 tolerance. Reviewed before advancing.
+
+## Step 075 — Cache successful and failed paths
+
+**Status:** complete. **Date:** 2026-11-26. **Next:** Step 076 — Invalidate paths after terrain changes.
+
+Added PathFinder with weak world ownership, LRU routes, per-goal suffix lookup, bounded failed-pair storage, cumulative statistics and explicit invalidation. Exported the class without pulling automatic synchronization/routing forward.
+
+Tests first: 7 failed because PathFinder was missing. Focused cache checks: 7 passed. Full regression: 803 passed. Verified repeated/suffix reuse with unchanged original routes, cached failures without expansion, LRU/per-goal cleanup, failed-cache bounds, zero capacity, separate diagonal modes, explicit grid invalidation and garbage collection of the owning world. Terrain-edit/tick synchronization remains Step 076; callers must invalidate manually at this boundary. Reviewed before completing the ten steps.
+
+### Sequential batch verification — Steps 066–075
+
+- Finished, checked and recorded each numbered step before starting its successor.
+  Added metabolic energy/food conversion and attack effects, ageing, reproductive
+  eligibility, independent mutated offspring, automatic births, the complete
+  built-in world fixture, grid costs, deterministic A*, an independent oracle
+  and bounded route/failure caching.
+- Final review added checks for configured energy names with an optional maximum,
+  both mutation bounds and partial eviction of multiple routes to one goal.
+  Targeted checks: **23 passed in 0.27s**. Final full regression:
+  **807 passed in 2.68s** using Python 3.12.3, NumPy 2.5.4 and pytest 9.2.0 on
+  Linux. `pip --no-cache-dir check` reports no broken requirements; no new runtime
+  dependency was added.
+- The independent O(V²) Dijkstra oracle agrees on **384 seeded queries** across
+  24 grids and two diagonal modes, plus **two hand-built cases**. Its search,
+  edge traversal and cost measurement do not reuse production helpers. This is
+  small-grid correctness evidence; no pathfinding benchmark claim is made.
+- Updated README, developer/behavior/grid guides and added
+  `docs/pathfinding-guide.md`. All **48 independent Python examples** pass:
+  README 6, developer guide 32, grid contracts 1, behavior guide 7, pathfinding
+  guide 2. All **171 local documentation links/anchors** resolve.
+- Confirmed exactly **75/194 steps complete**, all ten completion records present,
+  and Steps 076–194 pending. Phase 4 remains in progress. Finder invalidation is
+  explicit at this boundary; automatic synchronization, World.find_path, GoTo,
+  introspection, the demo and the Phase 4 gate remain later steps.
+- Preserved all **81 baseline paths** and their unrelated changes. This batch is
+  confined to **26 expected changed/new paths**; the Git index is unchanged and
+  `git diff --check` passes. No commit, push or publication was performed.

@@ -10,23 +10,24 @@ a scene editor planned for later phases.
 
 ## Project status
 
-**Steps 001–055 of 194 are complete. The Phase 0, Phase 1 and Phase 2 gates have
-passed.** The current engine supports entities, components, scheduling, deferred
+**Steps 001–076 of 194 are complete. The Phase 0–3 gates have passed.** The current
+engine supports entities, components, scheduling, deferred
 commands, queued events and stage-boundary dispatch, grids, terrain, spatial
 queries, seeded world generation and headless rendering. Queued actions now
 support movement, resource consumption/emission, attack events and custom
-handlers. Brain configuration and policy registration are available; automatic
-brain execution begins in Step 056. The saved
+handlers. Brains run automatically with random-walk, field-seeking, callable and
+declarative rule policies. All six built-ins are available, including metabolism,
+ageing and reproduction with independent inherited state and configurable population limits.
+Grid A* and reusable path caches with automatic terrain invalidation are available. The saved
 [20×20 milestone PNG](docs/artifacts/phase-2-grid.png) was validated and visually
 inspected.
 
 Event handlers run at stage boundaries; emitting an event only queues it.
 The [behavior guide](docs/behavior-guide.md) explains action processing and policy
-configuration with runnable examples. Built-in simulation modules, pathfinding,
-complete world persistence, plugins
-and the editor are still planned. The declared `simworld-editor` entry point
-cannot launch yet. Worlds currently use `modules=()`; installing simulation
-modules is not implemented.
+configuration with runnable examples. GoTo routing,
+complete world persistence, plugins and the editor remain planned.
+The declared `simworld-editor` entry point cannot launch yet. Worlds default to
+`modules=()`; opt into extensions with constructor modules or `world.use(...)`.
 
 ## Contents
 
@@ -34,7 +35,9 @@ modules is not implemented.
 - [Quick start](#quick-start)
 - [Define your own components](#define-your-own-components)
 - [Handle events](#handle-events)
+- [Use brains and modules](#use-brains-and-modules)
 - [Generate terrain and save an image](#generate-terrain-and-save-an-image)
+- [Find grid paths](#find-grid-paths)
 - [Available features](#available-features)
 - [Run the checks](#run-the-checks)
 - [Documentation](#documentation)
@@ -169,6 +172,33 @@ The default limit is 100,000 events per dispatch. Direct
 `world.events.dispatch()` delivers pending events without advancing the clock;
 apply `world.commands` explicitly afterward if those handlers queued commands.
 
+## Use brains and modules
+
+Brains decide during the `decide` stage and submit action requests. The `act`
+stage applies them. Modules add optional behavior; loading `resources` schedules
+field updates, and loading `movement` provides per-entity speed configuration.
+Both depend on `terrain`, which loads automatically.
+
+<!-- run -->
+```python
+from simworld import Brain, Mover, Position, World
+
+world = World(6, 6, seed=12, modules=("movement", "resources"))
+world.define_terrain("ground", 0, fertility=1)
+food = world.define_field("food", max=4, regrow=0.25, regrow_by="fertility")
+walker = world.spawn(Position(2, 2), Mover(speed=1), Brain.of("random_walk"))
+world.run(3)
+
+position = world.get(walker, Position)
+assert 0 <= position.x < 6 and 0 <= position.y < 6
+assert food.mean() == 2.3125
+assert world.actions.applied["move"] == 3
+```
+
+Use `world.disable_module("resources")` to pause field evolution and
+`world.enable_module("resources")` to resume it. Repeated loading preserves the
+first options. Loading modules leaves existing entity data in place.
+
 ## Generate terrain and save an image
 
 This independent example paints water blobs, spreads a food field, places
@@ -199,9 +229,40 @@ assert path.is_file()
 
 World coordinates use **`(x, y)`**; raw layer arrays use **`data[y, x]`**. The
 rendered origin is at the top left, with y increasing downward. Field evolution
-is explicit: defining decay, diffusion or regrowth metadata does not install an
-automatic update system yet. PNG output needs only stdlib and NumPy, without
+is explicit in this module-free example: defining metadata alone does not install
+an update system. Load `resources` for scheduled evolution. PNG output needs only stdlib and NumPy, without
 Pillow, pygame or Dear PyGui.
+
+## Find grid paths
+
+PathFinder returns grid-cell routes and reuses cached suffixes for entities
+further along a path. A* respects terrain costs, blocked cells and diagonal corner
+constraints. Entity navigation connects in Steps 077–078.
+
+<!-- run -->
+```python
+from simworld import World, get_pathfinder
+
+world = World(5, 3)
+world.define_terrain("ground", 0)
+world.define_terrain("rock", 1, passable=False)
+world.set_terrain(2, 1, "rock")
+finder = get_pathfinder(world)  # Repeated calls return this world's shared finder.
+route = finder.find((0, 1), (4, 1), diagonal=False)
+assert route[0] == (0, 1) and route[-1] == (4, 1)
+assert (2, 1) not in route
+assert finder.find(route[1], route[-1], diagonal=False) == route[1:]
+assert finder.stats.searches == 1 and finder.stats.cache_hits == 1
+
+world.set_terrain(1, 1, "rock")
+assert finder.stats.invalidations == 1  # Terrain APIs clear the cache immediately.
+```
+
+Treat returned routes as read-only. Terrain APIs invalidate shared and custom
+finders immediately. Direct terrain array edits are detected on the first query
+in the next tick; call `finder.invalidate()` to use such an edit immediately. The
+[pathfinding guide](docs/pathfinding-guide.md) explains costs, search limits,
+cache ownership and the independent optimality checks.
 
 ## Available features
 
@@ -209,7 +270,9 @@ Pillow, pygame or Dear PyGui.
 | --- | --- |
 | Entities and components | Generation-checked ids, spawn/despawn, component registration/reflection/serialization, access and mutation, queries/counts, names and prefab templates |
 | Scheduling | System registration, ordered stages, enable/disable flags, every-N execution, profiling, World step/run loops and deferred structural commands |
-| Actions and brains | Queued actions support seeded ordering, movement, resources, attack events and user handlers; Brain provides policy registries, lazy caches and serializable configuration. |
+| Actions and brains | Seeded action ordering, movement, resources, attack events, custom handlers and scheduled random-walk, field-seeking, callable and rule policies |
+| Extension modules | All six built-ins; field evolution, energy/diet/attack effects, ageing, automatic reproduction, mutation and population caps; per-world options/enablement |
+| Pathfinding | Deterministic A*, terrain-weighted costs, no corner cutting, independent Dijkstra verification, bounded route/failure caches, suffix reuse and automatic terrain invalidation |
 | Events | Payload attribute access, FIFO delivery, specific/wildcard handlers, stable ordering, bounded chained emissions and stage-boundary command flushing |
 | Layers | Typed scalar/vector grids, bounds and clamping, add/take, reductions, bilinear sampling, gradients, window views, neighborhoods, masked diffusion and decay |
 | Terrain | Name/id definitions, painting, costs/passability, numeric property grids, masks and metadata refresh |
@@ -217,7 +280,9 @@ Pillow, pygame or Dear PyGui.
 | World generation | Seeded value noise, terrain bands, ellipse painting and bounded passable-position sampling |
 | Rendering | RGB arrays, ASCII maps, field overlays, entity markers, scaling and PNG encoding/file output |
 
-Import World, Position, Appearance, component, prop, system, Event and on from `simworld`.
+Import World, Position, Appearance, Brain, Mover, Energy, Metabolism, Age, Genome,
+Reproduction, BUILTIN_MODULES, PathFinder, the policies, action requests,
+and component/system/event/action/brain/module decorators from `simworld`.
 Other types and helpers currently live in their own modules, such as
 `simworld.layers`, `simworld.terrain`, `simworld.worldgen` and `simworld.render`.
 The developer guide records the exact current API and its limits.
@@ -239,15 +304,16 @@ To check only this README's examples:
 
 Python blocks marked with `<!-- run -->` execute independently in temporary
 directories. The `clean_components` fixture restores process-global component
-registrations between examples. The complete built-in `world` fixture is planned
-for Step 071.
+registrations between examples. The complete built-in `world` fixture is available
+in tests/conftest.py with the blueprint's terrain definitions.
 
 ## Documentation
 
 | Document | Use it for |
 | --- | --- |
 | [Developer guide](docs/developer-guide.md) | Architecture, runnable examples, API behavior, internal data flow and implementation limits |
-| [Behavior guide](docs/behavior-guide.md) | Action requests, execution, movement/resources and brain registration as implemented |
+| [Behavior guide](docs/behavior-guide.md) | Actions, automatic policies, declarative rules, module loading and field updates |
+| [Pathfinding guide](docs/pathfinding-guide.md) | Grid costs, A*, independent optimality checks, cache behavior and current invalidation boundary |
 | [ECS contracts](docs/ecs-contracts.md) | Entity ids, component data, ordering, scheduling and later integration requirements |
 | [Grid contracts](docs/grid-contracts.md) | Coordinates, field evolution, terrain edits, spatial synchronization and the reproducible PNG milestone |
 | [Implementation plan](plans/README.md) | The 194-step sequence, phase gates and execution rules |
@@ -258,7 +324,7 @@ for Step 071.
 
 ```text
 simworld/         Engine implementation and public API
-  modules/        Package reserved for built-in simulation modules
+  modules/        Extension loading and all six built-in simulation modules
   editor/         Package reserved for the headless editor and GUI
 tests/            Fixtures, behavior checks and executable README examples
 docs/             Developer guide, contracts and milestone artifacts
@@ -274,7 +340,7 @@ execution and cross-platform GUI support remain future verification work.
 
 ## Development workflow
 
-Work follows one numbered step at a time. **Step 056 — Connect the brain stage and random walks** in [Phase 3](plans/03-behavior.md) is next.
+Work follows one numbered step at a time. **Step 077 — Implement GoTo action execution** in [Phase 4](plans/04-modules-pathfinding.md) is next.
 
 1. Read the next unchecked step, its blueprint sections and the progress log.
    Inspect repository guidance and git status, preserving existing work.

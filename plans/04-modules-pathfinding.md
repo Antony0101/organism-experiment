@@ -6,89 +6,89 @@ Steps **062–081** (20 steps). Source: [BLUEPRINT.md](../BLUEPRINT.md), §§5.1
 
 **Phase exit gate:** All built-ins and GoTo are implemented; A* agrees with an independent shortest-path oracle; the demo runs 1000 steps.
 
-All steps are planned and unstarted. Check a box only after implementing its change and satisfying its verification. Each numbered item is one implementation session, including its focused tests and review.
+Steps 062–075 are complete; Steps 076–081 are unstarted. Check a box only after implementing its change and satisfying its verification. Each numbered item is one implementation session, including its focused tests and review.
 
 ### Step 062 — Define extension modules
 
-- [ ] **Change:** Add Module, FunctionModule, ModuleState, MODULES, @module and resolve_module in modules/base.py.
+- [x] **Change:** Add Module, FunctionModule, ModuleState, MODULES, @module and resolve_module in modules/base.py.
 - **Verify:** Names/classes/instances resolve; function setup receives options; unknown modules produce helpful errors.
 - **Blueprint:** §5.12.
 
 ### Step 063 — Load modules into individual worlds
 
-- [ ] **Change:** Implement World.use, requires resolution, ownership, enable/options APIs and failure cleanup.
+- [x] **Change:** Implement World.use, requires resolution, ownership, enable/options APIs and failure cleanup.
 - **Verify:** Dependencies load before setup; repeat use ignores new options; setup failure removes its ModuleState; disabling gates owned systems/handlers/actions.
 - **Blueprint:** §§5.7, 5.12.
 
 ### Step 064 — Provide terrain and movement modules
 
-- [ ] **Change:** Add built-in terrain setup and movement.Mover with declared dependencies and field metadata.
+- [x] **Change:** Add built-in terrain setup and movement.Mover with declared dependencies and field metadata.
 - **Verify:** Both modules are idempotent; Mover speed and energy_per_unit integrate with existing movement without becoming core requirements.
 - **Blueprint:** §5.12.
 
 ### Step 065 — Update fields with the resources module
 
-- [ ] **Change:** Add update_fields in decay/regrow/diffuse/clamp order and stable diffusion substeps.
+- [x] **Change:** Add update_fields in decay/regrow/diffuse/clamp order and stable diffusion substeps.
 - **Verify:** Fertility-based regrowth, regrow prerequisites, masks and large dt match formulas and conserve mass where applicable.
 - **Blueprint:** §5.12.
 
 ### Step 066 — Add metabolic energy and food conversion
 
-- [ ] **Change:** Define Energy/Metabolism, basal_burn and eat_consumed.
+- [x] **Change:** Define Energy/Metabolism, basal_burn and eat_consumed.
 - **Verify:** Diet uses actual consumed quantity; max energy clamps; starvation emits died then removes the entity through commands.
 - **Blueprint:** §5.12.
 
 ### Step 067 — Apply attack effects through metabolism
 
-- [ ] **Change:** Add attacked handling for damage, steal and killed death causes.
+- [x] **Change:** Add attacked handling for damage, steal and killed death causes.
 - **Verify:** Range failures cause no effects; successful attacks update both energies, respect max and avoid repeated death events.
 - **Blueprint:** §§5.10, 5.12.
 
 ### Step 068 — Add age-based mortality
 
-- [ ] **Change:** Define Age and the ageing update system with immortal lifespan zero.
+- [x] **Change:** Define Age and the ageing update system with immortal lifespan zero.
 - **Verify:** Age advances by dt; lifespan deaths carry old_age; disabled ageing freezes its effects.
 - **Blueprint:** §5.12.
 
 ### Step 069 — Define reproductive state and eligibility
 
-- [ ] **Change:** Add Reproduction/Genome, timers, threshold/cooldown checks, action cost and pending-population accounting.
+- [x] **Change:** Add Reproduction/Genome, timers, threshold/cooldown checks, action cost and pending-population accounting.
 - **Verify:** Eligibility and affordability are distinct; simultaneous deferred offspring cannot exceed max_population; disabled module rejects actions.
 - **Blueprint:** §5.12.
 
 ### Step 070 — Create and mutate offspring
 
-- [ ] **Change:** Implement reproduction handler, deep-copy inheritance, gene application/clamping, position jitter and born event.
+- [x] **Change:** Implement reproduction handler, deep-copy inheritance, gene application/clamping, position jitter and born event.
 - **Verify:** Child defaults/resets, cost plus offspring energy, passability, mutation bounds and copied stateful policies match the specification.
 - **Blueprint:** §5.12, G17.
 
 ### Step 071 — Connect automatic reproduction and built-in exports
 
-- [ ] **Change:** Add auto_reproduce and BUILTIN_MODULES order; complete the §9.2 world fixture and assert module toggling behavior.
+- [x] **Change:** Add auto_reproduce and BUILTIN_MODULES order; complete the §9.2 world fixture and assert module toggling behavior.
 - **Verify:** Automatic births respect cooldown/cap; all documented system names/stages are stable; fixture terrains/options match the blueprint.
 - **Blueprint:** §§3.4, 5.12, 9.2.
 
 ### Step 072 — Implement the grid path cost model
 
-- [ ] **Change:** Add Cell, PathStats, terrain_grids, path_cost and passability/cost normalization.
+- [x] **Change:** Add Cell, PathStats, terrain_grids, path_cost and passability/cost normalization.
 - **Verify:** Orthogonal/diagonal costs average endpoint terrain costs; no-terrain grids and costs below one are handled consistently.
 - **Blueprint:** §5.15.
 
 ### Step 073 — Implement deterministic A-star
 
-- [ ] **Change:** Add heap search, cheapest-cell-scaled octile heuristic, no-corner-cutting and max_nodes.
+- [x] **Change:** Add heap search, cheapest-cell-scaled octile heuristic, no-corner-cutting and max_nodes.
 - **Verify:** Blocked goal/outside/unreachable return None; impassable start can escape; same-cell and tie behavior are deterministic.
 - **Blueprint:** §5.15.
 
 ### Step 074 — Prove path optimality independently
 
-- [ ] **Change:** Add brute-force Dijkstra comparisons on small seeded random grids and hand-built corner/cheap-terrain cases.
+- [x] **Change:** Add brute-force Dijkstra comparisons on small seeded random grids and hand-built corner/cheap-terrain cases.
 - **Verify:** A* cost equals the independent oracle within tolerance across diagonal modes; oracle does not reuse A* search logic.
 - **Blueprint:** §§5.15, 9.1.
 
 ### Step 075 — Cache successful and failed paths
 
-- [ ] **Change:** Implement PathFinder LRU, path suffix reuse, per-goal lookup, failed-pair bounds and stats.
+- [x] **Change:** Implement PathFinder LRU, path suffix reuse, per-goal lookup, failed-pair bounds and stats.
 - **Verify:** Repeated/suffix requests hit cache; failed requests avoid new searches; cache eviction and shared-path immutability are covered.
 - **Blueprint:** §5.15.
 

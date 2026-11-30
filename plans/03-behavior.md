@@ -6,7 +6,7 @@ Steps **044–061** (18 steps). Source: [BLUEPRINT.md](../BLUEPRINT.md), §§3.4
 
 **Phase exit gate:** Seeded sequential action conflicts and available brain policies pass; GoTo execution remains explicitly deferred to Phase 4.
 
-Steps 044–055 are complete; Steps 056–061 are unstarted. Check a box only after implementing its change and satisfying its verification. Each numbered item is one implementation session, including its focused tests and review.
+Steps 044–061 are complete. The Phase 3 gate passed; GoTo execution/policy remain deferred to Phase 4. Check a box only after implementing its change and satisfying its verification. Each numbered item is one implementation session, including its focused tests and review.
 
 ### Step 044 — Define queued events and handlers
 
@@ -82,37 +82,37 @@ Steps 044–055 are complete; Steps 056–061 are unstarted. Check a box only af
 
 ### Step 056 — Connect the brain stage and random walks
 
-- [ ] **Change:** Install brain_system and RandomWalk using only world.rng and action submission.
+- [x] **Change:** Install brain_system and RandomWalk using only world.rng and action submission.
 - **Verify:** Brains decide without moving directly; positions change in act; same-seed walkers remain bounded and reproducible.
 - **Blueprint:** §§3.4, 5.11.
 
 ### Step 057 — Implement local field seeking
 
-- [ ] **Change:** Add SeekField consume-versus-move choice, impassable masks and seeded tie-breaking.
+- [x] **Change:** Add SeekField consume-versus-move choice, impassable masks and seeded tie-breaking.
 - **Verify:** Hungry/full/no-energy cases, local maxima and missing signals follow the specified decisions and RNG consumption.
 - **Blueprint:** §5.11.
 
 ### Step 058 — Support callable brain adapters
 
-- [ ] **Change:** Implement CallableBrain with registered function names and direct callable support.
+- [x] **Change:** Implement CallableBrain with registered function names and direct callable support.
 - **Verify:** Both forms decide correctly; only named registered functions pass _check_serializable; runtime policy data remains excluded.
 - **Blueprint:** §5.11, G11.
 
 ### Step 059 — Compile declarative rule conditions
 
-- [ ] **Change:** Add RuleBrain operators, aliases, operands, None propagation and construction-time syntax validation.
+- [x] **Change:** Add RuleBrain operators, aliases, operands, None propagation and construction-time syntax validation.
 - **Verify:** String/list/dict clauses compile; nested alias limits, missing fields and malformed rules yield specified behavior/errors without eval.
 - **Blueprint:** §5.11.
 
 ### Step 060 — Execute rule actions and delegation
 
-- [ ] **Change:** Add first-match rule decisions, action construction, policy delegation and RuleBrain.from_json; register GoTo request/policy contract only when its service is available next phase.
+- [x] **Change:** Add first-match rule decisions, action construction, policy delegation and RuleBrain.from_json; register GoTo request/policy contract only when its service is available next phase.
 - **Verify:** JSON and dict rules agree; bad action kwargs/names raise ConfigError; delegated state is retained; GoTo deferral is recorded.
 - **Blueprint:** §5.11, §12.2 Phase 3.
 
 ### Step 061 — Verify the behavior milestone
 
-- [ ] **Change:** Run accumulated tests and pin a hand-checked two-entity contention result with environment versions; review RNG call order.
+- [x] **Change:** Run accumulated tests and pin a hand-checked two-entity contention result with environment versions; review RNG call order.
 - **Verify:** All implemented behavior passes; deferred GoTo service is listed; no claim is made that all of §5.11 is complete yet.
 - **Blueprint:** §8 Phase 3, §9.3.
 

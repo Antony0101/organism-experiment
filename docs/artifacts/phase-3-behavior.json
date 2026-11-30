@@ -1,0 +1,39 @@
+{
+  "phase": 3,
+  "date": "2026-11-25",
+  "python": "3.12.3",
+  "numpy": "2.5.4",
+  "pytest": "9.2.0",
+  "platform": "Linux",
+  "seed": 3,
+  "expected_permutation": [
+    1,
+    0
+  ],
+  "outcome": {
+    "consumed": [
+      [
+        1,
+        1.0
+      ]
+    ],
+    "rejected": [
+      [
+        0,
+        "field empty here"
+      ]
+    ],
+    "cell": 0.0,
+    "alive": [
+      true,
+      true
+    ],
+    "tick": 1
+  },
+  "rng_calls": "Rule decisions: none. Action processing: one permutation(2).",
+  "deferred": [
+    "GoTo handler: Step 077",
+    "GoToBrain: Step 078",
+    "full world persistence: Phase 5"
+  ]
+}

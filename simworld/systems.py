@@ -131,7 +131,7 @@ class Scheduler:
             for sd in systems:
                 if not sd.enabled:
                     continue
-                # Module installation is introduced later; no modules are disabled before then.
+                # Loaded module state gates execution while preserving registrations.
                 module_enabled = getattr(world, "module_enabled", None)
                 if sd.module is not None and module_enabled is not None and not module_enabled(sd.module):
                     continue

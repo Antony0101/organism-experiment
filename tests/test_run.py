@@ -20,7 +20,7 @@ def test_bound_system_decorator_registers_once_and_restores_outer_context():
             world.system(name="bound")(update)
         assert active_world() is other
     assert active_world() is None
-    assert [sd.name for sd in other.scheduler.ordered()] == ["spatial_sync", "action_system", "spatial_sync_late"]
+    assert [sd.name for sd in other.scheduler.ordered()] == ["spatial_sync", "brain_system", "action_system", "spatial_sync_late"]
     definition = world.scheduler.get("bound")
     assert definition.fn is update and definition.stage == "act"
     assert (definition.order, definition.base_order, definition.every) == (3, 3, 2)
@@ -177,7 +177,7 @@ def test_profiling_includes_commands_and_records_time_on_command_failure(monkeyp
 
     world.add_system(update)
     world.step()
-    assert world.scheduler.timings == {"spatial_sync": 0, "action_system": 0, "update": 6, "spatial_sync_late": 0}
+    assert world.scheduler.timings == {"spatial_sync": 0, "brain_system": 0, "action_system": 0, "update": 6, "spatial_sync_late": 0}
 
     def fail(w):
         elapsed[0] += 3
@@ -186,7 +186,7 @@ def test_profiling_includes_commands_and_records_time_on_command_failure(monkeyp
     command = fail
     with pytest.raises(ValueError, match="apply failed"):
         world.step()
-    assert world.scheduler.timings == {"spatial_sync": 0, "action_system": 0, "update": 11, "spatial_sync_late": 0}
+    assert world.scheduler.timings == {"spatial_sync": 0, "brain_system": 0, "action_system": 0, "update": 11, "spatial_sync_late": 0}
     assert (world.tick, world.time) == (1, 1)
 
 
@@ -323,4 +323,4 @@ def test_event_dispatch_and_its_commands_are_outside_per_system_profile_timings(
 
     world.step()
     assert elapsed == [23]
-    assert world.scheduler.timings == {"produce": 5, "spatial_sync": 0, "action_system": 0, "spatial_sync_late": 0}
+    assert world.scheduler.timings == {"produce": 5, "spatial_sync": 0, "brain_system": 0, "action_system": 0, "spatial_sync_late": 0}

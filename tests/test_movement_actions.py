@@ -1,10 +1,8 @@
 """Hand-calculated movement plans and success-only distance charges."""
 
-from math import hypot
-
 import pytest
 
-from simworld import Position, World
+from simworld import Mover, Position, World
 from simworld import actions
 
 
@@ -52,26 +50,15 @@ def test_fully_blocked_candidates_reject_and_zero_cost_blocked_start_can_escape(
     assert actions.plan_move(world, entity, 1, 0) == pytest.approx((2.5, 1.5, 1))
 
 
-def test_mover_speed_overrides_default_and_dt_is_respected(clean_components):
-    from simworld import component
-
-    @component(name="Mover")
-    class Mover:
-        speed: float = 3
-
+def test_mover_speed_overrides_default_and_dt_is_respected():
     world = World(10, 10, default_speed=99, dt=0.5)
-    entity = world.spawn(Position(1, 1), Mover())
+    entity = world.spawn(Position(1, 1), Mover(speed=3))
     assert actions.plan_move(world, entity, 10, 0) == pytest.approx((2.5, 1, 1.5))
 
 
 @pytest.fixture
 def motion_world(clean_components):
     from simworld import component
-
-    @component(name="Mover")
-    class Mover:
-        speed: float = 2
-        energy_per_unit: float = 3
 
     @component(name="MotionEnergy")
     class Energy:
@@ -86,7 +73,7 @@ def motion_world(clean_components):
 def test_move_costs_actual_distance_and_never_moves_when_unaffordable(motion_world, funds, expected_x, expected_energy):
     from simworld import Move
     world, Mover, Energy = motion_world
-    entity = world.spawn(Position(1, 1), Mover(), Energy(funds))
+    entity = world.spawn(Position(1, 1), Mover(speed=2, energy_per_unit=3), Energy(funds))
     world.act(entity, Move(10, 0))
     world.step()
     assert world.get(entity, Position).x == expected_x
@@ -97,7 +84,7 @@ def test_move_costs_actual_distance_and_never_moves_when_unaffordable(motion_wor
 def test_move_to_stops_at_target_and_blocked_steps_pay_nothing(motion_world):
     from simworld import MoveTo
     world, Mover, Energy = motion_world
-    entity = world.spawn(Position(1, 1), Mover(), Energy())
+    entity = world.spawn(Position(1, 1), Mover(speed=2, energy_per_unit=3), Energy())
     world.act(entity, MoveTo(2, 1))
     world.step()
     assert world.get(entity, Position) == Position(2, 1)

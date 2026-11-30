@@ -46,11 +46,12 @@ store regrow, regrow_by and diffuse_on in props. Replacement uses the new
 definition's metadata. Existing metadata must remain meaningful when Phase 5
 adds world persistence; a complete world file format is not implemented yet.
 
-Worlds with `modules=()` still run core spatial synchronization. They do not
-automatically decay, diffuse or regrow fields. Phase 4's resources module will
-schedule field updates and split larger diffusion intervals into stable steps.
+Worlds with `modules=()` run core spatial synchronization, brain decisions and
+action processing. They do not automatically decay, diffuse or regrow fields.
+Since Step 065, loading `resources` schedules decay → regrow → diffuse → clamp
+at update/order -10 and splits larger diffusion intervals into stable steps.
 
-## Terrain edits and deferred pathfinding
+## Terrain edits and pathfinding integration
 
 Terrain definitions map names and nonnegative int16 ids to records. Redefining
 the same name/id updates the record; conflicting identities fail. Property,
@@ -61,19 +62,24 @@ lookups use their requested default.
 
 The current invalidation boundary is deliberate:
 
-| Operation | Current behavior | Later pathfinding integration |
+| Operation | Terrain behavior | Current path-cache behavior |
 | --- | --- | --- |
 | World set_terrain/fill_terrain | Paint, then call `_paths_changed()` | Invalidate cached paths immediately |
 | Define/redefine/undefine terrain | Rebuild lookup tables, clear property caches and call the hook | Invalidate cached grids and successful/failed paths |
 | Define/replace the named terrain layer | Install the new layer, then call the hook | Invalidate against the replacement plane |
-| Direct terrain data or layer-mapping edits | Bypass the hook | Raw terrain changes are to be detected on the next tick by checksum synchronization |
+| Direct terrain array edits | Bypass the hook | Detected on the first query next tick by checksum synchronization |
+| Direct terrain layer insertion/replacement/removal | Bypass the hook | Layer identity change is detected on the next query, even in the same tick |
 
-`World._paths_changed()` is currently an empty extension hook. Phase 2 tests
-verify that sanctioned edits notify it after mutation; they do not verify a path
-cache. Phase 4 Steps 072–075 introduce costs, A*, optimality checks and caching.
-Step 076 connects the hook and tick/checksum synchronization to the actual
-PathFinder service. No pathfinding module, route execution or invalidation cache
-exists at this milestone.
+`World._paths_changed()` calls invalidate_paths(world), clearing cached grids,
+successful routes and failed pairs for shared and custom finders. The hook does
+not allocate a service when none exists. Fingerprints include array shape,
+Adler-32 checksum, terrain cost/passability tables and world dimensions; each
+finder computes them at most once per tick unless the layer identity changes
+or it is explicitly invalidated. Call finder.invalidate() for one finder or
+invalidate_paths(world) for all finders to use raw edits immediately. Unchanged
+fingerprints retain cached data and statistics remain cumulative. Steps 072–076
+provide these services; route execution remains Step 077. See the
+[pathfinding guide](pathfinding-guide.md) for the currently usable APIs.
 
 ## Spatial ordering and synchronization
 

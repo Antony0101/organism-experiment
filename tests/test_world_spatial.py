@@ -133,7 +133,7 @@ def test_manual_bucket_crossing_needs_sync_and_queries_do_not_sync_implicitly():
 
 def test_core_sync_definitions_are_world_owned_and_have_blueprint_priorities():
     first, second = World(), World()
-    expected = [("spatial_sync", "sense", -100), ("action_system", "act", 0), ("spatial_sync_late", "late", 100)]
+    expected = [("spatial_sync", "sense", -100), ("brain_system", "decide", 0), ("action_system", "act", 0), ("spatial_sync_late", "late", 100)]
     assert [(sd.name, sd.stage, sd.order) for sd in first.scheduler.ordered()] == expected
     for name, _, order in expected:
         definition = first.scheduler.get(name)

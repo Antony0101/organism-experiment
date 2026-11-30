@@ -99,11 +99,11 @@ def test_clock_properties_read_current_resources():
     assert world.settings.dt == 1.0
 
 
-def test_world_exports_and_unavailable_module_integration():
+def test_world_exports_and_unknown_module_errors():
     assert simworld.World is World and simworld.WorldSettings is WorldSettings
     assert {"World", "WorldSettings"} <= set(simworld.__all__)
-    with pytest.raises(NotImplementedError, match="module"):
-        World(modules=("movement",))
+    with pytest.raises(simworld.UnknownModuleError, match="module"):
+        World(modules=("missing_world_module",))
 
 
 def test_spawn_stores_supplied_instances_and_supports_empty_entities():

@@ -1,9 +1,9 @@
 # simworld developer guide
 
 This guide explains how the current engine works and how to extend it. It covers
-package version **0.1.0**, with implementation **Steps 001–055 complete**, as of
-**25 November 2026**. The step number matters: the package version alone does not
-identify which parts of the blueprint have been built. Phases 1 and 2 have passed
+package version **0.1.0**, with implementation **Steps 001–076 complete**, as of
+**26 November 2026**. The step number matters: the package version alone does not
+identify which parts of the blueprint have been built. Phases 1–3 have passed
 their verification gates; the [ECS contracts](ecs-contracts.md) and
 [grid contracts](grid-contracts.md) record behavior and integration requirements
 for later phases.
@@ -17,8 +17,11 @@ queues payloads; dispatch at each stage boundary calls handlers and then applies
 their queued commands. World.emit, World.on and World.register expose these
 services directly. Actions describe requested changes and are processed in the
 act stage with validation and success-only energy costs. Brain components store
-policy configuration and a lazy runtime cache; automatic decisions start in
-Step 056. See the [behavior guide](behavior-guide.md) for these APIs.
+policy configuration and a lazy runtime cache; automatic decisions run in the
+decide stage. All six built-ins provide optional fields, movement, energy,
+reproduction and ageing. A* and bounded path caches automatically synchronize
+with terrain changes. See the [behavior guide](behavior-guide.md) and
+[pathfinding guide](pathfinding-guide.md) for these APIs.
 
 Start with the walkthrough, then follow the sections on the parts you want to
 understand. Each Python code block is a complete example that can run in a fresh
@@ -47,6 +50,9 @@ Python process with this package installed.
 - [System registration](#system-registration)
 - [Queued events and handler registration](#queued-events-and-handler-registration)
 - [Action and brain development](#action-and-brain-development)
+- [Extension modules](#extension-modules)
+- [Life cycles and inheritance](#life-cycles-and-inheritance)
+- [Grid pathfinding](#grid-pathfinding)
 - [Scheduler execution](#scheduler-execution)
 - [Deferred commands](#deferred-commands)
 - [Errors and debugging](#errors-and-debugging)
@@ -126,6 +132,7 @@ The ownership relationships are:
 Process
   COMPONENTS registry: names -> class definitions and field metadata
   BRAINS and BRAIN_FUNCTIONS: policy classes and named decision functions
+  MODULES: extension definitions
   active registration stack: temporary destinations for system/event/action decorators
 
 World
@@ -138,6 +145,7 @@ World
   command buffer: pending mutations and callbacks
   event bus: queued payloads, handler registrations and bounded FIFO dispatch
   action system: definitions, queued requests and execution counters
+  modules: loaded options, enablement and descriptions
 ```
 
 Component definitions are shared across worlds through the global registry.
@@ -163,15 +171,23 @@ spawning an entity affects one world.
 | [simworld/world.py](../simworld/world.py) | World state, grids, spatial lifecycle/nearby queries, entities, prefabs, registration, action/event helpers and energy/death helpers |
 | [simworld/systems.py](../simworld/systems.py) | System metadata, decorator, and scheduler |
 | [simworld/actions.py](../simworld/actions.py) | Action requests, registration, validation/cost/execution, movement and resource/attack handlers |
-| [simworld/brains.py](../simworld/brains.py) | Policy and function registries, Brain configuration, lazy caches and serialization checks |
+| [simworld/brains.py](../simworld/brains.py) | Brain configuration/caches, random walk, field seeking, callable adapters and compiled declarative rules |
+| [simworld/modules/base.py](../simworld/modules/base.py) | Module definitions, registration/resolution and per-world state records |
+| [simworld/modules/terrain.py](../simworld/modules/terrain.py) | Opt-in terrain definitions and allocation |
+| [simworld/modules/movement.py](../simworld/modules/movement.py) | Mover component and terrain dependency |
+| [simworld/modules/resources.py](../simworld/modules/resources.py) | Scheduled decay, regrowth, stable diffusion and clamping |
+| [simworld/modules/metabolism.py](../simworld/modules/metabolism.py) | Energy/Metabolism, food conversion, basal use and attack effects |
+| [simworld/modules/ageing.py](../simworld/modules/ageing.py) | Age accumulation and lifespan deaths |
+| [simworld/modules/reproduction.py](../simworld/modules/reproduction.py) | Reproduction/Genome, eligibility, population caps, independent offspring and automatic requests |
+| [simworld/pathfinding.py](../simworld/pathfinding.py) | Grid costs, deterministic A*, statistics and bounded route/failure caching |
 | [simworld/events.py](../simworld/events.py) | Event payloads, handler metadata/context registration, FIFO emission and bounded dispatch |
 | [tests](../tests) | Executable behavior contracts |
 | [plans](../plans/README.md) | Sequential implementation plan and progress evidence |
 
-`simworld/modules/` and `simworld/editor/` are package placeholders. Domain
-modules and the editor are future work. A Python module simply means an importable
-file such as `simworld.ecs`; the planned simulation module mechanism will group
-simulation features and has not been implemented yet.
+`simworld/modules/` contains extension definitions and all six built-ins.
+`simworld/editor/` remains a
+package placeholder. A Python module is an importable file such as simworld.ecs;
+a simulation extension module is a named definition loaded into a World.
 
 The package root exports World, WorldSettings, Position, Appearance, component,
 prop, COMPONENTS, system, Event, on, DEFAULT_STAGES, entity id decoding helpers, and the
@@ -564,9 +580,9 @@ wrap around or leak through the grid border.
 The rate must be between 0 and 0.25 inclusive; negative, larger or non-finite
 values raise SimWorldError before mutation. This is the explicit scheme's
 stability limit for four neighbors. Diffuse requires an explicit rate argument;
-the diffusion_rate attribute is retained metadata for later update systems. A
+the diffusion_rate attribute is used by the resources update system. A
 caller modeling a larger diffusion interval must split it into stable substeps;
-automatic splitting belongs to the future resources module.
+the resources module performs this splitting for field layers.
 
 An optional mask has shape `(height, width)` and is converted to a boolean array.
 Exchange occurs only when both cells in a pair are True. False cells are unchanged,
@@ -606,7 +622,8 @@ and return None. They support trailing vector/matrix dimensions. Neither method
 calls clamp: decay can reduce values below min, and later clamping may change mass
 or the equality between split time intervals. Call clamp separately when the
 application requires range limits. Metadata and world time are not modified, and
-these methods are not automatically run by World.step in the current version.
+World.step runs them for field layers only when the resources module is loaded
+and enabled. Direct Layer calls remain explicit.
 
 ### Sampling and neighborhoods
 
@@ -866,12 +883,12 @@ Field definitions validate these prerequisites before allocating or replacing:
 Missing prerequisites raise ConfigError. Define terrains before defining fields
 that reference their properties. This checks property presence, not numeric type;
 prop_grid performs numeric conversion when used. Diffuse_on is stored for the
-future field-update system and its terrain names are resolved when a mask is used.
+field-update system and its terrain names are resolved when a mask is used.
 
 Field construction retains the initial value even if it exceeds min/max, matching
 Layer allocation. Call clamp explicitly if needed. Setting decay/diffusion/regrowth
 metadata does not schedule updates: world.step leaves these arrays unchanged
-unless a registered system edits them. The resources module arrives in Phase 4.
+unless a registered system edits them. Load resources to schedule those updates.
 
 ```python
 import numpy as np
@@ -908,11 +925,12 @@ available through world.terrains.undefine(name).
 
 Successful set/fill calls, definition changes and explicit creation/replacement
 of the named terrain layer invoke world._paths_changed after the change. Failed
-validation or painting sends no notification. Direct array writes and edits to
-the exposed layer mapping bypass this hook. It is currently an empty extension
-hook: there is no path cache yet. Step 076 connects it to the pathfinding service;
-the current tests verify that the sanctioned edits reach the hook at the right
-time. Repainting the same value still sends a notification.
+validation or painting sends no notification. The hook calls invalidate_paths
+to clear all existing finders for this world immediately, including custom
+instances. It does not create an unused service. Repainting the same value still
+sends a notification. Direct array writes bypass the hook and are detected on
+the first path request in the next tick. Replacing the terrain layer object is
+detected on the next request even within the same tick.
 
 Root imports for Layer and Terrain remain a later public-export task; import
 those types from simworld.layers and simworld.terrain. World methods already
@@ -1057,8 +1075,8 @@ priorities still apply: a sense system at -101 runs before the first sync, and a
 late system at 101 runs after the last one. A later coordinate edit can therefore
 require explicit synchronization. Systems can be disabled through the normal
 enable/disable API, and profiling includes their execution and command flushes.
-The third core system, action_system at act/order 0, processes queued requests.
-Automatic brain decisions remain Step 056.
+The other two core systems are brain_system at decide/order 0, which submits
+policy decisions, and action_system at act/order 0, which processes requests.
 
 ## Seeded value noise
 
@@ -1398,7 +1416,8 @@ World is the object that connects the engine's services. Its constructor validat
 setting names, creates WorldSettings and resources, initializes empty entity
 stores and name maps, owns its layer store, terrain registry and spatial index,
 and creates its scheduler, command buffer, event bus and action service. The
-scheduler receives the two core sync systems plus action_system at act/0; event
+scheduler receives the two sync systems, brain_system at decide/0 and
+action_system at act/0; event
 queues and handler lists start empty. Action definitions include the available
 core handlers; GoTo and Reproduce remain handlerless until later integrations.
 
@@ -1414,8 +1433,9 @@ core handlers; GoTo and Reproduce remain handlerless until later integrations.
 | extra | New empty dictionary | Application configuration |
 
 Unknown setting names raise TypeError. The constructor does not generally check
-ranges or enforce annotations. Passing nonempty `modules` raises
-NotImplementedError. SpatialHash validates cell_size when the World is created.
+ranges or enforce annotations. Constructor modules load in the supplied order,
+after core initialization. Entries may be names, classes, instances or
+(module, options_dict) pairs. SpatialHash validates cell_size during construction.
 
 Resources hold values shared across systems: time starts at `0.0`, tick at `0`,
 dt at the supplied value, rng is `np.random.default_rng(seed)`, and settings
@@ -1640,7 +1660,7 @@ original function, so calling that function directly remains possible.
 | name, fn | Registered name and callable |
 | stage, order | Stage membership and ordering within that stage |
 | reads, writes | Descriptive tuples; no access enforcement or dependency solver |
-| module | Optional origin tag for future module integration |
+| module | Origin tag used by module enablement gates |
 | enabled | Whether execution is permitted |
 | every | Tick interval; default 1 |
 | doc | Stripped function documentation |
@@ -1805,9 +1825,8 @@ snapshot already being delivered. Definitions themselves remain live references.
 
 A handler can emit another event; it joins the queue behind events already
 waiting. Dispatch continues until the queue empties or its budget is exhausted.
-Module-tagged handlers are skipped when an available world.module_enabled
-predicate rejects their tag. Untagged handlers run normally, and tags alone do
-not suppress handlers before the module service is installed. The gate is checked
+Module-tagged handlers are skipped when world.module_enabled rejects their tag.
+Untagged handlers and tags without loaded state remain enabled. The gate is checked
 before each callback, so earlier callbacks can change eligibility for later ones.
 
 An event with no eligible handlers is consumed and counted too. The return value
@@ -1845,6 +1864,175 @@ APIs step by step, with runnable examples and explicit integration boundaries.
 World.actions owns the action definitions. Action request classes are available
 from simworld and implementation helpers from simworld.actions.
 
+## Extension modules
+
+Modules group optional behavior. A definition is registered globally; loading it
+creates options and enablement state in one World. The core module is installed
+automatically. Other worlds retain their own loaded states and options.
+
+| API | Behavior |
+| --- | --- |
+| `@module(name, requires=(), description="")` | Register a setup function and preserve it as a function |
+| `Module` subclass | Define name, requires, description and setup(world, **options) |
+| `world.use(spec, **options)` | Resolve a name/class/instance, load dependencies, run setup once, return the World |
+| `world.module_options(name)` | Return the live loaded options dictionary |
+| `world.enable_module(name, enabled=True)` / `disable_module(name)` | Gate owned systems, event handlers and actions |
+| `world.module_enabled(name)` | Read enablement; tags without loaded state remain enabled |
+
+Dependencies load first and cycles raise ConfigError. Repeated use keeps the
+first options and current enabled flag. Setup runs in loading_into(world), so
+decorated or explicitly registered systems, handlers and actions receive the
+module name. Dependencies are independent: disabling a module does not disable
+its dependencies or dependents. Entity/component/layer data remains available.
+
+Options are copied from the caller; module_options returns the world's editable
+copy. Editing it does not rerun setup or change values already captured by a
+closure. A system that needs live options should read module_options itself.
+Module definitions and functions can be shared across worlds; keep simulation
+state on the World or in a fresh setup-local closure rather than on the shared
+definition instance.
+
+```python
+from simworld import World, module, system
+
+@module("counter_example", requires=("terrain",), description="Count elapsed work.")
+def setup(world, rate=1):
+    world.resources["work"] = 0
+
+    @system(stage="update")
+    def count_work(world):
+        rate = world.module_options("counter_example")["rate"]
+        world.resources["work"] += rate * world.dt
+
+world = World(modules=(("counter_example", {"rate": 2}),))
+world.step()
+assert world.resources["work"] == 2
+world.module_options("counter_example")["rate"] = 3
+world.step()
+assert world.resources["work"] == 5
+world.disable_module("counter_example")
+world.step()
+assert world.resources["work"] == 5
+```
+
+Setup failure removes its ModuleState and restores both loading contexts.
+Already-loaded dependencies and other setup side effects remain; this API is
+not a general transaction. A retry can rerun setup, so setup code should account
+for its earlier side effects. Unknown names and attempts to edit an unloaded
+module's options/enablement raise UnknownModuleError.
+
+Available built-ins are listed by BUILTIN_MODULES in the stable order terrain,
+resources, movement, metabolism, reproduction, ageing. Terrain declares grids;
+movement and resources require terrain. The other three have no dependencies.
+Resources applies decay → regrow → diffuse
+→ clamp to every field layer, including fields defined by another extension.
+Disabling that extension therefore does not pause field evolution; disable
+resources to pause the field update system. See the behavior guide for formulas.
+Loading a module once registers its systems/handlers/actions in that world;
+importing the package only registers definitions and component types globally.
+
+## Life cycles and inheritance
+
+The core action layer reports facts and charges success-only costs. Optional
+modules interpret those facts and advance entity state:
+
+| Component | Defaults | Behavior when its module is loaded |
+| --- | --- | --- |
+| Energy | value=50, max=100 | Configured energy storage; additions cap at max |
+| Metabolism | basal=0.1, independent diet={} | Energy use and resource-to-energy conversion |
+| Age | value=0, lifespan=0 | Accumulation by dt; zero lifespan is immortal |
+| Reproduction | threshold=80, cost=10, offspring_energy=30, cooldown=10, mutation_rate=0.05, spawn_radius=1, auto=True, timer=0 | Eligibility, automatic requests and offspring investment |
+| Genome | independent genes={} | Values keyed by Component.field for inherited mutation |
+
+Metabolism receives consumed during stage-boundary dispatch and adds
+actual_amount × diet.get(field, 0) through World.add_energy. basal_burn runs at
+update/0 and subtracts basal × dt; energy at or below zero queues starvation
+death. The handlers use settings.energy_component, support an optional maximum,
+and skip entities without configured energy. A diet entry cannot gain energy
+from food that was requested but absent.
+
+apply_attack receives attacked facts. It subtracts nonnegative damage and adds
+actual available energy removed × positive steal to the attacker, capped at its
+maximum. Fatal damage queues killed with killer metadata; already-dying targets
+are ignored by later attack events. Core range rejection emits no attack fact.
+Disabling metabolism pauses both its systems and its event effects.
+
+ageing runs at update/10 and adds dt. A positive lifespan reached or exceeded
+queues old_age death. Commands apply between systems, so a starvation death is
+removed before ageing visits entities; World.kill also prevents duplicate death
+notifications within a successful step.
+
+Reproduction separates eligibility from affordability. Eligibility requires a
+live entity with Reproduction, enough configured energy for threshold, a ready
+cooldown, and room below optional max_population. The cap counts entities with
+Reproduction plus pending offspring; None means unlimited and zero forbids
+births. The action then checks cost + offspring_energy independently. Pending
+reservations prevent multiple requests from exceeding the cap before their
+deferred spawns attach components.
+
+The successful handler deep-copies every component, including cached stateful
+policies and mutable dictionaries. It initializes child energy/maximum, resets
+Age.value and timer, then applies genes. Each gene draws normal(0, mutation_rate)
+in dictionary order and computes value × (1 + draw), clamps to reflected field
+limits, and updates both the field and copied gene. Invalid target names fail
+before mutation randomness, payment or spawning. Position draws one two-value
+uniform jitter even at radius zero, clamps to world bounds and retains the
+proposal only when passable. A blocked proposal keeps the copied position.
+
+```python
+from simworld import Energy, Position, Reproduce, Reproduction, World
+
+world = World(5, 5, modules=(("reproduction", {"max_population": 2}),))
+parent = world.spawn(Position(2, 2), Energy(100),
+                     Reproduction(cooldown=0, auto=False, spawn_radius=0))
+children = []
+world.on("born")(lambda w, event: children.append(event.child))
+world.act(parent, Reproduce())
+world.step()
+child = children[0]
+assert world.get_energy(parent) == 60  # Cost 10 plus child investment 30.
+assert world.get_energy(child) == 30
+assert world.get(child, Position) == Position(2, 2)
+assert world.get(child, Reproduction).timer == 0
+```
+
+reproduction_timers at sense/0 resets pending reservations and advances timers,
+including on the first tick. auto_reproduce at decide/50 submits eligible
+automatic requests. The act stage rechecks eligibility against live state and
+resets the parent's timer only after creating a deferred child. born carries
+parent and child ids; the child is attached before act-boundary dispatch. If
+metabolism/ageing are also enabled, the newborn participates in their later
+update systems during that same step.
+
+## Grid pathfinding
+
+Import PathFinder and get_pathfinder from simworld, and astar, terrain_grids, path_cost and PathStats
+from simworld.pathfinding. Cell routes use integer (x,y); arrays use [y,x]. Costs
+average the endpoints and multiply by orthogonal or diagonal distance. A blocked
+start may escape, goals must be passable, and diagonals cannot cross blocked
+corners. A* uses a cheapest-cell-scaled heuristic and deterministic ties.
+
+The independent Dijkstra oracle verifies 384 seeded queries plus two hand-built
+cases, checking returned costs and legal steps independently. PathFinder adds
+per-goal suffix reuse, LRU routes, bounded failed pairs, statistics and weak
+ownership. Treat returned routes as read-only. get_pathfinder(world) returns a
+shared finder from a WeakKeyDictionary; neither that service nor separately
+constructed finders keep the world alive. Custom instances are tracked weakly
+so they also receive terrain API notifications.
+
+Each finder checks the tick and terrain layer identity before using its cache.
+On the first request in a tick, it fingerprints the array shape and Adler-32
+checksum, movement-cost/passability tables and world dimensions. An unchanged
+fingerprint preserves grids and cached routes; a change clears grids, route
+indexes and failed pairs. Subsequent requests in the same tick skip the checksum
+unless the layer object changes or the finder is explicitly invalidated.
+This makes raw array edits visible next tick. finder.invalidate() refreshes one
+finder immediately; invalidate_paths(world), imported from simworld.pathfinding,
+clears every existing finder for that world. Statistics remain cumulative.
+World.find_path and GoTo execution remain Step 077. The
+[pathfinding guide](pathfinding-guide.md) includes runnable examples and detailed
+search/cache contracts.
+
 ## Scheduler execution
 
 The default stage order is:
@@ -1857,10 +2045,10 @@ Stage order takes precedence over numeric order. Within one stage, smaller order
 values run first. Equal values use registration sequence. For example, an input
 system with order 100 runs before an update system with order -100.
 
-A new World already contains spatial_sync (sense/-100), action_system (act/0)
-and spatial_sync_late (late/100). Each definition belongs to that World and
-carries module="core". The action system processes requests already queued by
-user code or scheduled systems; Brain components are not scheduled yet.
+A new World already contains spatial_sync (sense/-100), brain_system (decide/0),
+action_system (act/0) and spatial_sync_late (late/100). Each definition belongs
+to that World and carries module="core". Brain decisions are queued in decide;
+the action system processes them alongside requests submitted by user code.
 The Scheduler class itself starts empty; constructing Scheduler(world) directly
 does not install World services.
 
@@ -1911,9 +2099,9 @@ callback, and every. When `every > 1`, execution requires
 does not validate a positive interval; values at or below 1 bypass this gate.
 Use positive integer intervals in application code.
 
-Module gating is conditional on the world having a module_enabled method. The
-current World has no module installation API or that method, so module tags alone
-do not suppress execution.
+Module gating consults world.module_enabled. Disabling a loaded module skips
+its tagged systems, handlers and action execution; registrations remain present.
+Tags without a loaded ModuleState remain enabled.
 
 Ordered builds a list for the pass. Registering another system during execution
 does not add it to the already-created list; removing a system likewise does not
@@ -2193,6 +2381,7 @@ Use a focused file when changing one subsystem:
 | [test_registry.py](../tests/test_registry.py) | Ordered registration, duplicates, lookup and removal |
 | [test_components.py](../tests/test_components.py) | Component reflection, factories, redefinition and serialization |
 | [test_terrain.py](../tests/test_terrain.py) | Terrain identity/validation, layer preservation, sparse/undefined-id lookups, numeric property caches, masks and invalidation notifications |
+| [test_path_invalidation.py](../tests/test_path_invalidation.py) | Shared/custom finder lifetime, immediate API invalidation, next-tick checksums, layer replacement and complete cache refresh |
 | [test_layers.py](../tests/test_layers.py) | Scalar/vector allocation, dtype/defaults, coordinate access, bounded arithmetic, reductions, interpolation/gradients, windows, diffusion/decay, terrain-masked field evolution and missing layer lookups |
 | [test_core_components.py](../tests/test_core_components.py) | Built-in component defaults and metadata |
 | [test_world.py](../tests/test_world.py) | Construction, lifecycle, ownership, queries and naming |
@@ -2208,6 +2397,26 @@ Use a focused file when changing one subsystem:
 | [test_resource_actions.py](../tests/test_resource_actions.py) | Actual resource amounts, clamps, rejection cases and seeded consumption conflicts |
 | [test_combat_actions.py](../tests/test_combat_actions.py) | Attack validation/events, configured energy and deferred single death notifications |
 | [test_brains.py](../tests/test_brains.py) | Policy registration, lazy independent caches, constructor errors and callable serialization checks |
+| [test_brain_execution.py](../tests/test_brain_execution.py) | Random-walk RNG budget, pure decisions and scheduled bounded movement |
+| [test_seek_field.py](../tests/test_seek_field.py) | Hunger, masks, local targets, tie-breaking and fallback RNG order |
+| [test_callable_brains.py](../tests/test_callable_brains.py) | Direct/named functions, execution and serializable configuration |
+| [test_rule_conditions.py](../tests/test_rule_conditions.py) | Restricted condition grammar, aliases, missing data and construction errors |
+| [test_rule_actions.py](../tests/test_rule_actions.py) | First-match actions, JSON parity, retained delegation and error handling |
+| [test_behavior_milestone.py](../tests/test_behavior_milestone.py) | Exact Phase 3 contention outcome and RNG state |
+| [test_module_definitions.py](../tests/test_module_definitions.py) | Module registration, resolution and function adaptation |
+| [test_modules.py](../tests/test_modules.py) | Dependencies, options ownership, contexts, setup failure and enablement gates |
+| [test_builtin_movement.py](../tests/test_builtin_movement.py) | Terrain/movement setup, Mover metadata and core movement integration |
+| [test_resources_module.py](../tests/test_resources_module.py) | Field-update formulas, stable masked diffusion, clamps and module toggling |
+| [test_metabolism.py](../tests/test_metabolism.py) | Actual consumed quantities, energy caps, basal use, custom energy and starvation |
+| [test_attack_metabolism.py](../tests/test_attack_metabolism.py) | Damage, stealing, death causes and disabled effects |
+| [test_ageing.py](../tests/test_ageing.py) | Lifespan, immortality, dt, disabling and death order |
+| [test_reproduction_state.py](../tests/test_reproduction_state.py) | Threshold, cooldown, affordability and pending-cap prerequisites |
+| [test_offspring.py](../tests/test_offspring.py) | Inheritance, independent policy state, mutation bounds, energy investment and placement |
+| [test_builtin_modules.py](../tests/test_builtin_modules.py) | Automatic births, canonical stages/order and the complete world fixture |
+| [test_path_costs.py](../tests/test_path_costs.py) | Coordinates, normalized grids and endpoint-averaged costs |
+| [test_astar.py](../tests/test_astar.py) | Deterministic search, cheap terrain, corners and node limits |
+| [test_path_optimality.py](../tests/test_path_optimality.py) | Independent exhaustive shortest-path oracle and route measurement |
+| [test_path_cache.py](../tests/test_path_cache.py) | Suffix reuse, LRU/per-goal cleanup, bounded failures and weak ownership |
 | [test_events.py](../tests/test_events.py) | Payloads/errors, FIFO delivery, specific/wildcard ordering, registration and snapshots, module gates, budgets, failures and World helpers |
 | [test_commands.py](../tests/test_commands.py) | Reservations, ordered mutation, callback rounds and bounds, stale skips, strict mode and exception propagation |
 | [test_run.py](../tests/test_run.py) | Bound registration, World clock/run loops, callbacks, temporary dt, stage event delivery/command visibility, event failures and profiling |
@@ -2225,8 +2434,8 @@ when editing examples so component registrations cannot contaminate other blocks
 ### How the grid services work together
 
 Step 042 adds five integration tests using worlds with `modules=()`. These worlds
-run the spatial synchronization systems and, since Step 049, the core action
-system. Field evolution must be called explicitly. The tests connect public APIs
+run the spatial synchronization systems plus the core brain/action systems.
+Without resources loaded, field evolution is explicit. The tests connect public APIs
 in these scenarios:
 
 - A field decays and diffuses across a ground mask separated by a rock barrier.
@@ -2256,8 +2465,8 @@ Run this integration coverage with the surrounding subsystem contracts:
 These checks passed without runtime changes in Step 042. Step 043 completed the
 Phase 2 gate with the accumulated suite and a saved PNG inspected at native and
 enlarged sizes. The grid contracts record the coordinate convention and the
-pathfinder integration still deferred to Phase 4. Field scheduling, actions and
-route execution remain later work.
+pathfinder integration still deferred to Steps 072–078. Actions and field
+scheduling have since been connected; route execution remains later work.
 
 ### A practical extension workflow
 
@@ -2341,8 +2550,9 @@ additional effect of applying the decorator.
 
 The implementation contains the ECS foundations, World grid/spatial APIs,
 generation helpers, headless rendering/PNG output, stage-boundary event delivery,
-queued actions and policy registration through Step 055, including the passed
-Phase 2 gate. The following boundaries
+queued actions and policy registration through Step 076, including the passed
+Phase 3 gate, all six built-ins, independent path optimality checks and bounded
+path caches with automatic terrain synchronization. The following boundaries
 are part of the current API behavior:
 
 | Area | Current state | Planned work |
@@ -2351,18 +2561,19 @@ are part of the current API behavior:
 | Scheduler integration | World stepping/running, per-system flushing, stage event dispatch followed by command flushing, clock advancement | Steps 025 and 045 complete |
 | ECS milestone | Phase 1 gate passed; contracts documented | Step 026 complete; Phase 2 starts at Step 027 |
 | Grid milestone | Phase 2 gate passed; coordinates and deferred pathfinding documented; PNG saved and inspected | Step 043 complete; events start at Step 044 |
-| Layers | Allocation, access, arithmetic, sampling, evolution and World layer/field definitions | Steps 027–031/034 complete; field update scheduling is Phase 4 |
+| Layers | Allocation, access, arithmetic, sampling, evolution and World layer/field definitions; scheduled field updates through resources | Step 065 complete |
 | Terrain | Registry, lazy grid creation, lookups, property grids, masks and World mutation APIs | Steps 032–034 complete; path-cache hook connected in Step 076 |
 | Spatial queries | World-owned SpatialHash, lifecycle updates, nearby filters and scheduled synchronization | Steps 035–036 complete |
 | World generation | Seeded value_noise, terrain painting and bounded passable-position sampling | Steps 037–039 complete |
 | Rendering | RGB/ASCII views and PNG encoding/file saving, including replacement-layer integration checks and the inspected milestone image | Steps 040–043 complete |
 | Events | Payloads, world-local FIFO delivery, specific/wildcard handlers, bounded dispatch, snapshots, module gates and World convenience methods | Steps 044–045 complete |
-| Actions and brains | Queued actions support seeded ordering, movement, resources, attack events and user handlers; Brain provides policy registries, lazy caches and serializable configuration. | Through Step 055; see behavior guide |
-| Simulation modules and pathfinding | Not implemented; nonempty modules rejected | Phase 4 |
+| Actions and brains | Queued actions, automatic random walk/field seeking, callable adapters, declarative rules and lazy caches; Phase 3 gate passed | Through Step 061; GoTo remains Steps 077–078 |
+| Extension modules | All six built-ins, energy/diet/attack effects, age mortality, inherited mutation and capped automatic reproduction | Steps 062–071 complete; introspection/demo/gate remain |
+| Pathfinding | Grid costs, deterministic A*, independent Dijkstra agreement, bounded caches, weak shared service and automatic terrain invalidation | Steps 072–076 complete; GoTo remains 077–078 |
 | Full world persistence, plugins, configuration loading | Not implemented; component and allocator conversion already exist | Phase 5 |
 | Editor and GUI | Package placeholders only | Later editor phases |
 
-For exact remaining tasks, use [Phase 3](../plans/03-behavior.md) and the
+For exact remaining tasks, use [Phase 4](../plans/04-modules-pathfinding.md) and the
 [plan index](../plans/README.md). [BLUEPRINT.md](../BLUEPRINT.md) describes the
 intended complete engine; [progress.md](../plans/progress.md) records what has
 actually been implemented and checked in this repository.
