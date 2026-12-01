@@ -716,6 +716,7 @@ in tests/conftest.py with the blueprint's terrain definitions.
 
 | Document | Use it for |
 | --- | --- |
+| [Developer reference PDF](docs/simworld-developer-reference.pdf) | A printable explanation of the current engine/editor and a complete public interface catalog; [sources and rebuild instructions](docs/reference/README.md) |
 | [Developer guide](docs/developer-guide.md) | Architecture, runnable examples, API behavior, internal data flow and implementation limits |
 | [Behavior guide](docs/behavior-guide.md) | Actions, automatic policies, declarative rules, module loading and field updates |
 | [Persistence guide](docs/persistence-guide.md) | Save/load APIs, v1 data layout, exact continuation, registered code and format boundaries |

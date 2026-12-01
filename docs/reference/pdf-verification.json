@@ -1,0 +1,31 @@
+{
+  "pdf": "docs/simworld-developer-reference.pdf",
+  "sha256": "3893f7f414fae8232e0977549fd05e8f3e2e82e8c38d25c2d5911ffedcaf93bc",
+  "bytes": 491405,
+  "pages": 149,
+  "bookmarks": 345,
+  "extracted_characters": 322995,
+  "outside_page_boxes": [],
+  "source_hashes_match": true,
+  "required_interfaces_found": true,
+  "example_count": 24,
+  "all_examples_passed": true,
+  "preview_pages": [
+    1,
+    2,
+    7,
+    13,
+    21,
+    29,
+    75,
+    140,
+    149
+  ],
+  "api_counts": {
+    "modules": 44,
+    "classes": 144,
+    "functions": 97,
+    "methods_properties": 415,
+    "data_fields": 247
+  }
+}
