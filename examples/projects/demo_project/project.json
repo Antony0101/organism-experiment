@@ -1,0 +1,6 @@
+{
+  "format": "simworld-project",
+  "project_version": 1,
+  "name": "Demo project",
+  "main_scene": "scenes/main.scene.json"
+}

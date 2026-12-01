@@ -1,0 +1,57 @@
+{
+  "format": "simworld-component",
+  "format_version": 1,
+  "name": "Territory",
+  "version": 1,
+  "category": "ecology",
+  "doc": "Where an organism lives and how it defends it.",
+  "fields": [
+    {
+      "name": "radius",
+      "type": "float",
+      "default": 6.0,
+      "min": 0.0,
+      "max": 50.0,
+      "tooltip": "how far this organism defends",
+      "choices": []
+    },
+    {
+      "name": "home",
+      "type": "vec2",
+      "default": [
+        0.0,
+        0.0
+      ],
+      "min": null,
+      "max": null,
+      "tooltip": "the spot it returns to",
+      "choices": []
+    },
+    {
+      "name": "stance",
+      "type": "choice",
+      "default": "calm",
+      "min": null,
+      "max": null,
+      "tooltip": "",
+      "choices": [
+        "calm",
+        "wary",
+        "aggressive"
+      ]
+    },
+    {
+      "name": "tint",
+      "type": "color",
+      "default": [
+        200,
+        120,
+        60
+      ],
+      "min": null,
+      "max": null,
+      "tooltip": "",
+      "choices": []
+    }
+  ]
+}

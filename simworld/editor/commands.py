@@ -9,19 +9,21 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from contextlib import contextmanager
-from copy import deepcopy
+from copy import copy, deepcopy
 from operator import index as integer_index
+from inspect import getattr_static
+from types import MemberDescriptorType
 
 from ..components import Parent
 from ..errors import NotAComponentError
-from ..registry import FieldInfo, component_from_dict, component_name
+from ..registry import COMPONENTS, FieldInfo, component_from_dict, component_name
 from .errors import EditorError, ValidationError
 from .fields import coerce_value
 from .hierarchy import children_of, descendants, display_name, parent_of, unique_name, would_cycle
 
 __all__ = ["Command", "Composite", "CommandStack", "CreateEntity", "DeleteEntity",
            "DuplicateEntity", "RenameEntity", "ReparentEntity", "delete_entity_command",
-           "AddComponent", "RemoveComponent"]
+           "AddComponent", "RemoveComponent", "SetFields", "SetField"]
 
 
 class Command:
@@ -432,6 +434,78 @@ class RemoveComponent(Command):
 
     def undo(self, world):
         _put_component(world, self.entity, self.name, self.component, self.index)
+
+
+class SetFields(Command):
+    """Validate edits at construction; retain the oldest values across merges.
+
+    Editing Brain.kind/params deliberately does not rebuild its cached policy.
+    """
+
+    label = "Edit component fields"
+
+    def __init__(self, entity, comp, values, *, clamp=False):
+        self.entity, self.name = entity, component_name(comp)
+        if not isinstance(values, Mapping):
+            raise ValidationError("Field edits must be a mapping.")
+        fields = {fi.name: fi for fi in COMPONENTS.get(self.name).fields}
+        unknown = values.keys() - fields.keys()
+        if unknown:
+            raise ValidationError(f"Unknown fields for {self.name}: {sorted(unknown)!r}.")
+        self.new = {key: coerce_value(fields[key], value, clamp=clamp) for key, value in values.items()}
+        self.merge_key = ("set", entity, self.name, tuple(sorted(self.new)))
+        self._captured = False
+
+    def _apply(self, world, values):
+        comp = world.get(self.entity, self.name)
+        if type(comp).__setattr__ is not object.__setattr__:
+            raise ValidationError("Field edits require ordinary mutable dataclass attributes; custom setters are unsupported.")
+        for key in values:
+            descriptor = getattr_static(type(comp), key, None)
+            if hasattr(descriptor, "__set__") and not isinstance(descriptor, MemberDescriptorType):
+                raise ValidationError(f"Custom descriptor setter for {key!r} is unsupported.")
+        prepared = deepcopy(values)
+        # Ordinary dataclass assignment has no cross-field setter side effects.
+        trial = copy(comp)
+        for key, value in prepared.items():
+            setattr(trial, key, value)
+        if self.name == "Position":
+            world.spatial._cell(trial.x, trial.y)
+            world.spatial._cell(comp.x, comp.y)
+        old = {key: getattr(comp, key) for key in prepared}
+        try:
+            for key, value in prepared.items():
+                setattr(comp, key, value)
+        except BaseException:
+            for key, value in old.items():
+                setattr(comp, key, value)
+            raise
+        if self.name == "Position":
+            world.spatial.insert(self.entity, comp.x, comp.y)
+
+    def do(self, world):
+        comp = world.get(self.entity, self.name)
+        old = deepcopy({key: getattr(comp, key) for key in self.new})
+        if old == self.new:
+            self.noop = True
+            return
+        self._apply(world, self.new)
+        if not self._captured:
+            self.old, self._captured = old, True
+
+    def undo(self, world):
+        self._apply(world, self.old)
+
+    def merge(self, newer):
+        if not isinstance(newer, SetFields) or self.merge_key != newer.merge_key:
+            return False
+        self.new = deepcopy(newer.new)
+        return True
+
+
+class SetField(SetFields):
+    def __init__(self, entity, comp, field, value, *, clamp=False):
+        super().__init__(entity, comp, {field: value}, clamp=clamp)
 
 
 class DuplicateEntity(CreateEntity):

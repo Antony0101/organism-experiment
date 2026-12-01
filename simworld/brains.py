@@ -149,7 +149,8 @@ class SeekField(Policy):
         window, x0, y0 = layer.window(position.x, position.y, self.radius)
         scores = window.astype(float, copy=True)
         if self.avoid_impassable and scores.size:
-            mask = world.terrains.passable_grid()[y0:y0+scores.shape[0], x0:x0+scores.shape[1]]
+            mask = world.terrains.passable_grid((slice(y0, y0 + scores.shape[0]),
+                                                slice(x0, x0 + scores.shape[1])))
             scores[~mask] = -1
         scores += world.rng.random(scores.shape) * 1e-6
         if scores.size:

@@ -1,0 +1,6370 @@
+{
+  "format": "simworld-scene",
+  "scene_version": 1,
+  "name": "main",
+  "editor": {
+    "camera": {
+      "cx": 48.0,
+      "cy": 32.0,
+      "zoom": 6.333333333333333
+    },
+    "view": {
+      "show_terrain": true,
+      "show_entities": true,
+      "show_grid": true,
+      "grid_min_px": 12.0,
+      "entity_min_px": 2,
+      "entity_max_px": 12,
+      "background": [
+        24,
+        24,
+        28
+      ],
+      "selection_color": [
+        255,
+        220,
+        0
+      ]
+    },
+    "overlays": [],
+    "overlay_settings": {},
+    "active_layer": "terrain",
+    "brush": {
+      "shape": "circle",
+      "radius": 1.2,
+      "mode": "set",
+      "value": 3
+    },
+    "tool": "paint",
+    "active_prefab": null,
+    "layers_mode": "embedded",
+    "plugin_dirs": [
+      "../plugins"
+    ],
+    "system_order": {}
+  },
+  "schemas": [
+    {
+      "format": "simworld-component",
+      "format_version": 1,
+      "name": "Territory",
+      "version": 1,
+      "category": "ecology",
+      "doc": "Where an organism lives and how it defends it.",
+      "fields": [
+        {
+          "name": "radius",
+          "type": "float",
+          "default": 6.0,
+          "min": 0.0,
+          "max": 50.0,
+          "tooltip": "how far this organism defends",
+          "choices": []
+        },
+        {
+          "name": "home",
+          "type": "vec2",
+          "default": [
+            0.0,
+            0.0
+          ],
+          "min": null,
+          "max": null,
+          "tooltip": "the spot it returns to",
+          "choices": []
+        },
+        {
+          "name": "stance",
+          "type": "choice",
+          "default": "calm",
+          "min": null,
+          "max": null,
+          "tooltip": "",
+          "choices": [
+            "calm",
+            "wary",
+            "aggressive"
+          ]
+        },
+        {
+          "name": "tint",
+          "type": "color",
+          "default": [
+            200,
+            120,
+            60
+          ],
+          "min": null,
+          "max": null,
+          "tooltip": "",
+          "choices": []
+        }
+      ]
+    }
+  ],
+  "world": {
+    "format": "simworld",
+    "version": 1,
+    "settings": {
+      "width": 96,
+      "height": 64,
+      "seed": 7,
+      "dt": 1.0,
+      "cell_size": 8.0,
+      "energy_component": "Energy",
+      "default_speed": 1.0,
+      "shuffle_actions": true,
+      "extra": {}
+    },
+    "time": 0.0,
+    "tick": 0,
+    "dt": 1.0,
+    "rng_state": {
+      "bit_generator": "PCG64",
+      "state": {
+        "state": 137788954164456321421321842979299565412,
+        "inc": 261136684632268670825940853076396136793
+      },
+      "has_uint32": 0,
+      "uinteger": 0
+    },
+    "modules": [
+      {
+        "name": "terrain",
+        "options": {},
+        "enabled": true
+      },
+      {
+        "name": "resources",
+        "options": {},
+        "enabled": true
+      },
+      {
+        "name": "movement",
+        "options": {},
+        "enabled": true
+      },
+      {
+        "name": "metabolism",
+        "options": {},
+        "enabled": true
+      },
+      {
+        "name": "reproduction",
+        "options": {},
+        "enabled": true
+      },
+      {
+        "name": "ageing",
+        "options": {},
+        "enabled": true
+      },
+      {
+        "name": "plugin:toxin",
+        "options": {
+          "file": "/home/caspa/projects/personal/organism_experiment/examples/projects/demo_project/plugins/toxin.py"
+        },
+        "enabled": true
+      }
+    ],
+    "disabled_systems": [],
+    "terrains": [
+      {
+        "name": "land",
+        "id": 0,
+        "move_cost": 1.0,
+        "passable": true,
+        "color": [
+          90,
+          140,
+          70
+        ],
+        "props": {}
+      },
+      {
+        "name": "water",
+        "id": 1,
+        "move_cost": 4.0,
+        "passable": true,
+        "color": [
+          35,
+          85,
+          170
+        ],
+        "props": {
+          "fertility": 0.0
+        }
+      },
+      {
+        "name": "mud",
+        "id": 2,
+        "move_cost": 2.5,
+        "passable": true,
+        "color": [
+          120,
+          90,
+          55
+        ],
+        "props": {
+          "fertility": 1.4
+        }
+      },
+      {
+        "name": "rock",
+        "id": 3,
+        "move_cost": 1.0,
+        "passable": false,
+        "color": [
+          110,
+          110,
+          120
+        ],
+        "props": {
+          "fertility": 0.0
+        }
+      }
+    ],
+    "layers": [
+      {
+        "name": "terrain",
+        "dtype": "<i2",
+        "default": 0,
+        "shape": [],
+        "min": null,
+        "max": null,
+        "decay": 0.0,
+        "diffusion": 0.0,
+        "color": null,
+        "tooltip": "terrain id per cell",
+        "kind": "terrain",
+        "props": {},
+        "array": {
+          "dtype": "<i2",
+          "shape": [
+            64,
+            96
+          ],
+          "data": "eF7dmuFy4zAIhNP0/d/5zvVoENLCLpLczJ3zo9MYwQdCINl5v96vk9f7r77rw68mOf79etknknn/yKiWOEsvodFfI2a6mzym7u/ccp+89vifiH49Ht6HSvyvkV+fDH9nu3lR5a/H6ymHbw/+L360wsc181Q8q3otg4zwN/jPVAFj7qvnU/zG3MeqGnGTj+p9zn+vFeXS+sl6LVjhbz2a8avsO3lU57cdRs5fo1/t53UrT/Gz2YzuYw+y/NfypxqZVf57HKrtMYGyfv1+L+uOe+Rt9FzPsgjy+oP40f72DH2bA6/N6troC+PH9PMO/Rz9lUPs6ntdXv/9rjA6FzF7tfuc39ZJHn/vZ08/ZlCN8IS07VZ5RfPk7T+fiyeYKjosM/CoOPPx2bpi+4Ss8X8DdQq9r6UnmCo6jHCP31ZCxfq+bMbvMxtn/5xFdabvl33qoxslGqnnjz9t1ClWR8x9ute0xq9U7lXesSP/y/y8cldWANd2JuamhVus8H+iF/d8c3TQLi+rQjweT84A529PxWIffteD3Bo6L7AeMJ8ITkc8qo5zzcPnnac8yOsg35s1fkyt9wE0ns9Bvg75zvgaf104ZyrrWOPPo8T9vSXG/M8yRp0BrCPO2sgTNeZ93sX88x3bNeNzTFQbeH7eEif5VZuZHJpxLs9qep9Dev7r/oynAn1kRO4pn+X3z1eUZ/jNvyzuUZyj7y1m+hvZe8ypd1h4LY1zmfFHT3zyfKjyK13K1vYaP69X6/Ol8uc1Gt1Fz0r6+arkdrXqqGu+eZ/x99GP+NVfLSA7aAZGm1GsMD971tm6zXrWRJ3OfLGqpMxdL8Po51go3VihWN1xeN2YP67Oa3Vq9of13Sj3xu/xM878rLCT/0r/imYv/hWR8p5FrRKa3Fr8o8rjK0Bbsd6GxqVK5fsHvOIV3ejUUN1ZxnbCTfN0VkExXOOf62evR+9rGfsYof0+PfraLPQ1e7SareuYHr1z3ONX+2bWz5WKOccknyMlf7DMGb2oY/Gsmrt03Q9mRdWIZozp3udnFlT6S25+JsK07/Er2iv8uC4oVvRK57sZ083o8+7BtKM1E8Wgxu0tx3uWvErt81c0cFm898h84DrPjNbtZJJ6X5i1/AHgrBcv"
+        }
+      },
+      {
+        "name": "toxin",
+        "dtype": "<f8",
+        "default": 0.0,
+        "shape": [],
+        "min": 0.0,
+        "max": 5.0,
+        "decay": 0.02,
+        "diffusion": 0.05,
+        "color": [
+          190,
+          60,
+          220
+        ],
+        "tooltip": "spreading poison that slowly decays",
+        "kind": "field",
+        "props": {
+          "regrow": 0.0,
+          "regrow_by": null,
+          "diffuse_on": null
+        },
+        "array": {
+          "dtype": "<f8",
+          "shape": [
+            64,
+            96
+          ],
+          "data": "eF7t0DEBAAAAwqD1T20MH4hAYcCAAQMGDBgwYMCAAQMGDBgwYMCAAQMGDBgwYMCAAQMGDBgwYMCAAQMGDBgwYMCAAQMGDBgwYMCAAQMGDBgwYMCAAQMGDBgwYMCAAQMGDBgwYMCAAQMGDBgwYMCAAQMGDBgwYMCAAQMGDBgwYMCAAQMGDBgwYMCAAQMGDBgwYMCAAQMGDBgwYMCAAQMGDBgwYMCAAQMGDBgwYMCAAQMGDBgwYMCAAQMGDBgwYMCAAQMGDBgwYMCAAQMGDBgwYMCAAQMGDBgwYMCAAQMGDBgwYMCAAQMG/gMDwAAAAQ=="
+        }
+      },
+      {
+        "name": "nutrients",
+        "dtype": "<f8",
+        "default": 0.6,
+        "shape": [],
+        "min": 0.0,
+        "max": 3.0,
+        "decay": 0.0,
+        "diffusion": 0.04,
+        "color": [
+          60,
+          255,
+          90
+        ],
+        "tooltip": "food: regrows on mud/land, spreads slowly",
+        "kind": "field",
+        "props": {
+          "regrow": 0.008,
+          "regrow_by": "fertility",
+          "diffuse_on": [
+            "mud",
+            "land"
+          ]
+        },
+        "array": {
+          "dtype": "<f8",
+          "shape": [
+            64,
+            96
+          ],
+          "data": "eF7tm8ttAzEMRNOTC0j/dbiRIAFyWcAmZZErDvl88cEKl583s5K9eTx+X8/vvzfe6cOHHHwtvu7i7ZrWXdflOr395BXuVef+n2/V/MhLSy9q/MOXFl/V56XOP/cD9LBz3lPnv7q/kF9tfcJ/7fmgn9z5wH9uf+FXo7/sozXmhJ5y5gT/OX2FV/q6cz6/8sN+DZ4ieVLxJ+tnaZU6yBP9rujX4p59Gzyt8KTmP/AP35359urR0oE3DuvQk7Ke1M+/6Bj9RehP9Xloi3/OM+jDow81/r3cq9XFfvKMXqtz8inv1euC9zO8W7+DVZsL/NfgpBoXUflU9cko7qvWFzU/4sT4Q7XzYhb/1eqE3xh+d/tYxSezuVf/3nd3zvz9e72d9sdT/J+uGy5r3QdOzQP+7+Fgtc+neJh23dW5RK+f1m/qvcdvvH2O5nk1njdP1tXipss8VnmNXt+lj9Shrc9orr3x4Eabmy7z8/Kata5LH6lDU89ZXHvjwo0mN93m5uU1a123flKPlq6zuF6NCzda3HSb1yqvWeu79ZV6tHSdxbUVF060OKk6r6jnbCxeoz+v2k/y0tJl1POX0Xxb8eBMi7Oq87pyFpWnV1dwDsee/4uP4vIaJ2r/k5UfcdFHpj6m8T+tXvzjvX9M4SFrnwdfM+5P6vx4zyPwPIPnV3O2zqOqOoD/2Vx7fc3LvzdelXWquq3Svyl5dOV/yvyoc+8+Z/Ffrb9Tzu/V+q6ej8W5yn5BJU91Xrrk35V7dLB33+/Ct1WHOv/q+Vvz4fNcHXv5UZkD+/9cXlQ48OZp8e+Nwzq4y3wuJ5sv9svwq8xvtj6Ijz7Qx/MbHaADdDBXB5yv0T/6n6t/7v/oH/2jf3wAH8AH8AF8AB/AB/ABfAAfwAfwAXwAH8AH8AF8AB/AB/CBaB/4ASe3tA4="
+        }
+      }
+    ],
+    "prefabs": {
+      "forager": {
+        "Position": {},
+        "Energy": {
+          "value": 40.0,
+          "max": 100.0
+        },
+        "Metabolism": {
+          "basal": 0.3,
+          "diet": {
+            "nutrients": 3.0
+          }
+        },
+        "Mover": {
+          "speed": 1.2
+        },
+        "Brain": {
+          "kind": "seek_field",
+          "params": {
+            "field": "nutrients",
+            "radius": 3,
+            "bite": 1.0
+          }
+        },
+        "Reproduction": {
+          "threshold": 60.0,
+          "cost": 5.0,
+          "offspring_energy": 25.0,
+          "cooldown": 15.0,
+          "mutation_rate": 0.08
+        },
+        "Genome": {
+          "genes": {
+            "Mover.speed": 1.2,
+            "Metabolism.basal": 0.3
+          }
+        },
+        "Age": {
+          "lifespan": 250.0
+        },
+        "Appearance": {
+          "color": [
+            255,
+            240,
+            120
+          ],
+          "size": 1
+        },
+        "Territory": {}
+      },
+      "scout": {
+        "Position": {},
+        "Energy": {
+          "value": 40.0,
+          "max": 100.0
+        },
+        "Mover": {
+          "speed": 2.0
+        },
+        "Metabolism": {
+          "basal": 0.2,
+          "diet": {
+            "nutrients": 3.0
+          }
+        },
+        "Brain": {
+          "kind": "random_walk"
+        },
+        "Appearance": {
+          "color": [
+            100,
+            200,
+            250
+          ],
+          "size": 1
+        }
+      },
+      "sensitive_forager": {
+        "Position": {},
+        "Energy": {
+          "value": 40.0,
+          "max": 100.0
+        },
+        "Metabolism": {
+          "basal": 0.3,
+          "diet": {
+            "nutrients": 3.0
+          }
+        },
+        "Mover": {
+          "speed": 1.2
+        },
+        "Brain": {
+          "kind": "seek_field",
+          "params": {
+            "field": "nutrients",
+            "radius": 3,
+            "bite": 1.0
+          }
+        },
+        "Reproduction": {
+          "threshold": 60.0,
+          "cost": 5.0,
+          "offspring_energy": 25.0,
+          "cooldown": 15.0,
+          "mutation_rate": 0.08
+        },
+        "Genome": {
+          "genes": {
+            "Mover.speed": 1.2,
+            "Metabolism.basal": 0.3
+          }
+        },
+        "Age": {
+          "lifespan": 250.0
+        },
+        "Appearance": {
+          "color": [
+            245,
+            120,
+            190
+          ],
+          "size": 1
+        },
+        "Territory": {},
+        "Toxin": {
+          "damage_per_unit": 3.0
+        }
+      }
+    },
+    "entities": {
+      "allocator": {
+        "generations": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "alive": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "free": []
+      },
+      "names": {
+        "forager 1": 4294967296,
+        "forager 2": 4294967297,
+        "forager 3": 4294967298,
+        "forager 4": 4294967299,
+        "forager 5": 4294967300,
+        "forager 6": 4294967301,
+        "forager 7": 4294967302,
+        "forager 8": 4294967303,
+        "forager 9": 4294967304,
+        "forager 10": 4294967305,
+        "forager 11": 4294967306,
+        "forager 12": 4294967307,
+        "forager 13": 4294967308,
+        "forager 14": 4294967309,
+        "forager 15": 4294967310,
+        "forager 16": 4294967311,
+        "forager 17": 4294967312,
+        "forager 18": 4294967313,
+        "forager 19": 4294967314,
+        "forager 20": 4294967315,
+        "forager 21": 4294967316,
+        "forager 22": 4294967317,
+        "forager 23": 4294967318,
+        "forager 24": 4294967319,
+        "forager 25": 4294967320,
+        "forager 26": 4294967321,
+        "forager 27": 4294967322,
+        "forager 28": 4294967323,
+        "forager 29": 4294967324,
+        "forager 30": 4294967325,
+        "forager 31": 4294967326,
+        "forager 32": 4294967327,
+        "forager 33": 4294967328,
+        "forager 34": 4294967329,
+        "forager 35": 4294967330,
+        "forager 36": 4294967331,
+        "forager 37": 4294967332,
+        "forager 38": 4294967333,
+        "forager 39": 4294967334,
+        "forager 40": 4294967335,
+        "forager 41": 4294967336,
+        "forager 42": 4294967337,
+        "forager 43": 4294967338,
+        "forager 44": 4294967339,
+        "forager 45": 4294967340,
+        "forager 46": 4294967341,
+        "forager 47": 4294967342,
+        "forager 48": 4294967343,
+        "forager 49": 4294967344,
+        "forager 50": 4294967345,
+        "sensitive_forager 51": 4294967346,
+        "sensitive_forager 52": 4294967347,
+        "sensitive_forager 53": 4294967348,
+        "sensitive_forager 54": 4294967349,
+        "sensitive_forager 55": 4294967350,
+        "scout 56": 4294967351,
+        "scout 57": 4294967352,
+        "scout 58": 4294967353,
+        "scout 59": 4294967354,
+        "scout 60": 4294967355,
+        "scout 61": 4294967356,
+        "scout 62": 4294967357
+      }
+    },
+    "components": {
+      "Territory": [
+        [
+          4294967296,
+          {
+            "radius": 6.0,
+            "home": [
+              0.0,
+              0.0
+            ],
+            "stance": "calm",
+            "tint": [
+              200,
+              120,
+              60
+            ]
+          }
+        ],
+        [
+          4294967297,
+          {
+            "radius": 6.0,
+            "home": [
+              0.0,
+              0.0
+            ],
+            "stance": "calm",
+            "tint": [
+              200,
+              120,
+              60
+            ]
+          }
+        ],
+        [
+          4294967298,
+          {
+            "radius": 6.0,
+            "home": [
+              0.0,
+              0.0
+            ],
+            "stance": "calm",
+            "tint": [
+              200,
+              120,
+              60
+            ]
+          }
+        ],
+        [
+          4294967299,
+          {
+            "radius": 6.0,
+            "home": [
+              0.0,
+              0.0
+            ],
+            "stance": "calm",
+            "tint": [
+              200,
+              120,
+              60
+            ]
+          }
+        ],
+        [
+          4294967300,
+          {
+            "radius": 6.0,
+            "home": [
+              0.0,
+              0.0
+            ],
+            "stance": "calm",
+            "tint": [
+              200,
+              120,
+              60
+            ]
+          }
+        ],
+        [
+          4294967301,
+          {
+            "radius": 6.0,
+            "home": [
+              0.0,
+              0.0
+            ],
+            "stance": "calm",
+            "tint": [
+              200,
+              120,
+              60
+            ]
+          }
+        ],
+        [
+          4294967302,
+          {
+            "radius": 6.0,
+            "home": [
+              0.0,
+              0.0
+            ],
+            "stance": "calm",
+            "tint": [
+              200,
+              120,
+              60
+            ]
+          }
+        ],
+        [
+          4294967303,
+          {
+            "radius": 6.0,
+            "home": [
+              0.0,
+              0.0
+            ],
+            "stance": "calm",
+            "tint": [
+              200,
+              120,
+              60
+            ]
+          }
+        ],
+        [
+          4294967304,
+          {
+            "radius": 6.0,
+            "home": [
+              0.0,
+              0.0
+            ],
+            "stance": "calm",
+            "tint": [
+              200,
+              120,
+              60
+            ]
+          }
+        ],
+        [
+          4294967305,
+          {
+            "radius": 6.0,
+            "home": [
+              0.0,
+              0.0
+            ],
+            "stance": "calm",
+            "tint": [
+              200,
+              120,
+              60
+            ]
+          }
+        ],
+        [
+          4294967306,
+          {
+            "radius": 6.0,
+            "home": [
+              0.0,
+              0.0
+            ],
+            "stance": "calm",
+            "tint": [
+              200,
+              120,
+              60
+            ]
+          }
+        ],
+        [
+          4294967307,
+          {
+            "radius": 6.0,
+            "home": [
+              0.0,
+              0.0
+            ],
+            "stance": "calm",
+            "tint": [
+              200,
+              120,
+              60
+            ]
+          }
+        ],
+        [
+          4294967308,
+          {
+            "radius": 6.0,
+            "home": [
+              0.0,
+              0.0
+            ],
+            "stance": "calm",
+            "tint": [
+              200,
+              120,
+              60
+            ]
+          }
+        ],
+        [
+          4294967309,
+          {
+            "radius": 6.0,
+            "home": [
+              0.0,
+              0.0
+            ],
+            "stance": "calm",
+            "tint": [
+              200,
+              120,
+              60
+            ]
+          }
+        ],
+        [
+          4294967310,
+          {
+            "radius": 6.0,
+            "home": [
+              0.0,
+              0.0
+            ],
+            "stance": "calm",
+            "tint": [
+              200,
+              120,
+              60
+            ]
+          }
+        ],
+        [
+          4294967311,
+          {
+            "radius": 6.0,
+            "home": [
+              0.0,
+              0.0
+            ],
+            "stance": "calm",
+            "tint": [
+              200,
+              120,
+              60
+            ]
+          }
+        ],
+        [
+          4294967312,
+          {
+            "radius": 6.0,
+            "home": [
+              0.0,
+              0.0
+            ],
+            "stance": "calm",
+            "tint": [
+              200,
+              120,
+              60
+            ]
+          }
+        ],
+        [
+          4294967313,
+          {
+            "radius": 6.0,
+            "home": [
+              0.0,
+              0.0
+            ],
+            "stance": "calm",
+            "tint": [
+              200,
+              120,
+              60
+            ]
+          }
+        ],
+        [
+          4294967314,
+          {
+            "radius": 6.0,
+            "home": [
+              0.0,
+              0.0
+            ],
+            "stance": "calm",
+            "tint": [
+              200,
+              120,
+              60
+            ]
+          }
+        ],
+        [
+          4294967315,
+          {
+            "radius": 6.0,
+            "home": [
+              0.0,
+              0.0
+            ],
+            "stance": "calm",
+            "tint": [
+              200,
+              120,
+              60
+            ]
+          }
+        ],
+        [
+          4294967316,
+          {
+            "radius": 6.0,
+            "home": [
+              0.0,
+              0.0
+            ],
+            "stance": "calm",
+            "tint": [
+              200,
+              120,
+              60
+            ]
+          }
+        ],
+        [
+          4294967317,
+          {
+            "radius": 6.0,
+            "home": [
+              0.0,
+              0.0
+            ],
+            "stance": "calm",
+            "tint": [
+              200,
+              120,
+              60
+            ]
+          }
+        ],
+        [
+          4294967318,
+          {
+            "radius": 6.0,
+            "home": [
+              0.0,
+              0.0
+            ],
+            "stance": "calm",
+            "tint": [
+              200,
+              120,
+              60
+            ]
+          }
+        ],
+        [
+          4294967319,
+          {
+            "radius": 6.0,
+            "home": [
+              0.0,
+              0.0
+            ],
+            "stance": "calm",
+            "tint": [
+              200,
+              120,
+              60
+            ]
+          }
+        ],
+        [
+          4294967320,
+          {
+            "radius": 6.0,
+            "home": [
+              0.0,
+              0.0
+            ],
+            "stance": "calm",
+            "tint": [
+              200,
+              120,
+              60
+            ]
+          }
+        ],
+        [
+          4294967321,
+          {
+            "radius": 6.0,
+            "home": [
+              0.0,
+              0.0
+            ],
+            "stance": "calm",
+            "tint": [
+              200,
+              120,
+              60
+            ]
+          }
+        ],
+        [
+          4294967322,
+          {
+            "radius": 6.0,
+            "home": [
+              0.0,
+              0.0
+            ],
+            "stance": "calm",
+            "tint": [
+              200,
+              120,
+              60
+            ]
+          }
+        ],
+        [
+          4294967323,
+          {
+            "radius": 6.0,
+            "home": [
+              0.0,
+              0.0
+            ],
+            "stance": "calm",
+            "tint": [
+              200,
+              120,
+              60
+            ]
+          }
+        ],
+        [
+          4294967324,
+          {
+            "radius": 6.0,
+            "home": [
+              0.0,
+              0.0
+            ],
+            "stance": "calm",
+            "tint": [
+              200,
+              120,
+              60
+            ]
+          }
+        ],
+        [
+          4294967325,
+          {
+            "radius": 6.0,
+            "home": [
+              0.0,
+              0.0
+            ],
+            "stance": "calm",
+            "tint": [
+              200,
+              120,
+              60
+            ]
+          }
+        ],
+        [
+          4294967326,
+          {
+            "radius": 6.0,
+            "home": [
+              0.0,
+              0.0
+            ],
+            "stance": "calm",
+            "tint": [
+              200,
+              120,
+              60
+            ]
+          }
+        ],
+        [
+          4294967327,
+          {
+            "radius": 6.0,
+            "home": [
+              0.0,
+              0.0
+            ],
+            "stance": "calm",
+            "tint": [
+              200,
+              120,
+              60
+            ]
+          }
+        ],
+        [
+          4294967328,
+          {
+            "radius": 6.0,
+            "home": [
+              0.0,
+              0.0
+            ],
+            "stance": "calm",
+            "tint": [
+              200,
+              120,
+              60
+            ]
+          }
+        ],
+        [
+          4294967329,
+          {
+            "radius": 6.0,
+            "home": [
+              0.0,
+              0.0
+            ],
+            "stance": "calm",
+            "tint": [
+              200,
+              120,
+              60
+            ]
+          }
+        ],
+        [
+          4294967330,
+          {
+            "radius": 6.0,
+            "home": [
+              0.0,
+              0.0
+            ],
+            "stance": "calm",
+            "tint": [
+              200,
+              120,
+              60
+            ]
+          }
+        ],
+        [
+          4294967331,
+          {
+            "radius": 6.0,
+            "home": [
+              0.0,
+              0.0
+            ],
+            "stance": "calm",
+            "tint": [
+              200,
+              120,
+              60
+            ]
+          }
+        ],
+        [
+          4294967332,
+          {
+            "radius": 6.0,
+            "home": [
+              0.0,
+              0.0
+            ],
+            "stance": "calm",
+            "tint": [
+              200,
+              120,
+              60
+            ]
+          }
+        ],
+        [
+          4294967333,
+          {
+            "radius": 6.0,
+            "home": [
+              0.0,
+              0.0
+            ],
+            "stance": "calm",
+            "tint": [
+              200,
+              120,
+              60
+            ]
+          }
+        ],
+        [
+          4294967334,
+          {
+            "radius": 6.0,
+            "home": [
+              0.0,
+              0.0
+            ],
+            "stance": "calm",
+            "tint": [
+              200,
+              120,
+              60
+            ]
+          }
+        ],
+        [
+          4294967335,
+          {
+            "radius": 6.0,
+            "home": [
+              0.0,
+              0.0
+            ],
+            "stance": "calm",
+            "tint": [
+              200,
+              120,
+              60
+            ]
+          }
+        ],
+        [
+          4294967336,
+          {
+            "radius": 6.0,
+            "home": [
+              0.0,
+              0.0
+            ],
+            "stance": "calm",
+            "tint": [
+              200,
+              120,
+              60
+            ]
+          }
+        ],
+        [
+          4294967337,
+          {
+            "radius": 6.0,
+            "home": [
+              0.0,
+              0.0
+            ],
+            "stance": "calm",
+            "tint": [
+              200,
+              120,
+              60
+            ]
+          }
+        ],
+        [
+          4294967338,
+          {
+            "radius": 6.0,
+            "home": [
+              0.0,
+              0.0
+            ],
+            "stance": "calm",
+            "tint": [
+              200,
+              120,
+              60
+            ]
+          }
+        ],
+        [
+          4294967339,
+          {
+            "radius": 6.0,
+            "home": [
+              0.0,
+              0.0
+            ],
+            "stance": "calm",
+            "tint": [
+              200,
+              120,
+              60
+            ]
+          }
+        ],
+        [
+          4294967340,
+          {
+            "radius": 6.0,
+            "home": [
+              0.0,
+              0.0
+            ],
+            "stance": "calm",
+            "tint": [
+              200,
+              120,
+              60
+            ]
+          }
+        ],
+        [
+          4294967341,
+          {
+            "radius": 6.0,
+            "home": [
+              0.0,
+              0.0
+            ],
+            "stance": "calm",
+            "tint": [
+              200,
+              120,
+              60
+            ]
+          }
+        ],
+        [
+          4294967342,
+          {
+            "radius": 6.0,
+            "home": [
+              0.0,
+              0.0
+            ],
+            "stance": "calm",
+            "tint": [
+              200,
+              120,
+              60
+            ]
+          }
+        ],
+        [
+          4294967343,
+          {
+            "radius": 6.0,
+            "home": [
+              0.0,
+              0.0
+            ],
+            "stance": "calm",
+            "tint": [
+              200,
+              120,
+              60
+            ]
+          }
+        ],
+        [
+          4294967344,
+          {
+            "radius": 6.0,
+            "home": [
+              0.0,
+              0.0
+            ],
+            "stance": "calm",
+            "tint": [
+              200,
+              120,
+              60
+            ]
+          }
+        ],
+        [
+          4294967345,
+          {
+            "radius": 6.0,
+            "home": [
+              0.0,
+              0.0
+            ],
+            "stance": "calm",
+            "tint": [
+              200,
+              120,
+              60
+            ]
+          }
+        ],
+        [
+          4294967346,
+          {
+            "radius": 6.0,
+            "home": [
+              0.0,
+              0.0
+            ],
+            "stance": "calm",
+            "tint": [
+              200,
+              120,
+              60
+            ]
+          }
+        ],
+        [
+          4294967347,
+          {
+            "radius": 6.0,
+            "home": [
+              0.0,
+              0.0
+            ],
+            "stance": "calm",
+            "tint": [
+              200,
+              120,
+              60
+            ]
+          }
+        ],
+        [
+          4294967348,
+          {
+            "radius": 6.0,
+            "home": [
+              0.0,
+              0.0
+            ],
+            "stance": "calm",
+            "tint": [
+              200,
+              120,
+              60
+            ]
+          }
+        ],
+        [
+          4294967349,
+          {
+            "radius": 6.0,
+            "home": [
+              0.0,
+              0.0
+            ],
+            "stance": "calm",
+            "tint": [
+              200,
+              120,
+              60
+            ]
+          }
+        ],
+        [
+          4294967350,
+          {
+            "radius": 6.0,
+            "home": [
+              0.0,
+              0.0
+            ],
+            "stance": "calm",
+            "tint": [
+              200,
+              120,
+              60
+            ]
+          }
+        ]
+      ],
+      "Position": [
+        [
+          4294967296,
+          {
+            "x": 10.430367430305552,
+            "y": 51.901188966781284
+          }
+        ],
+        [
+          4294967297,
+          {
+            "x": 77.22925263334145,
+            "y": 35.97439370198611
+          }
+        ],
+        [
+          4294967298,
+          {
+            "x": 13.223242352884153,
+            "y": 34.68232386075914
+          }
+        ],
+        [
+          4294967299,
+          {
+            "x": 60.4342982115852,
+            "y": 27.410709132577708
+          }
+        ],
+        [
+          4294967300,
+          {
+            "x": 82.9308852083404,
+            "y": 24.96290556295621
+          }
+        ],
+        [
+          4294967301,
+          {
+            "x": 49.04515894829433,
+            "y": 7.305175121678587
+          }
+        ],
+        [
+          4294967302,
+          {
+            "x": 54.10087675701479,
+            "y": 49.05267480330899
+          }
+        ],
+        [
+          4294967303,
+          {
+            "x": 70.20079890348045,
+            "y": 16.446773437088133
+          }
+        ],
+        [
+          4294967304,
+          {
+            "x": 95.21915731899549,
+            "y": 46.07578540618899
+          }
+        ],
+        [
+          4294967305,
+          {
+            "x": 40.6802324601577,
+            "y": 26.55414564617182
+          }
+        ],
+        [
+          4294967306,
+          {
+            "x": 74.81523415189321,
+            "y": 11.243670128860053
+          }
+        ],
+        [
+          4294967307,
+          {
+            "x": 61.4042316115101,
+            "y": 46.00572665887044
+          }
+        ],
+        [
+          4294967308,
+          {
+            "x": 49.568641930689445,
+            "y": 55.88469809868768
+          }
+        ],
+        [
+          4294967309,
+          {
+            "x": 44.98905407598469,
+            "y": 29.753135907379203
+          }
+        ],
+        [
+          4294967310,
+          {
+            "x": 27.32924446321433,
+            "y": 58.839784517276485
+          }
+        ],
+        [
+          4294967311,
+          {
+            "x": 30.361900870040564,
+            "y": 44.49736144832541
+          }
+        ],
+        [
+          4294967312,
+          {
+            "x": 39.29788192878075,
+            "y": 59.867144429963346
+          }
+        ],
+        [
+          4294967313,
+          {
+            "x": 91.00409922555512,
+            "y": 1.922254906617738
+          }
+        ],
+        [
+          4294967314,
+          {
+            "x": 95.47522618832991,
+            "y": 38.71591011310202
+          }
+        ],
+        [
+          4294967315,
+          {
+            "x": 7.089933479205772,
+            "y": 31.809972404112436
+          }
+        ],
+        [
+          4294967316,
+          {
+            "x": 4.7493062161980895,
+            "y": 35.12920421535221
+          }
+        ],
+        [
+          4294967317,
+          {
+            "x": 17.803630957788027,
+            "y": 23.548181675827344
+          }
+        ],
+        [
+          4294967318,
+          {
+            "x": 29.25121118843813,
+            "y": 38.541568977897164
+          }
+        ],
+        [
+          4294967319,
+          {
+            "x": 78.94675020521572,
+            "y": 59.938344085879685
+          }
+        ],
+        [
+          4294967320,
+          {
+            "x": 31.57037597721817,
+            "y": 36.460156451053386
+          }
+        ],
+        [
+          4294967321,
+          {
+            "x": 92.22756703351206,
+            "y": 7.605667254335671
+          }
+        ],
+        [
+          4294967322,
+          {
+            "x": 83.50346645943802,
+            "y": 41.760332595546934
+          }
+        ],
+        [
+          4294967323,
+          {
+            "x": 28.213797978251137,
+            "y": 49.80230056140513
+          }
+        ],
+        [
+          4294967324,
+          {
+            "x": 27.771011370533873,
+            "y": 57.268163730221445
+          }
+        ],
+        [
+          4294967325,
+          {
+            "x": 7.9448790768089985,
+            "y": 7.6155555286433625
+          }
+        ],
+        [
+          4294967326,
+          {
+            "x": 72.00116936173205,
+            "y": 28.747411364119493
+          }
+        ],
+        [
+          4294967327,
+          {
+            "x": 14.156480607561399,
+            "y": 32.8597789222064
+          }
+        ],
+        [
+          4294967328,
+          {
+            "x": 28.509035870893253,
+            "y": 35.15617814181719
+          }
+        ],
+        [
+          4294967329,
+          {
+            "x": 71.39653664966804,
+            "y": 54.83771900998538
+          }
+        ],
+        [
+          4294967330,
+          {
+            "x": 5.664016073884916,
+            "y": 37.91070577437539
+          }
+        ],
+        [
+          4294967331,
+          {
+            "x": 94.43191986318604,
+            "y": 29.42703549614029
+          }
+        ],
+        [
+          4294967332,
+          {
+            "x": 73.87837985247307,
+            "y": 6.224682372429882
+          }
+        ],
+        [
+          4294967333,
+          {
+            "x": 83.85675625410092,
+            "y": 37.25138135644937
+          }
+        ],
+        [
+          4294967334,
+          {
+            "x": 85.27326586568688,
+            "y": 50.37554633237365
+          }
+        ],
+        [
+          4294967335,
+          {
+            "x": 83.4470183347861,
+            "y": 3.666936389408775
+          }
+        ],
+        [
+          4294967336,
+          {
+            "x": 68.69031433974942,
+            "y": 12.606778113377914
+          }
+        ],
+        [
+          4294967337,
+          {
+            "x": 25.517792842399764,
+            "y": 20.786104290059185
+          }
+        ],
+        [
+          4294967338,
+          {
+            "x": 56.766206539802525,
+            "y": 40.18309866502659
+          }
+        ],
+        [
+          4294967339,
+          {
+            "x": 89.41848439439013,
+            "y": 0.8139770614474315
+          }
+        ],
+        [
+          4294967340,
+          {
+            "x": 18.57009408211678,
+            "y": 23.168161056170916
+          }
+        ],
+        [
+          4294967341,
+          {
+            "x": 78.52865664380751,
+            "y": 35.194159333221364
+          }
+        ],
+        [
+          4294967342,
+          {
+            "x": 49.151097790717046,
+            "y": 48.651897399189636
+          }
+        ],
+        [
+          4294967343,
+          {
+            "x": 62.88568684576077,
+            "y": 18.550771978065512
+          }
+        ],
+        [
+          4294967344,
+          {
+            "x": 8.363176384722049,
+            "y": 29.587632359469062
+          }
+        ],
+        [
+          4294967345,
+          {
+            "x": 84.49597416251316,
+            "y": 38.28102767207341
+          }
+        ],
+        [
+          4294967346,
+          {
+            "x": 5.11575017594167,
+            "y": 28.164931061705715
+          }
+        ],
+        [
+          4294967347,
+          {
+            "x": 36.92276004161592,
+            "y": 37.27519636601384
+          }
+        ],
+        [
+          4294967348,
+          {
+            "x": 56.36416608967713,
+            "y": 60.885249750427825
+          }
+        ],
+        [
+          4294967349,
+          {
+            "x": 32.45700990822087,
+            "y": 26.11811175113423
+          }
+        ],
+        [
+          4294967350,
+          {
+            "x": 58.897335453762324,
+            "y": 56.728999747145984
+          }
+        ],
+        [
+          4294967351,
+          {
+            "x": 67.78981908038642,
+            "y": 30.136668082388958
+          }
+        ],
+        [
+          4294967352,
+          {
+            "x": 78.19834063250256,
+            "y": 31.05958983458043
+          }
+        ],
+        [
+          4294967353,
+          {
+            "x": 92.49819818954757,
+            "y": 18.079964660528432
+          }
+        ],
+        [
+          4294967354,
+          {
+            "x": 12.229622171754972,
+            "y": 53.145593349363274
+          }
+        ],
+        [
+          4294967355,
+          {
+            "x": 28.54070536006974,
+            "y": 54.233360578715185
+          }
+        ],
+        [
+          4294967356,
+          {
+            "x": 58.50286346154192,
+            "y": 32.573395991322826
+          }
+        ],
+        [
+          4294967357,
+          {
+            "x": 8.355051416947138,
+            "y": 50.324192155669984
+          }
+        ]
+      ],
+      "Energy": [
+        [
+          4294967296,
+          {
+            "value": 40.0,
+            "max": 100.0
+          }
+        ],
+        [
+          4294967297,
+          {
+            "value": 40.0,
+            "max": 100.0
+          }
+        ],
+        [
+          4294967298,
+          {
+            "value": 40.0,
+            "max": 100.0
+          }
+        ],
+        [
+          4294967299,
+          {
+            "value": 40.0,
+            "max": 100.0
+          }
+        ],
+        [
+          4294967300,
+          {
+            "value": 40.0,
+            "max": 100.0
+          }
+        ],
+        [
+          4294967301,
+          {
+            "value": 40.0,
+            "max": 100.0
+          }
+        ],
+        [
+          4294967302,
+          {
+            "value": 40.0,
+            "max": 100.0
+          }
+        ],
+        [
+          4294967303,
+          {
+            "value": 40.0,
+            "max": 100.0
+          }
+        ],
+        [
+          4294967304,
+          {
+            "value": 40.0,
+            "max": 100.0
+          }
+        ],
+        [
+          4294967305,
+          {
+            "value": 40.0,
+            "max": 100.0
+          }
+        ],
+        [
+          4294967306,
+          {
+            "value": 40.0,
+            "max": 100.0
+          }
+        ],
+        [
+          4294967307,
+          {
+            "value": 40.0,
+            "max": 100.0
+          }
+        ],
+        [
+          4294967308,
+          {
+            "value": 40.0,
+            "max": 100.0
+          }
+        ],
+        [
+          4294967309,
+          {
+            "value": 40.0,
+            "max": 100.0
+          }
+        ],
+        [
+          4294967310,
+          {
+            "value": 40.0,
+            "max": 100.0
+          }
+        ],
+        [
+          4294967311,
+          {
+            "value": 40.0,
+            "max": 100.0
+          }
+        ],
+        [
+          4294967312,
+          {
+            "value": 40.0,
+            "max": 100.0
+          }
+        ],
+        [
+          4294967313,
+          {
+            "value": 40.0,
+            "max": 100.0
+          }
+        ],
+        [
+          4294967314,
+          {
+            "value": 40.0,
+            "max": 100.0
+          }
+        ],
+        [
+          4294967315,
+          {
+            "value": 40.0,
+            "max": 100.0
+          }
+        ],
+        [
+          4294967316,
+          {
+            "value": 40.0,
+            "max": 100.0
+          }
+        ],
+        [
+          4294967317,
+          {
+            "value": 40.0,
+            "max": 100.0
+          }
+        ],
+        [
+          4294967318,
+          {
+            "value": 40.0,
+            "max": 100.0
+          }
+        ],
+        [
+          4294967319,
+          {
+            "value": 40.0,
+            "max": 100.0
+          }
+        ],
+        [
+          4294967320,
+          {
+            "value": 40.0,
+            "max": 100.0
+          }
+        ],
+        [
+          4294967321,
+          {
+            "value": 40.0,
+            "max": 100.0
+          }
+        ],
+        [
+          4294967322,
+          {
+            "value": 40.0,
+            "max": 100.0
+          }
+        ],
+        [
+          4294967323,
+          {
+            "value": 40.0,
+            "max": 100.0
+          }
+        ],
+        [
+          4294967324,
+          {
+            "value": 40.0,
+            "max": 100.0
+          }
+        ],
+        [
+          4294967325,
+          {
+            "value": 40.0,
+            "max": 100.0
+          }
+        ],
+        [
+          4294967326,
+          {
+            "value": 40.0,
+            "max": 100.0
+          }
+        ],
+        [
+          4294967327,
+          {
+            "value": 40.0,
+            "max": 100.0
+          }
+        ],
+        [
+          4294967328,
+          {
+            "value": 40.0,
+            "max": 100.0
+          }
+        ],
+        [
+          4294967329,
+          {
+            "value": 40.0,
+            "max": 100.0
+          }
+        ],
+        [
+          4294967330,
+          {
+            "value": 40.0,
+            "max": 100.0
+          }
+        ],
+        [
+          4294967331,
+          {
+            "value": 40.0,
+            "max": 100.0
+          }
+        ],
+        [
+          4294967332,
+          {
+            "value": 40.0,
+            "max": 100.0
+          }
+        ],
+        [
+          4294967333,
+          {
+            "value": 40.0,
+            "max": 100.0
+          }
+        ],
+        [
+          4294967334,
+          {
+            "value": 40.0,
+            "max": 100.0
+          }
+        ],
+        [
+          4294967335,
+          {
+            "value": 40.0,
+            "max": 100.0
+          }
+        ],
+        [
+          4294967336,
+          {
+            "value": 40.0,
+            "max": 100.0
+          }
+        ],
+        [
+          4294967337,
+          {
+            "value": 40.0,
+            "max": 100.0
+          }
+        ],
+        [
+          4294967338,
+          {
+            "value": 40.0,
+            "max": 100.0
+          }
+        ],
+        [
+          4294967339,
+          {
+            "value": 40.0,
+            "max": 100.0
+          }
+        ],
+        [
+          4294967340,
+          {
+            "value": 40.0,
+            "max": 100.0
+          }
+        ],
+        [
+          4294967341,
+          {
+            "value": 40.0,
+            "max": 100.0
+          }
+        ],
+        [
+          4294967342,
+          {
+            "value": 40.0,
+            "max": 100.0
+          }
+        ],
+        [
+          4294967343,
+          {
+            "value": 40.0,
+            "max": 100.0
+          }
+        ],
+        [
+          4294967344,
+          {
+            "value": 40.0,
+            "max": 100.0
+          }
+        ],
+        [
+          4294967345,
+          {
+            "value": 40.0,
+            "max": 100.0
+          }
+        ],
+        [
+          4294967346,
+          {
+            "value": 40.0,
+            "max": 100.0
+          }
+        ],
+        [
+          4294967347,
+          {
+            "value": 40.0,
+            "max": 100.0
+          }
+        ],
+        [
+          4294967348,
+          {
+            "value": 40.0,
+            "max": 100.0
+          }
+        ],
+        [
+          4294967349,
+          {
+            "value": 40.0,
+            "max": 100.0
+          }
+        ],
+        [
+          4294967350,
+          {
+            "value": 40.0,
+            "max": 100.0
+          }
+        ],
+        [
+          4294967351,
+          {
+            "value": 40.0,
+            "max": 100.0
+          }
+        ],
+        [
+          4294967352,
+          {
+            "value": 40.0,
+            "max": 100.0
+          }
+        ],
+        [
+          4294967353,
+          {
+            "value": 40.0,
+            "max": 100.0
+          }
+        ],
+        [
+          4294967354,
+          {
+            "value": 40.0,
+            "max": 100.0
+          }
+        ],
+        [
+          4294967355,
+          {
+            "value": 40.0,
+            "max": 100.0
+          }
+        ],
+        [
+          4294967356,
+          {
+            "value": 40.0,
+            "max": 100.0
+          }
+        ],
+        [
+          4294967357,
+          {
+            "value": 40.0,
+            "max": 100.0
+          }
+        ]
+      ],
+      "Metabolism": [
+        [
+          4294967296,
+          {
+            "basal": 0.3,
+            "diet": {
+              "nutrients": 3.0
+            }
+          }
+        ],
+        [
+          4294967297,
+          {
+            "basal": 0.3,
+            "diet": {
+              "nutrients": 3.0
+            }
+          }
+        ],
+        [
+          4294967298,
+          {
+            "basal": 0.3,
+            "diet": {
+              "nutrients": 3.0
+            }
+          }
+        ],
+        [
+          4294967299,
+          {
+            "basal": 0.3,
+            "diet": {
+              "nutrients": 3.0
+            }
+          }
+        ],
+        [
+          4294967300,
+          {
+            "basal": 0.3,
+            "diet": {
+              "nutrients": 3.0
+            }
+          }
+        ],
+        [
+          4294967301,
+          {
+            "basal": 0.3,
+            "diet": {
+              "nutrients": 3.0
+            }
+          }
+        ],
+        [
+          4294967302,
+          {
+            "basal": 0.3,
+            "diet": {
+              "nutrients": 3.0
+            }
+          }
+        ],
+        [
+          4294967303,
+          {
+            "basal": 0.3,
+            "diet": {
+              "nutrients": 3.0
+            }
+          }
+        ],
+        [
+          4294967304,
+          {
+            "basal": 0.3,
+            "diet": {
+              "nutrients": 3.0
+            }
+          }
+        ],
+        [
+          4294967305,
+          {
+            "basal": 0.3,
+            "diet": {
+              "nutrients": 3.0
+            }
+          }
+        ],
+        [
+          4294967306,
+          {
+            "basal": 0.3,
+            "diet": {
+              "nutrients": 3.0
+            }
+          }
+        ],
+        [
+          4294967307,
+          {
+            "basal": 0.3,
+            "diet": {
+              "nutrients": 3.0
+            }
+          }
+        ],
+        [
+          4294967308,
+          {
+            "basal": 0.3,
+            "diet": {
+              "nutrients": 3.0
+            }
+          }
+        ],
+        [
+          4294967309,
+          {
+            "basal": 0.3,
+            "diet": {
+              "nutrients": 3.0
+            }
+          }
+        ],
+        [
+          4294967310,
+          {
+            "basal": 0.3,
+            "diet": {
+              "nutrients": 3.0
+            }
+          }
+        ],
+        [
+          4294967311,
+          {
+            "basal": 0.3,
+            "diet": {
+              "nutrients": 3.0
+            }
+          }
+        ],
+        [
+          4294967312,
+          {
+            "basal": 0.3,
+            "diet": {
+              "nutrients": 3.0
+            }
+          }
+        ],
+        [
+          4294967313,
+          {
+            "basal": 0.3,
+            "diet": {
+              "nutrients": 3.0
+            }
+          }
+        ],
+        [
+          4294967314,
+          {
+            "basal": 0.3,
+            "diet": {
+              "nutrients": 3.0
+            }
+          }
+        ],
+        [
+          4294967315,
+          {
+            "basal": 0.3,
+            "diet": {
+              "nutrients": 3.0
+            }
+          }
+        ],
+        [
+          4294967316,
+          {
+            "basal": 0.3,
+            "diet": {
+              "nutrients": 3.0
+            }
+          }
+        ],
+        [
+          4294967317,
+          {
+            "basal": 0.3,
+            "diet": {
+              "nutrients": 3.0
+            }
+          }
+        ],
+        [
+          4294967318,
+          {
+            "basal": 0.3,
+            "diet": {
+              "nutrients": 3.0
+            }
+          }
+        ],
+        [
+          4294967319,
+          {
+            "basal": 0.3,
+            "diet": {
+              "nutrients": 3.0
+            }
+          }
+        ],
+        [
+          4294967320,
+          {
+            "basal": 0.3,
+            "diet": {
+              "nutrients": 3.0
+            }
+          }
+        ],
+        [
+          4294967321,
+          {
+            "basal": 0.3,
+            "diet": {
+              "nutrients": 3.0
+            }
+          }
+        ],
+        [
+          4294967322,
+          {
+            "basal": 0.3,
+            "diet": {
+              "nutrients": 3.0
+            }
+          }
+        ],
+        [
+          4294967323,
+          {
+            "basal": 0.3,
+            "diet": {
+              "nutrients": 3.0
+            }
+          }
+        ],
+        [
+          4294967324,
+          {
+            "basal": 0.3,
+            "diet": {
+              "nutrients": 3.0
+            }
+          }
+        ],
+        [
+          4294967325,
+          {
+            "basal": 0.3,
+            "diet": {
+              "nutrients": 3.0
+            }
+          }
+        ],
+        [
+          4294967326,
+          {
+            "basal": 0.3,
+            "diet": {
+              "nutrients": 3.0
+            }
+          }
+        ],
+        [
+          4294967327,
+          {
+            "basal": 0.3,
+            "diet": {
+              "nutrients": 3.0
+            }
+          }
+        ],
+        [
+          4294967328,
+          {
+            "basal": 0.3,
+            "diet": {
+              "nutrients": 3.0
+            }
+          }
+        ],
+        [
+          4294967329,
+          {
+            "basal": 0.3,
+            "diet": {
+              "nutrients": 3.0
+            }
+          }
+        ],
+        [
+          4294967330,
+          {
+            "basal": 0.3,
+            "diet": {
+              "nutrients": 3.0
+            }
+          }
+        ],
+        [
+          4294967331,
+          {
+            "basal": 0.3,
+            "diet": {
+              "nutrients": 3.0
+            }
+          }
+        ],
+        [
+          4294967332,
+          {
+            "basal": 0.3,
+            "diet": {
+              "nutrients": 3.0
+            }
+          }
+        ],
+        [
+          4294967333,
+          {
+            "basal": 0.3,
+            "diet": {
+              "nutrients": 3.0
+            }
+          }
+        ],
+        [
+          4294967334,
+          {
+            "basal": 0.3,
+            "diet": {
+              "nutrients": 3.0
+            }
+          }
+        ],
+        [
+          4294967335,
+          {
+            "basal": 0.3,
+            "diet": {
+              "nutrients": 3.0
+            }
+          }
+        ],
+        [
+          4294967336,
+          {
+            "basal": 0.3,
+            "diet": {
+              "nutrients": 3.0
+            }
+          }
+        ],
+        [
+          4294967337,
+          {
+            "basal": 0.3,
+            "diet": {
+              "nutrients": 3.0
+            }
+          }
+        ],
+        [
+          4294967338,
+          {
+            "basal": 0.3,
+            "diet": {
+              "nutrients": 3.0
+            }
+          }
+        ],
+        [
+          4294967339,
+          {
+            "basal": 0.3,
+            "diet": {
+              "nutrients": 3.0
+            }
+          }
+        ],
+        [
+          4294967340,
+          {
+            "basal": 0.3,
+            "diet": {
+              "nutrients": 3.0
+            }
+          }
+        ],
+        [
+          4294967341,
+          {
+            "basal": 0.3,
+            "diet": {
+              "nutrients": 3.0
+            }
+          }
+        ],
+        [
+          4294967342,
+          {
+            "basal": 0.3,
+            "diet": {
+              "nutrients": 3.0
+            }
+          }
+        ],
+        [
+          4294967343,
+          {
+            "basal": 0.3,
+            "diet": {
+              "nutrients": 3.0
+            }
+          }
+        ],
+        [
+          4294967344,
+          {
+            "basal": 0.3,
+            "diet": {
+              "nutrients": 3.0
+            }
+          }
+        ],
+        [
+          4294967345,
+          {
+            "basal": 0.3,
+            "diet": {
+              "nutrients": 3.0
+            }
+          }
+        ],
+        [
+          4294967346,
+          {
+            "basal": 0.3,
+            "diet": {
+              "nutrients": 3.0
+            }
+          }
+        ],
+        [
+          4294967347,
+          {
+            "basal": 0.3,
+            "diet": {
+              "nutrients": 3.0
+            }
+          }
+        ],
+        [
+          4294967348,
+          {
+            "basal": 0.3,
+            "diet": {
+              "nutrients": 3.0
+            }
+          }
+        ],
+        [
+          4294967349,
+          {
+            "basal": 0.3,
+            "diet": {
+              "nutrients": 3.0
+            }
+          }
+        ],
+        [
+          4294967350,
+          {
+            "basal": 0.3,
+            "diet": {
+              "nutrients": 3.0
+            }
+          }
+        ],
+        [
+          4294967351,
+          {
+            "basal": 0.2,
+            "diet": {
+              "nutrients": 3.0
+            }
+          }
+        ],
+        [
+          4294967352,
+          {
+            "basal": 0.2,
+            "diet": {
+              "nutrients": 3.0
+            }
+          }
+        ],
+        [
+          4294967353,
+          {
+            "basal": 0.2,
+            "diet": {
+              "nutrients": 3.0
+            }
+          }
+        ],
+        [
+          4294967354,
+          {
+            "basal": 0.2,
+            "diet": {
+              "nutrients": 3.0
+            }
+          }
+        ],
+        [
+          4294967355,
+          {
+            "basal": 0.2,
+            "diet": {
+              "nutrients": 3.0
+            }
+          }
+        ],
+        [
+          4294967356,
+          {
+            "basal": 0.2,
+            "diet": {
+              "nutrients": 3.0
+            }
+          }
+        ],
+        [
+          4294967357,
+          {
+            "basal": 0.2,
+            "diet": {
+              "nutrients": 3.0
+            }
+          }
+        ]
+      ],
+      "Mover": [
+        [
+          4294967296,
+          {
+            "speed": 1.2,
+            "energy_per_unit": 0.0
+          }
+        ],
+        [
+          4294967297,
+          {
+            "speed": 1.2,
+            "energy_per_unit": 0.0
+          }
+        ],
+        [
+          4294967298,
+          {
+            "speed": 1.2,
+            "energy_per_unit": 0.0
+          }
+        ],
+        [
+          4294967299,
+          {
+            "speed": 1.2,
+            "energy_per_unit": 0.0
+          }
+        ],
+        [
+          4294967300,
+          {
+            "speed": 1.2,
+            "energy_per_unit": 0.0
+          }
+        ],
+        [
+          4294967301,
+          {
+            "speed": 1.2,
+            "energy_per_unit": 0.0
+          }
+        ],
+        [
+          4294967302,
+          {
+            "speed": 1.2,
+            "energy_per_unit": 0.0
+          }
+        ],
+        [
+          4294967303,
+          {
+            "speed": 1.2,
+            "energy_per_unit": 0.0
+          }
+        ],
+        [
+          4294967304,
+          {
+            "speed": 1.2,
+            "energy_per_unit": 0.0
+          }
+        ],
+        [
+          4294967305,
+          {
+            "speed": 1.2,
+            "energy_per_unit": 0.0
+          }
+        ],
+        [
+          4294967306,
+          {
+            "speed": 1.2,
+            "energy_per_unit": 0.0
+          }
+        ],
+        [
+          4294967307,
+          {
+            "speed": 1.2,
+            "energy_per_unit": 0.0
+          }
+        ],
+        [
+          4294967308,
+          {
+            "speed": 1.2,
+            "energy_per_unit": 0.0
+          }
+        ],
+        [
+          4294967309,
+          {
+            "speed": 1.2,
+            "energy_per_unit": 0.0
+          }
+        ],
+        [
+          4294967310,
+          {
+            "speed": 1.2,
+            "energy_per_unit": 0.0
+          }
+        ],
+        [
+          4294967311,
+          {
+            "speed": 1.2,
+            "energy_per_unit": 0.0
+          }
+        ],
+        [
+          4294967312,
+          {
+            "speed": 1.2,
+            "energy_per_unit": 0.0
+          }
+        ],
+        [
+          4294967313,
+          {
+            "speed": 1.2,
+            "energy_per_unit": 0.0
+          }
+        ],
+        [
+          4294967314,
+          {
+            "speed": 1.2,
+            "energy_per_unit": 0.0
+          }
+        ],
+        [
+          4294967315,
+          {
+            "speed": 1.2,
+            "energy_per_unit": 0.0
+          }
+        ],
+        [
+          4294967316,
+          {
+            "speed": 1.2,
+            "energy_per_unit": 0.0
+          }
+        ],
+        [
+          4294967317,
+          {
+            "speed": 1.2,
+            "energy_per_unit": 0.0
+          }
+        ],
+        [
+          4294967318,
+          {
+            "speed": 1.2,
+            "energy_per_unit": 0.0
+          }
+        ],
+        [
+          4294967319,
+          {
+            "speed": 1.2,
+            "energy_per_unit": 0.0
+          }
+        ],
+        [
+          4294967320,
+          {
+            "speed": 1.2,
+            "energy_per_unit": 0.0
+          }
+        ],
+        [
+          4294967321,
+          {
+            "speed": 1.2,
+            "energy_per_unit": 0.0
+          }
+        ],
+        [
+          4294967322,
+          {
+            "speed": 1.2,
+            "energy_per_unit": 0.0
+          }
+        ],
+        [
+          4294967323,
+          {
+            "speed": 1.2,
+            "energy_per_unit": 0.0
+          }
+        ],
+        [
+          4294967324,
+          {
+            "speed": 1.2,
+            "energy_per_unit": 0.0
+          }
+        ],
+        [
+          4294967325,
+          {
+            "speed": 1.2,
+            "energy_per_unit": 0.0
+          }
+        ],
+        [
+          4294967326,
+          {
+            "speed": 1.2,
+            "energy_per_unit": 0.0
+          }
+        ],
+        [
+          4294967327,
+          {
+            "speed": 1.2,
+            "energy_per_unit": 0.0
+          }
+        ],
+        [
+          4294967328,
+          {
+            "speed": 1.2,
+            "energy_per_unit": 0.0
+          }
+        ],
+        [
+          4294967329,
+          {
+            "speed": 1.2,
+            "energy_per_unit": 0.0
+          }
+        ],
+        [
+          4294967330,
+          {
+            "speed": 1.2,
+            "energy_per_unit": 0.0
+          }
+        ],
+        [
+          4294967331,
+          {
+            "speed": 1.2,
+            "energy_per_unit": 0.0
+          }
+        ],
+        [
+          4294967332,
+          {
+            "speed": 1.2,
+            "energy_per_unit": 0.0
+          }
+        ],
+        [
+          4294967333,
+          {
+            "speed": 1.2,
+            "energy_per_unit": 0.0
+          }
+        ],
+        [
+          4294967334,
+          {
+            "speed": 1.2,
+            "energy_per_unit": 0.0
+          }
+        ],
+        [
+          4294967335,
+          {
+            "speed": 1.2,
+            "energy_per_unit": 0.0
+          }
+        ],
+        [
+          4294967336,
+          {
+            "speed": 1.2,
+            "energy_per_unit": 0.0
+          }
+        ],
+        [
+          4294967337,
+          {
+            "speed": 1.2,
+            "energy_per_unit": 0.0
+          }
+        ],
+        [
+          4294967338,
+          {
+            "speed": 1.2,
+            "energy_per_unit": 0.0
+          }
+        ],
+        [
+          4294967339,
+          {
+            "speed": 1.2,
+            "energy_per_unit": 0.0
+          }
+        ],
+        [
+          4294967340,
+          {
+            "speed": 1.2,
+            "energy_per_unit": 0.0
+          }
+        ],
+        [
+          4294967341,
+          {
+            "speed": 1.2,
+            "energy_per_unit": 0.0
+          }
+        ],
+        [
+          4294967342,
+          {
+            "speed": 1.2,
+            "energy_per_unit": 0.0
+          }
+        ],
+        [
+          4294967343,
+          {
+            "speed": 1.2,
+            "energy_per_unit": 0.0
+          }
+        ],
+        [
+          4294967344,
+          {
+            "speed": 1.2,
+            "energy_per_unit": 0.0
+          }
+        ],
+        [
+          4294967345,
+          {
+            "speed": 1.2,
+            "energy_per_unit": 0.0
+          }
+        ],
+        [
+          4294967346,
+          {
+            "speed": 1.2,
+            "energy_per_unit": 0.0
+          }
+        ],
+        [
+          4294967347,
+          {
+            "speed": 1.2,
+            "energy_per_unit": 0.0
+          }
+        ],
+        [
+          4294967348,
+          {
+            "speed": 1.2,
+            "energy_per_unit": 0.0
+          }
+        ],
+        [
+          4294967349,
+          {
+            "speed": 1.2,
+            "energy_per_unit": 0.0
+          }
+        ],
+        [
+          4294967350,
+          {
+            "speed": 1.2,
+            "energy_per_unit": 0.0
+          }
+        ],
+        [
+          4294967351,
+          {
+            "speed": 2.0,
+            "energy_per_unit": 0.0
+          }
+        ],
+        [
+          4294967352,
+          {
+            "speed": 2.0,
+            "energy_per_unit": 0.0
+          }
+        ],
+        [
+          4294967353,
+          {
+            "speed": 2.0,
+            "energy_per_unit": 0.0
+          }
+        ],
+        [
+          4294967354,
+          {
+            "speed": 2.0,
+            "energy_per_unit": 0.0
+          }
+        ],
+        [
+          4294967355,
+          {
+            "speed": 2.0,
+            "energy_per_unit": 0.0
+          }
+        ],
+        [
+          4294967356,
+          {
+            "speed": 2.0,
+            "energy_per_unit": 0.0
+          }
+        ],
+        [
+          4294967357,
+          {
+            "speed": 2.0,
+            "energy_per_unit": 0.0
+          }
+        ]
+      ],
+      "Brain": [
+        [
+          4294967296,
+          {
+            "kind": "seek_field",
+            "params": {
+              "field": "nutrients",
+              "radius": 3,
+              "bite": 1.0
+            }
+          }
+        ],
+        [
+          4294967297,
+          {
+            "kind": "seek_field",
+            "params": {
+              "field": "nutrients",
+              "radius": 3,
+              "bite": 1.0
+            }
+          }
+        ],
+        [
+          4294967298,
+          {
+            "kind": "seek_field",
+            "params": {
+              "field": "nutrients",
+              "radius": 3,
+              "bite": 1.0
+            }
+          }
+        ],
+        [
+          4294967299,
+          {
+            "kind": "seek_field",
+            "params": {
+              "field": "nutrients",
+              "radius": 3,
+              "bite": 1.0
+            }
+          }
+        ],
+        [
+          4294967300,
+          {
+            "kind": "seek_field",
+            "params": {
+              "field": "nutrients",
+              "radius": 3,
+              "bite": 1.0
+            }
+          }
+        ],
+        [
+          4294967301,
+          {
+            "kind": "seek_field",
+            "params": {
+              "field": "nutrients",
+              "radius": 3,
+              "bite": 1.0
+            }
+          }
+        ],
+        [
+          4294967302,
+          {
+            "kind": "seek_field",
+            "params": {
+              "field": "nutrients",
+              "radius": 3,
+              "bite": 1.0
+            }
+          }
+        ],
+        [
+          4294967303,
+          {
+            "kind": "seek_field",
+            "params": {
+              "field": "nutrients",
+              "radius": 3,
+              "bite": 1.0
+            }
+          }
+        ],
+        [
+          4294967304,
+          {
+            "kind": "seek_field",
+            "params": {
+              "field": "nutrients",
+              "radius": 3,
+              "bite": 1.0
+            }
+          }
+        ],
+        [
+          4294967305,
+          {
+            "kind": "seek_field",
+            "params": {
+              "field": "nutrients",
+              "radius": 3,
+              "bite": 1.0
+            }
+          }
+        ],
+        [
+          4294967306,
+          {
+            "kind": "seek_field",
+            "params": {
+              "field": "nutrients",
+              "radius": 3,
+              "bite": 1.0
+            }
+          }
+        ],
+        [
+          4294967307,
+          {
+            "kind": "seek_field",
+            "params": {
+              "field": "nutrients",
+              "radius": 3,
+              "bite": 1.0
+            }
+          }
+        ],
+        [
+          4294967308,
+          {
+            "kind": "seek_field",
+            "params": {
+              "field": "nutrients",
+              "radius": 3,
+              "bite": 1.0
+            }
+          }
+        ],
+        [
+          4294967309,
+          {
+            "kind": "seek_field",
+            "params": {
+              "field": "nutrients",
+              "radius": 3,
+              "bite": 1.0
+            }
+          }
+        ],
+        [
+          4294967310,
+          {
+            "kind": "seek_field",
+            "params": {
+              "field": "nutrients",
+              "radius": 3,
+              "bite": 1.0
+            }
+          }
+        ],
+        [
+          4294967311,
+          {
+            "kind": "seek_field",
+            "params": {
+              "field": "nutrients",
+              "radius": 3,
+              "bite": 1.0
+            }
+          }
+        ],
+        [
+          4294967312,
+          {
+            "kind": "seek_field",
+            "params": {
+              "field": "nutrients",
+              "radius": 3,
+              "bite": 1.0
+            }
+          }
+        ],
+        [
+          4294967313,
+          {
+            "kind": "seek_field",
+            "params": {
+              "field": "nutrients",
+              "radius": 3,
+              "bite": 1.0
+            }
+          }
+        ],
+        [
+          4294967314,
+          {
+            "kind": "seek_field",
+            "params": {
+              "field": "nutrients",
+              "radius": 3,
+              "bite": 1.0
+            }
+          }
+        ],
+        [
+          4294967315,
+          {
+            "kind": "seek_field",
+            "params": {
+              "field": "nutrients",
+              "radius": 3,
+              "bite": 1.0
+            }
+          }
+        ],
+        [
+          4294967316,
+          {
+            "kind": "seek_field",
+            "params": {
+              "field": "nutrients",
+              "radius": 3,
+              "bite": 1.0
+            }
+          }
+        ],
+        [
+          4294967317,
+          {
+            "kind": "seek_field",
+            "params": {
+              "field": "nutrients",
+              "radius": 3,
+              "bite": 1.0
+            }
+          }
+        ],
+        [
+          4294967318,
+          {
+            "kind": "seek_field",
+            "params": {
+              "field": "nutrients",
+              "radius": 3,
+              "bite": 1.0
+            }
+          }
+        ],
+        [
+          4294967319,
+          {
+            "kind": "seek_field",
+            "params": {
+              "field": "nutrients",
+              "radius": 3,
+              "bite": 1.0
+            }
+          }
+        ],
+        [
+          4294967320,
+          {
+            "kind": "seek_field",
+            "params": {
+              "field": "nutrients",
+              "radius": 3,
+              "bite": 1.0
+            }
+          }
+        ],
+        [
+          4294967321,
+          {
+            "kind": "seek_field",
+            "params": {
+              "field": "nutrients",
+              "radius": 3,
+              "bite": 1.0
+            }
+          }
+        ],
+        [
+          4294967322,
+          {
+            "kind": "seek_field",
+            "params": {
+              "field": "nutrients",
+              "radius": 3,
+              "bite": 1.0
+            }
+          }
+        ],
+        [
+          4294967323,
+          {
+            "kind": "seek_field",
+            "params": {
+              "field": "nutrients",
+              "radius": 3,
+              "bite": 1.0
+            }
+          }
+        ],
+        [
+          4294967324,
+          {
+            "kind": "seek_field",
+            "params": {
+              "field": "nutrients",
+              "radius": 3,
+              "bite": 1.0
+            }
+          }
+        ],
+        [
+          4294967325,
+          {
+            "kind": "seek_field",
+            "params": {
+              "field": "nutrients",
+              "radius": 3,
+              "bite": 1.0
+            }
+          }
+        ],
+        [
+          4294967326,
+          {
+            "kind": "seek_field",
+            "params": {
+              "field": "nutrients",
+              "radius": 3,
+              "bite": 1.0
+            }
+          }
+        ],
+        [
+          4294967327,
+          {
+            "kind": "seek_field",
+            "params": {
+              "field": "nutrients",
+              "radius": 3,
+              "bite": 1.0
+            }
+          }
+        ],
+        [
+          4294967328,
+          {
+            "kind": "seek_field",
+            "params": {
+              "field": "nutrients",
+              "radius": 3,
+              "bite": 1.0
+            }
+          }
+        ],
+        [
+          4294967329,
+          {
+            "kind": "seek_field",
+            "params": {
+              "field": "nutrients",
+              "radius": 3,
+              "bite": 1.0
+            }
+          }
+        ],
+        [
+          4294967330,
+          {
+            "kind": "seek_field",
+            "params": {
+              "field": "nutrients",
+              "radius": 3,
+              "bite": 1.0
+            }
+          }
+        ],
+        [
+          4294967331,
+          {
+            "kind": "seek_field",
+            "params": {
+              "field": "nutrients",
+              "radius": 3,
+              "bite": 1.0
+            }
+          }
+        ],
+        [
+          4294967332,
+          {
+            "kind": "seek_field",
+            "params": {
+              "field": "nutrients",
+              "radius": 3,
+              "bite": 1.0
+            }
+          }
+        ],
+        [
+          4294967333,
+          {
+            "kind": "seek_field",
+            "params": {
+              "field": "nutrients",
+              "radius": 3,
+              "bite": 1.0
+            }
+          }
+        ],
+        [
+          4294967334,
+          {
+            "kind": "seek_field",
+            "params": {
+              "field": "nutrients",
+              "radius": 3,
+              "bite": 1.0
+            }
+          }
+        ],
+        [
+          4294967335,
+          {
+            "kind": "seek_field",
+            "params": {
+              "field": "nutrients",
+              "radius": 3,
+              "bite": 1.0
+            }
+          }
+        ],
+        [
+          4294967336,
+          {
+            "kind": "seek_field",
+            "params": {
+              "field": "nutrients",
+              "radius": 3,
+              "bite": 1.0
+            }
+          }
+        ],
+        [
+          4294967337,
+          {
+            "kind": "seek_field",
+            "params": {
+              "field": "nutrients",
+              "radius": 3,
+              "bite": 1.0
+            }
+          }
+        ],
+        [
+          4294967338,
+          {
+            "kind": "seek_field",
+            "params": {
+              "field": "nutrients",
+              "radius": 3,
+              "bite": 1.0
+            }
+          }
+        ],
+        [
+          4294967339,
+          {
+            "kind": "seek_field",
+            "params": {
+              "field": "nutrients",
+              "radius": 3,
+              "bite": 1.0
+            }
+          }
+        ],
+        [
+          4294967340,
+          {
+            "kind": "seek_field",
+            "params": {
+              "field": "nutrients",
+              "radius": 3,
+              "bite": 1.0
+            }
+          }
+        ],
+        [
+          4294967341,
+          {
+            "kind": "seek_field",
+            "params": {
+              "field": "nutrients",
+              "radius": 3,
+              "bite": 1.0
+            }
+          }
+        ],
+        [
+          4294967342,
+          {
+            "kind": "seek_field",
+            "params": {
+              "field": "nutrients",
+              "radius": 3,
+              "bite": 1.0
+            }
+          }
+        ],
+        [
+          4294967343,
+          {
+            "kind": "seek_field",
+            "params": {
+              "field": "nutrients",
+              "radius": 3,
+              "bite": 1.0
+            }
+          }
+        ],
+        [
+          4294967344,
+          {
+            "kind": "seek_field",
+            "params": {
+              "field": "nutrients",
+              "radius": 3,
+              "bite": 1.0
+            }
+          }
+        ],
+        [
+          4294967345,
+          {
+            "kind": "seek_field",
+            "params": {
+              "field": "nutrients",
+              "radius": 3,
+              "bite": 1.0
+            }
+          }
+        ],
+        [
+          4294967346,
+          {
+            "kind": "seek_field",
+            "params": {
+              "field": "nutrients",
+              "radius": 3,
+              "bite": 1.0
+            }
+          }
+        ],
+        [
+          4294967347,
+          {
+            "kind": "seek_field",
+            "params": {
+              "field": "nutrients",
+              "radius": 3,
+              "bite": 1.0
+            }
+          }
+        ],
+        [
+          4294967348,
+          {
+            "kind": "seek_field",
+            "params": {
+              "field": "nutrients",
+              "radius": 3,
+              "bite": 1.0
+            }
+          }
+        ],
+        [
+          4294967349,
+          {
+            "kind": "seek_field",
+            "params": {
+              "field": "nutrients",
+              "radius": 3,
+              "bite": 1.0
+            }
+          }
+        ],
+        [
+          4294967350,
+          {
+            "kind": "seek_field",
+            "params": {
+              "field": "nutrients",
+              "radius": 3,
+              "bite": 1.0
+            }
+          }
+        ],
+        [
+          4294967351,
+          {
+            "kind": "random_walk",
+            "params": {}
+          }
+        ],
+        [
+          4294967352,
+          {
+            "kind": "random_walk",
+            "params": {}
+          }
+        ],
+        [
+          4294967353,
+          {
+            "kind": "random_walk",
+            "params": {}
+          }
+        ],
+        [
+          4294967354,
+          {
+            "kind": "random_walk",
+            "params": {}
+          }
+        ],
+        [
+          4294967355,
+          {
+            "kind": "random_walk",
+            "params": {}
+          }
+        ],
+        [
+          4294967356,
+          {
+            "kind": "random_walk",
+            "params": {}
+          }
+        ],
+        [
+          4294967357,
+          {
+            "kind": "random_walk",
+            "params": {}
+          }
+        ]
+      ],
+      "Reproduction": [
+        [
+          4294967296,
+          {
+            "threshold": 60.0,
+            "cost": 5.0,
+            "offspring_energy": 25.0,
+            "cooldown": 15.0,
+            "mutation_rate": 0.08,
+            "spawn_radius": 1.0,
+            "auto": true,
+            "timer": 0.0
+          }
+        ],
+        [
+          4294967297,
+          {
+            "threshold": 60.0,
+            "cost": 5.0,
+            "offspring_energy": 25.0,
+            "cooldown": 15.0,
+            "mutation_rate": 0.08,
+            "spawn_radius": 1.0,
+            "auto": true,
+            "timer": 0.0
+          }
+        ],
+        [
+          4294967298,
+          {
+            "threshold": 60.0,
+            "cost": 5.0,
+            "offspring_energy": 25.0,
+            "cooldown": 15.0,
+            "mutation_rate": 0.08,
+            "spawn_radius": 1.0,
+            "auto": true,
+            "timer": 0.0
+          }
+        ],
+        [
+          4294967299,
+          {
+            "threshold": 60.0,
+            "cost": 5.0,
+            "offspring_energy": 25.0,
+            "cooldown": 15.0,
+            "mutation_rate": 0.08,
+            "spawn_radius": 1.0,
+            "auto": true,
+            "timer": 0.0
+          }
+        ],
+        [
+          4294967300,
+          {
+            "threshold": 60.0,
+            "cost": 5.0,
+            "offspring_energy": 25.0,
+            "cooldown": 15.0,
+            "mutation_rate": 0.08,
+            "spawn_radius": 1.0,
+            "auto": true,
+            "timer": 0.0
+          }
+        ],
+        [
+          4294967301,
+          {
+            "threshold": 60.0,
+            "cost": 5.0,
+            "offspring_energy": 25.0,
+            "cooldown": 15.0,
+            "mutation_rate": 0.08,
+            "spawn_radius": 1.0,
+            "auto": true,
+            "timer": 0.0
+          }
+        ],
+        [
+          4294967302,
+          {
+            "threshold": 60.0,
+            "cost": 5.0,
+            "offspring_energy": 25.0,
+            "cooldown": 15.0,
+            "mutation_rate": 0.08,
+            "spawn_radius": 1.0,
+            "auto": true,
+            "timer": 0.0
+          }
+        ],
+        [
+          4294967303,
+          {
+            "threshold": 60.0,
+            "cost": 5.0,
+            "offspring_energy": 25.0,
+            "cooldown": 15.0,
+            "mutation_rate": 0.08,
+            "spawn_radius": 1.0,
+            "auto": true,
+            "timer": 0.0
+          }
+        ],
+        [
+          4294967304,
+          {
+            "threshold": 60.0,
+            "cost": 5.0,
+            "offspring_energy": 25.0,
+            "cooldown": 15.0,
+            "mutation_rate": 0.08,
+            "spawn_radius": 1.0,
+            "auto": true,
+            "timer": 0.0
+          }
+        ],
+        [
+          4294967305,
+          {
+            "threshold": 60.0,
+            "cost": 5.0,
+            "offspring_energy": 25.0,
+            "cooldown": 15.0,
+            "mutation_rate": 0.08,
+            "spawn_radius": 1.0,
+            "auto": true,
+            "timer": 0.0
+          }
+        ],
+        [
+          4294967306,
+          {
+            "threshold": 60.0,
+            "cost": 5.0,
+            "offspring_energy": 25.0,
+            "cooldown": 15.0,
+            "mutation_rate": 0.08,
+            "spawn_radius": 1.0,
+            "auto": true,
+            "timer": 0.0
+          }
+        ],
+        [
+          4294967307,
+          {
+            "threshold": 60.0,
+            "cost": 5.0,
+            "offspring_energy": 25.0,
+            "cooldown": 15.0,
+            "mutation_rate": 0.08,
+            "spawn_radius": 1.0,
+            "auto": true,
+            "timer": 0.0
+          }
+        ],
+        [
+          4294967308,
+          {
+            "threshold": 60.0,
+            "cost": 5.0,
+            "offspring_energy": 25.0,
+            "cooldown": 15.0,
+            "mutation_rate": 0.08,
+            "spawn_radius": 1.0,
+            "auto": true,
+            "timer": 0.0
+          }
+        ],
+        [
+          4294967309,
+          {
+            "threshold": 60.0,
+            "cost": 5.0,
+            "offspring_energy": 25.0,
+            "cooldown": 15.0,
+            "mutation_rate": 0.08,
+            "spawn_radius": 1.0,
+            "auto": true,
+            "timer": 0.0
+          }
+        ],
+        [
+          4294967310,
+          {
+            "threshold": 60.0,
+            "cost": 5.0,
+            "offspring_energy": 25.0,
+            "cooldown": 15.0,
+            "mutation_rate": 0.08,
+            "spawn_radius": 1.0,
+            "auto": true,
+            "timer": 0.0
+          }
+        ],
+        [
+          4294967311,
+          {
+            "threshold": 60.0,
+            "cost": 5.0,
+            "offspring_energy": 25.0,
+            "cooldown": 15.0,
+            "mutation_rate": 0.08,
+            "spawn_radius": 1.0,
+            "auto": true,
+            "timer": 0.0
+          }
+        ],
+        [
+          4294967312,
+          {
+            "threshold": 60.0,
+            "cost": 5.0,
+            "offspring_energy": 25.0,
+            "cooldown": 15.0,
+            "mutation_rate": 0.08,
+            "spawn_radius": 1.0,
+            "auto": true,
+            "timer": 0.0
+          }
+        ],
+        [
+          4294967313,
+          {
+            "threshold": 60.0,
+            "cost": 5.0,
+            "offspring_energy": 25.0,
+            "cooldown": 15.0,
+            "mutation_rate": 0.08,
+            "spawn_radius": 1.0,
+            "auto": true,
+            "timer": 0.0
+          }
+        ],
+        [
+          4294967314,
+          {
+            "threshold": 60.0,
+            "cost": 5.0,
+            "offspring_energy": 25.0,
+            "cooldown": 15.0,
+            "mutation_rate": 0.08,
+            "spawn_radius": 1.0,
+            "auto": true,
+            "timer": 0.0
+          }
+        ],
+        [
+          4294967315,
+          {
+            "threshold": 60.0,
+            "cost": 5.0,
+            "offspring_energy": 25.0,
+            "cooldown": 15.0,
+            "mutation_rate": 0.08,
+            "spawn_radius": 1.0,
+            "auto": true,
+            "timer": 0.0
+          }
+        ],
+        [
+          4294967316,
+          {
+            "threshold": 60.0,
+            "cost": 5.0,
+            "offspring_energy": 25.0,
+            "cooldown": 15.0,
+            "mutation_rate": 0.08,
+            "spawn_radius": 1.0,
+            "auto": true,
+            "timer": 0.0
+          }
+        ],
+        [
+          4294967317,
+          {
+            "threshold": 60.0,
+            "cost": 5.0,
+            "offspring_energy": 25.0,
+            "cooldown": 15.0,
+            "mutation_rate": 0.08,
+            "spawn_radius": 1.0,
+            "auto": true,
+            "timer": 0.0
+          }
+        ],
+        [
+          4294967318,
+          {
+            "threshold": 60.0,
+            "cost": 5.0,
+            "offspring_energy": 25.0,
+            "cooldown": 15.0,
+            "mutation_rate": 0.08,
+            "spawn_radius": 1.0,
+            "auto": true,
+            "timer": 0.0
+          }
+        ],
+        [
+          4294967319,
+          {
+            "threshold": 60.0,
+            "cost": 5.0,
+            "offspring_energy": 25.0,
+            "cooldown": 15.0,
+            "mutation_rate": 0.08,
+            "spawn_radius": 1.0,
+            "auto": true,
+            "timer": 0.0
+          }
+        ],
+        [
+          4294967320,
+          {
+            "threshold": 60.0,
+            "cost": 5.0,
+            "offspring_energy": 25.0,
+            "cooldown": 15.0,
+            "mutation_rate": 0.08,
+            "spawn_radius": 1.0,
+            "auto": true,
+            "timer": 0.0
+          }
+        ],
+        [
+          4294967321,
+          {
+            "threshold": 60.0,
+            "cost": 5.0,
+            "offspring_energy": 25.0,
+            "cooldown": 15.0,
+            "mutation_rate": 0.08,
+            "spawn_radius": 1.0,
+            "auto": true,
+            "timer": 0.0
+          }
+        ],
+        [
+          4294967322,
+          {
+            "threshold": 60.0,
+            "cost": 5.0,
+            "offspring_energy": 25.0,
+            "cooldown": 15.0,
+            "mutation_rate": 0.08,
+            "spawn_radius": 1.0,
+            "auto": true,
+            "timer": 0.0
+          }
+        ],
+        [
+          4294967323,
+          {
+            "threshold": 60.0,
+            "cost": 5.0,
+            "offspring_energy": 25.0,
+            "cooldown": 15.0,
+            "mutation_rate": 0.08,
+            "spawn_radius": 1.0,
+            "auto": true,
+            "timer": 0.0
+          }
+        ],
+        [
+          4294967324,
+          {
+            "threshold": 60.0,
+            "cost": 5.0,
+            "offspring_energy": 25.0,
+            "cooldown": 15.0,
+            "mutation_rate": 0.08,
+            "spawn_radius": 1.0,
+            "auto": true,
+            "timer": 0.0
+          }
+        ],
+        [
+          4294967325,
+          {
+            "threshold": 60.0,
+            "cost": 5.0,
+            "offspring_energy": 25.0,
+            "cooldown": 15.0,
+            "mutation_rate": 0.08,
+            "spawn_radius": 1.0,
+            "auto": true,
+            "timer": 0.0
+          }
+        ],
+        [
+          4294967326,
+          {
+            "threshold": 60.0,
+            "cost": 5.0,
+            "offspring_energy": 25.0,
+            "cooldown": 15.0,
+            "mutation_rate": 0.08,
+            "spawn_radius": 1.0,
+            "auto": true,
+            "timer": 0.0
+          }
+        ],
+        [
+          4294967327,
+          {
+            "threshold": 60.0,
+            "cost": 5.0,
+            "offspring_energy": 25.0,
+            "cooldown": 15.0,
+            "mutation_rate": 0.08,
+            "spawn_radius": 1.0,
+            "auto": true,
+            "timer": 0.0
+          }
+        ],
+        [
+          4294967328,
+          {
+            "threshold": 60.0,
+            "cost": 5.0,
+            "offspring_energy": 25.0,
+            "cooldown": 15.0,
+            "mutation_rate": 0.08,
+            "spawn_radius": 1.0,
+            "auto": true,
+            "timer": 0.0
+          }
+        ],
+        [
+          4294967329,
+          {
+            "threshold": 60.0,
+            "cost": 5.0,
+            "offspring_energy": 25.0,
+            "cooldown": 15.0,
+            "mutation_rate": 0.08,
+            "spawn_radius": 1.0,
+            "auto": true,
+            "timer": 0.0
+          }
+        ],
+        [
+          4294967330,
+          {
+            "threshold": 60.0,
+            "cost": 5.0,
+            "offspring_energy": 25.0,
+            "cooldown": 15.0,
+            "mutation_rate": 0.08,
+            "spawn_radius": 1.0,
+            "auto": true,
+            "timer": 0.0
+          }
+        ],
+        [
+          4294967331,
+          {
+            "threshold": 60.0,
+            "cost": 5.0,
+            "offspring_energy": 25.0,
+            "cooldown": 15.0,
+            "mutation_rate": 0.08,
+            "spawn_radius": 1.0,
+            "auto": true,
+            "timer": 0.0
+          }
+        ],
+        [
+          4294967332,
+          {
+            "threshold": 60.0,
+            "cost": 5.0,
+            "offspring_energy": 25.0,
+            "cooldown": 15.0,
+            "mutation_rate": 0.08,
+            "spawn_radius": 1.0,
+            "auto": true,
+            "timer": 0.0
+          }
+        ],
+        [
+          4294967333,
+          {
+            "threshold": 60.0,
+            "cost": 5.0,
+            "offspring_energy": 25.0,
+            "cooldown": 15.0,
+            "mutation_rate": 0.08,
+            "spawn_radius": 1.0,
+            "auto": true,
+            "timer": 0.0
+          }
+        ],
+        [
+          4294967334,
+          {
+            "threshold": 60.0,
+            "cost": 5.0,
+            "offspring_energy": 25.0,
+            "cooldown": 15.0,
+            "mutation_rate": 0.08,
+            "spawn_radius": 1.0,
+            "auto": true,
+            "timer": 0.0
+          }
+        ],
+        [
+          4294967335,
+          {
+            "threshold": 60.0,
+            "cost": 5.0,
+            "offspring_energy": 25.0,
+            "cooldown": 15.0,
+            "mutation_rate": 0.08,
+            "spawn_radius": 1.0,
+            "auto": true,
+            "timer": 0.0
+          }
+        ],
+        [
+          4294967336,
+          {
+            "threshold": 60.0,
+            "cost": 5.0,
+            "offspring_energy": 25.0,
+            "cooldown": 15.0,
+            "mutation_rate": 0.08,
+            "spawn_radius": 1.0,
+            "auto": true,
+            "timer": 0.0
+          }
+        ],
+        [
+          4294967337,
+          {
+            "threshold": 60.0,
+            "cost": 5.0,
+            "offspring_energy": 25.0,
+            "cooldown": 15.0,
+            "mutation_rate": 0.08,
+            "spawn_radius": 1.0,
+            "auto": true,
+            "timer": 0.0
+          }
+        ],
+        [
+          4294967338,
+          {
+            "threshold": 60.0,
+            "cost": 5.0,
+            "offspring_energy": 25.0,
+            "cooldown": 15.0,
+            "mutation_rate": 0.08,
+            "spawn_radius": 1.0,
+            "auto": true,
+            "timer": 0.0
+          }
+        ],
+        [
+          4294967339,
+          {
+            "threshold": 60.0,
+            "cost": 5.0,
+            "offspring_energy": 25.0,
+            "cooldown": 15.0,
+            "mutation_rate": 0.08,
+            "spawn_radius": 1.0,
+            "auto": true,
+            "timer": 0.0
+          }
+        ],
+        [
+          4294967340,
+          {
+            "threshold": 60.0,
+            "cost": 5.0,
+            "offspring_energy": 25.0,
+            "cooldown": 15.0,
+            "mutation_rate": 0.08,
+            "spawn_radius": 1.0,
+            "auto": true,
+            "timer": 0.0
+          }
+        ],
+        [
+          4294967341,
+          {
+            "threshold": 60.0,
+            "cost": 5.0,
+            "offspring_energy": 25.0,
+            "cooldown": 15.0,
+            "mutation_rate": 0.08,
+            "spawn_radius": 1.0,
+            "auto": true,
+            "timer": 0.0
+          }
+        ],
+        [
+          4294967342,
+          {
+            "threshold": 60.0,
+            "cost": 5.0,
+            "offspring_energy": 25.0,
+            "cooldown": 15.0,
+            "mutation_rate": 0.08,
+            "spawn_radius": 1.0,
+            "auto": true,
+            "timer": 0.0
+          }
+        ],
+        [
+          4294967343,
+          {
+            "threshold": 60.0,
+            "cost": 5.0,
+            "offspring_energy": 25.0,
+            "cooldown": 15.0,
+            "mutation_rate": 0.08,
+            "spawn_radius": 1.0,
+            "auto": true,
+            "timer": 0.0
+          }
+        ],
+        [
+          4294967344,
+          {
+            "threshold": 60.0,
+            "cost": 5.0,
+            "offspring_energy": 25.0,
+            "cooldown": 15.0,
+            "mutation_rate": 0.08,
+            "spawn_radius": 1.0,
+            "auto": true,
+            "timer": 0.0
+          }
+        ],
+        [
+          4294967345,
+          {
+            "threshold": 60.0,
+            "cost": 5.0,
+            "offspring_energy": 25.0,
+            "cooldown": 15.0,
+            "mutation_rate": 0.08,
+            "spawn_radius": 1.0,
+            "auto": true,
+            "timer": 0.0
+          }
+        ],
+        [
+          4294967346,
+          {
+            "threshold": 60.0,
+            "cost": 5.0,
+            "offspring_energy": 25.0,
+            "cooldown": 15.0,
+            "mutation_rate": 0.08,
+            "spawn_radius": 1.0,
+            "auto": true,
+            "timer": 0.0
+          }
+        ],
+        [
+          4294967347,
+          {
+            "threshold": 60.0,
+            "cost": 5.0,
+            "offspring_energy": 25.0,
+            "cooldown": 15.0,
+            "mutation_rate": 0.08,
+            "spawn_radius": 1.0,
+            "auto": true,
+            "timer": 0.0
+          }
+        ],
+        [
+          4294967348,
+          {
+            "threshold": 60.0,
+            "cost": 5.0,
+            "offspring_energy": 25.0,
+            "cooldown": 15.0,
+            "mutation_rate": 0.08,
+            "spawn_radius": 1.0,
+            "auto": true,
+            "timer": 0.0
+          }
+        ],
+        [
+          4294967349,
+          {
+            "threshold": 60.0,
+            "cost": 5.0,
+            "offspring_energy": 25.0,
+            "cooldown": 15.0,
+            "mutation_rate": 0.08,
+            "spawn_radius": 1.0,
+            "auto": true,
+            "timer": 0.0
+          }
+        ],
+        [
+          4294967350,
+          {
+            "threshold": 60.0,
+            "cost": 5.0,
+            "offspring_energy": 25.0,
+            "cooldown": 15.0,
+            "mutation_rate": 0.08,
+            "spawn_radius": 1.0,
+            "auto": true,
+            "timer": 0.0
+          }
+        ]
+      ],
+      "Genome": [
+        [
+          4294967296,
+          {
+            "genes": {
+              "Mover.speed": 1.2,
+              "Metabolism.basal": 0.3
+            }
+          }
+        ],
+        [
+          4294967297,
+          {
+            "genes": {
+              "Mover.speed": 1.2,
+              "Metabolism.basal": 0.3
+            }
+          }
+        ],
+        [
+          4294967298,
+          {
+            "genes": {
+              "Mover.speed": 1.2,
+              "Metabolism.basal": 0.3
+            }
+          }
+        ],
+        [
+          4294967299,
+          {
+            "genes": {
+              "Mover.speed": 1.2,
+              "Metabolism.basal": 0.3
+            }
+          }
+        ],
+        [
+          4294967300,
+          {
+            "genes": {
+              "Mover.speed": 1.2,
+              "Metabolism.basal": 0.3
+            }
+          }
+        ],
+        [
+          4294967301,
+          {
+            "genes": {
+              "Mover.speed": 1.2,
+              "Metabolism.basal": 0.3
+            }
+          }
+        ],
+        [
+          4294967302,
+          {
+            "genes": {
+              "Mover.speed": 1.2,
+              "Metabolism.basal": 0.3
+            }
+          }
+        ],
+        [
+          4294967303,
+          {
+            "genes": {
+              "Mover.speed": 1.2,
+              "Metabolism.basal": 0.3
+            }
+          }
+        ],
+        [
+          4294967304,
+          {
+            "genes": {
+              "Mover.speed": 1.2,
+              "Metabolism.basal": 0.3
+            }
+          }
+        ],
+        [
+          4294967305,
+          {
+            "genes": {
+              "Mover.speed": 1.2,
+              "Metabolism.basal": 0.3
+            }
+          }
+        ],
+        [
+          4294967306,
+          {
+            "genes": {
+              "Mover.speed": 1.2,
+              "Metabolism.basal": 0.3
+            }
+          }
+        ],
+        [
+          4294967307,
+          {
+            "genes": {
+              "Mover.speed": 1.2,
+              "Metabolism.basal": 0.3
+            }
+          }
+        ],
+        [
+          4294967308,
+          {
+            "genes": {
+              "Mover.speed": 1.2,
+              "Metabolism.basal": 0.3
+            }
+          }
+        ],
+        [
+          4294967309,
+          {
+            "genes": {
+              "Mover.speed": 1.2,
+              "Metabolism.basal": 0.3
+            }
+          }
+        ],
+        [
+          4294967310,
+          {
+            "genes": {
+              "Mover.speed": 1.2,
+              "Metabolism.basal": 0.3
+            }
+          }
+        ],
+        [
+          4294967311,
+          {
+            "genes": {
+              "Mover.speed": 1.2,
+              "Metabolism.basal": 0.3
+            }
+          }
+        ],
+        [
+          4294967312,
+          {
+            "genes": {
+              "Mover.speed": 1.2,
+              "Metabolism.basal": 0.3
+            }
+          }
+        ],
+        [
+          4294967313,
+          {
+            "genes": {
+              "Mover.speed": 1.2,
+              "Metabolism.basal": 0.3
+            }
+          }
+        ],
+        [
+          4294967314,
+          {
+            "genes": {
+              "Mover.speed": 1.2,
+              "Metabolism.basal": 0.3
+            }
+          }
+        ],
+        [
+          4294967315,
+          {
+            "genes": {
+              "Mover.speed": 1.2,
+              "Metabolism.basal": 0.3
+            }
+          }
+        ],
+        [
+          4294967316,
+          {
+            "genes": {
+              "Mover.speed": 1.2,
+              "Metabolism.basal": 0.3
+            }
+          }
+        ],
+        [
+          4294967317,
+          {
+            "genes": {
+              "Mover.speed": 1.2,
+              "Metabolism.basal": 0.3
+            }
+          }
+        ],
+        [
+          4294967318,
+          {
+            "genes": {
+              "Mover.speed": 1.2,
+              "Metabolism.basal": 0.3
+            }
+          }
+        ],
+        [
+          4294967319,
+          {
+            "genes": {
+              "Mover.speed": 1.2,
+              "Metabolism.basal": 0.3
+            }
+          }
+        ],
+        [
+          4294967320,
+          {
+            "genes": {
+              "Mover.speed": 1.2,
+              "Metabolism.basal": 0.3
+            }
+          }
+        ],
+        [
+          4294967321,
+          {
+            "genes": {
+              "Mover.speed": 1.2,
+              "Metabolism.basal": 0.3
+            }
+          }
+        ],
+        [
+          4294967322,
+          {
+            "genes": {
+              "Mover.speed": 1.2,
+              "Metabolism.basal": 0.3
+            }
+          }
+        ],
+        [
+          4294967323,
+          {
+            "genes": {
+              "Mover.speed": 1.2,
+              "Metabolism.basal": 0.3
+            }
+          }
+        ],
+        [
+          4294967324,
+          {
+            "genes": {
+              "Mover.speed": 1.2,
+              "Metabolism.basal": 0.3
+            }
+          }
+        ],
+        [
+          4294967325,
+          {
+            "genes": {
+              "Mover.speed": 1.2,
+              "Metabolism.basal": 0.3
+            }
+          }
+        ],
+        [
+          4294967326,
+          {
+            "genes": {
+              "Mover.speed": 1.2,
+              "Metabolism.basal": 0.3
+            }
+          }
+        ],
+        [
+          4294967327,
+          {
+            "genes": {
+              "Mover.speed": 1.2,
+              "Metabolism.basal": 0.3
+            }
+          }
+        ],
+        [
+          4294967328,
+          {
+            "genes": {
+              "Mover.speed": 1.2,
+              "Metabolism.basal": 0.3
+            }
+          }
+        ],
+        [
+          4294967329,
+          {
+            "genes": {
+              "Mover.speed": 1.2,
+              "Metabolism.basal": 0.3
+            }
+          }
+        ],
+        [
+          4294967330,
+          {
+            "genes": {
+              "Mover.speed": 1.2,
+              "Metabolism.basal": 0.3
+            }
+          }
+        ],
+        [
+          4294967331,
+          {
+            "genes": {
+              "Mover.speed": 1.2,
+              "Metabolism.basal": 0.3
+            }
+          }
+        ],
+        [
+          4294967332,
+          {
+            "genes": {
+              "Mover.speed": 1.2,
+              "Metabolism.basal": 0.3
+            }
+          }
+        ],
+        [
+          4294967333,
+          {
+            "genes": {
+              "Mover.speed": 1.2,
+              "Metabolism.basal": 0.3
+            }
+          }
+        ],
+        [
+          4294967334,
+          {
+            "genes": {
+              "Mover.speed": 1.2,
+              "Metabolism.basal": 0.3
+            }
+          }
+        ],
+        [
+          4294967335,
+          {
+            "genes": {
+              "Mover.speed": 1.2,
+              "Metabolism.basal": 0.3
+            }
+          }
+        ],
+        [
+          4294967336,
+          {
+            "genes": {
+              "Mover.speed": 1.2,
+              "Metabolism.basal": 0.3
+            }
+          }
+        ],
+        [
+          4294967337,
+          {
+            "genes": {
+              "Mover.speed": 1.2,
+              "Metabolism.basal": 0.3
+            }
+          }
+        ],
+        [
+          4294967338,
+          {
+            "genes": {
+              "Mover.speed": 1.2,
+              "Metabolism.basal": 0.3
+            }
+          }
+        ],
+        [
+          4294967339,
+          {
+            "genes": {
+              "Mover.speed": 1.2,
+              "Metabolism.basal": 0.3
+            }
+          }
+        ],
+        [
+          4294967340,
+          {
+            "genes": {
+              "Mover.speed": 1.2,
+              "Metabolism.basal": 0.3
+            }
+          }
+        ],
+        [
+          4294967341,
+          {
+            "genes": {
+              "Mover.speed": 1.2,
+              "Metabolism.basal": 0.3
+            }
+          }
+        ],
+        [
+          4294967342,
+          {
+            "genes": {
+              "Mover.speed": 1.2,
+              "Metabolism.basal": 0.3
+            }
+          }
+        ],
+        [
+          4294967343,
+          {
+            "genes": {
+              "Mover.speed": 1.2,
+              "Metabolism.basal": 0.3
+            }
+          }
+        ],
+        [
+          4294967344,
+          {
+            "genes": {
+              "Mover.speed": 1.2,
+              "Metabolism.basal": 0.3
+            }
+          }
+        ],
+        [
+          4294967345,
+          {
+            "genes": {
+              "Mover.speed": 1.2,
+              "Metabolism.basal": 0.3
+            }
+          }
+        ],
+        [
+          4294967346,
+          {
+            "genes": {
+              "Mover.speed": 1.2,
+              "Metabolism.basal": 0.3
+            }
+          }
+        ],
+        [
+          4294967347,
+          {
+            "genes": {
+              "Mover.speed": 1.2,
+              "Metabolism.basal": 0.3
+            }
+          }
+        ],
+        [
+          4294967348,
+          {
+            "genes": {
+              "Mover.speed": 1.2,
+              "Metabolism.basal": 0.3
+            }
+          }
+        ],
+        [
+          4294967349,
+          {
+            "genes": {
+              "Mover.speed": 1.2,
+              "Metabolism.basal": 0.3
+            }
+          }
+        ],
+        [
+          4294967350,
+          {
+            "genes": {
+              "Mover.speed": 1.2,
+              "Metabolism.basal": 0.3
+            }
+          }
+        ]
+      ],
+      "Age": [
+        [
+          4294967296,
+          {
+            "value": 0.0,
+            "lifespan": 250.0
+          }
+        ],
+        [
+          4294967297,
+          {
+            "value": 0.0,
+            "lifespan": 250.0
+          }
+        ],
+        [
+          4294967298,
+          {
+            "value": 0.0,
+            "lifespan": 250.0
+          }
+        ],
+        [
+          4294967299,
+          {
+            "value": 0.0,
+            "lifespan": 250.0
+          }
+        ],
+        [
+          4294967300,
+          {
+            "value": 0.0,
+            "lifespan": 250.0
+          }
+        ],
+        [
+          4294967301,
+          {
+            "value": 0.0,
+            "lifespan": 250.0
+          }
+        ],
+        [
+          4294967302,
+          {
+            "value": 0.0,
+            "lifespan": 250.0
+          }
+        ],
+        [
+          4294967303,
+          {
+            "value": 0.0,
+            "lifespan": 250.0
+          }
+        ],
+        [
+          4294967304,
+          {
+            "value": 0.0,
+            "lifespan": 250.0
+          }
+        ],
+        [
+          4294967305,
+          {
+            "value": 0.0,
+            "lifespan": 250.0
+          }
+        ],
+        [
+          4294967306,
+          {
+            "value": 0.0,
+            "lifespan": 250.0
+          }
+        ],
+        [
+          4294967307,
+          {
+            "value": 0.0,
+            "lifespan": 250.0
+          }
+        ],
+        [
+          4294967308,
+          {
+            "value": 0.0,
+            "lifespan": 250.0
+          }
+        ],
+        [
+          4294967309,
+          {
+            "value": 0.0,
+            "lifespan": 250.0
+          }
+        ],
+        [
+          4294967310,
+          {
+            "value": 0.0,
+            "lifespan": 250.0
+          }
+        ],
+        [
+          4294967311,
+          {
+            "value": 0.0,
+            "lifespan": 250.0
+          }
+        ],
+        [
+          4294967312,
+          {
+            "value": 0.0,
+            "lifespan": 250.0
+          }
+        ],
+        [
+          4294967313,
+          {
+            "value": 0.0,
+            "lifespan": 250.0
+          }
+        ],
+        [
+          4294967314,
+          {
+            "value": 0.0,
+            "lifespan": 250.0
+          }
+        ],
+        [
+          4294967315,
+          {
+            "value": 0.0,
+            "lifespan": 250.0
+          }
+        ],
+        [
+          4294967316,
+          {
+            "value": 0.0,
+            "lifespan": 250.0
+          }
+        ],
+        [
+          4294967317,
+          {
+            "value": 0.0,
+            "lifespan": 250.0
+          }
+        ],
+        [
+          4294967318,
+          {
+            "value": 0.0,
+            "lifespan": 250.0
+          }
+        ],
+        [
+          4294967319,
+          {
+            "value": 0.0,
+            "lifespan": 250.0
+          }
+        ],
+        [
+          4294967320,
+          {
+            "value": 0.0,
+            "lifespan": 250.0
+          }
+        ],
+        [
+          4294967321,
+          {
+            "value": 0.0,
+            "lifespan": 250.0
+          }
+        ],
+        [
+          4294967322,
+          {
+            "value": 0.0,
+            "lifespan": 250.0
+          }
+        ],
+        [
+          4294967323,
+          {
+            "value": 0.0,
+            "lifespan": 250.0
+          }
+        ],
+        [
+          4294967324,
+          {
+            "value": 0.0,
+            "lifespan": 250.0
+          }
+        ],
+        [
+          4294967325,
+          {
+            "value": 0.0,
+            "lifespan": 250.0
+          }
+        ],
+        [
+          4294967326,
+          {
+            "value": 0.0,
+            "lifespan": 250.0
+          }
+        ],
+        [
+          4294967327,
+          {
+            "value": 0.0,
+            "lifespan": 250.0
+          }
+        ],
+        [
+          4294967328,
+          {
+            "value": 0.0,
+            "lifespan": 250.0
+          }
+        ],
+        [
+          4294967329,
+          {
+            "value": 0.0,
+            "lifespan": 250.0
+          }
+        ],
+        [
+          4294967330,
+          {
+            "value": 0.0,
+            "lifespan": 250.0
+          }
+        ],
+        [
+          4294967331,
+          {
+            "value": 0.0,
+            "lifespan": 250.0
+          }
+        ],
+        [
+          4294967332,
+          {
+            "value": 0.0,
+            "lifespan": 250.0
+          }
+        ],
+        [
+          4294967333,
+          {
+            "value": 0.0,
+            "lifespan": 250.0
+          }
+        ],
+        [
+          4294967334,
+          {
+            "value": 0.0,
+            "lifespan": 250.0
+          }
+        ],
+        [
+          4294967335,
+          {
+            "value": 0.0,
+            "lifespan": 250.0
+          }
+        ],
+        [
+          4294967336,
+          {
+            "value": 0.0,
+            "lifespan": 250.0
+          }
+        ],
+        [
+          4294967337,
+          {
+            "value": 0.0,
+            "lifespan": 250.0
+          }
+        ],
+        [
+          4294967338,
+          {
+            "value": 0.0,
+            "lifespan": 250.0
+          }
+        ],
+        [
+          4294967339,
+          {
+            "value": 0.0,
+            "lifespan": 250.0
+          }
+        ],
+        [
+          4294967340,
+          {
+            "value": 0.0,
+            "lifespan": 250.0
+          }
+        ],
+        [
+          4294967341,
+          {
+            "value": 0.0,
+            "lifespan": 250.0
+          }
+        ],
+        [
+          4294967342,
+          {
+            "value": 0.0,
+            "lifespan": 250.0
+          }
+        ],
+        [
+          4294967343,
+          {
+            "value": 0.0,
+            "lifespan": 250.0
+          }
+        ],
+        [
+          4294967344,
+          {
+            "value": 0.0,
+            "lifespan": 250.0
+          }
+        ],
+        [
+          4294967345,
+          {
+            "value": 0.0,
+            "lifespan": 250.0
+          }
+        ],
+        [
+          4294967346,
+          {
+            "value": 0.0,
+            "lifespan": 250.0
+          }
+        ],
+        [
+          4294967347,
+          {
+            "value": 0.0,
+            "lifespan": 250.0
+          }
+        ],
+        [
+          4294967348,
+          {
+            "value": 0.0,
+            "lifespan": 250.0
+          }
+        ],
+        [
+          4294967349,
+          {
+            "value": 0.0,
+            "lifespan": 250.0
+          }
+        ],
+        [
+          4294967350,
+          {
+            "value": 0.0,
+            "lifespan": 250.0
+          }
+        ]
+      ],
+      "Appearance": [
+        [
+          4294967296,
+          {
+            "color": [
+              255,
+              240,
+              120
+            ],
+            "size": 1
+          }
+        ],
+        [
+          4294967297,
+          {
+            "color": [
+              255,
+              240,
+              120
+            ],
+            "size": 1
+          }
+        ],
+        [
+          4294967298,
+          {
+            "color": [
+              255,
+              240,
+              120
+            ],
+            "size": 1
+          }
+        ],
+        [
+          4294967299,
+          {
+            "color": [
+              255,
+              240,
+              120
+            ],
+            "size": 1
+          }
+        ],
+        [
+          4294967300,
+          {
+            "color": [
+              255,
+              240,
+              120
+            ],
+            "size": 1
+          }
+        ],
+        [
+          4294967301,
+          {
+            "color": [
+              255,
+              240,
+              120
+            ],
+            "size": 1
+          }
+        ],
+        [
+          4294967302,
+          {
+            "color": [
+              255,
+              240,
+              120
+            ],
+            "size": 1
+          }
+        ],
+        [
+          4294967303,
+          {
+            "color": [
+              255,
+              240,
+              120
+            ],
+            "size": 1
+          }
+        ],
+        [
+          4294967304,
+          {
+            "color": [
+              255,
+              240,
+              120
+            ],
+            "size": 1
+          }
+        ],
+        [
+          4294967305,
+          {
+            "color": [
+              255,
+              240,
+              120
+            ],
+            "size": 1
+          }
+        ],
+        [
+          4294967306,
+          {
+            "color": [
+              255,
+              240,
+              120
+            ],
+            "size": 1
+          }
+        ],
+        [
+          4294967307,
+          {
+            "color": [
+              255,
+              240,
+              120
+            ],
+            "size": 1
+          }
+        ],
+        [
+          4294967308,
+          {
+            "color": [
+              255,
+              240,
+              120
+            ],
+            "size": 1
+          }
+        ],
+        [
+          4294967309,
+          {
+            "color": [
+              255,
+              240,
+              120
+            ],
+            "size": 1
+          }
+        ],
+        [
+          4294967310,
+          {
+            "color": [
+              255,
+              240,
+              120
+            ],
+            "size": 1
+          }
+        ],
+        [
+          4294967311,
+          {
+            "color": [
+              255,
+              240,
+              120
+            ],
+            "size": 1
+          }
+        ],
+        [
+          4294967312,
+          {
+            "color": [
+              255,
+              240,
+              120
+            ],
+            "size": 1
+          }
+        ],
+        [
+          4294967313,
+          {
+            "color": [
+              255,
+              240,
+              120
+            ],
+            "size": 1
+          }
+        ],
+        [
+          4294967314,
+          {
+            "color": [
+              255,
+              240,
+              120
+            ],
+            "size": 1
+          }
+        ],
+        [
+          4294967315,
+          {
+            "color": [
+              255,
+              240,
+              120
+            ],
+            "size": 1
+          }
+        ],
+        [
+          4294967316,
+          {
+            "color": [
+              255,
+              240,
+              120
+            ],
+            "size": 1
+          }
+        ],
+        [
+          4294967317,
+          {
+            "color": [
+              255,
+              240,
+              120
+            ],
+            "size": 1
+          }
+        ],
+        [
+          4294967318,
+          {
+            "color": [
+              255,
+              240,
+              120
+            ],
+            "size": 1
+          }
+        ],
+        [
+          4294967319,
+          {
+            "color": [
+              255,
+              240,
+              120
+            ],
+            "size": 1
+          }
+        ],
+        [
+          4294967320,
+          {
+            "color": [
+              255,
+              240,
+              120
+            ],
+            "size": 1
+          }
+        ],
+        [
+          4294967321,
+          {
+            "color": [
+              255,
+              240,
+              120
+            ],
+            "size": 1
+          }
+        ],
+        [
+          4294967322,
+          {
+            "color": [
+              255,
+              240,
+              120
+            ],
+            "size": 1
+          }
+        ],
+        [
+          4294967323,
+          {
+            "color": [
+              255,
+              240,
+              120
+            ],
+            "size": 1
+          }
+        ],
+        [
+          4294967324,
+          {
+            "color": [
+              255,
+              240,
+              120
+            ],
+            "size": 1
+          }
+        ],
+        [
+          4294967325,
+          {
+            "color": [
+              255,
+              240,
+              120
+            ],
+            "size": 1
+          }
+        ],
+        [
+          4294967326,
+          {
+            "color": [
+              255,
+              240,
+              120
+            ],
+            "size": 1
+          }
+        ],
+        [
+          4294967327,
+          {
+            "color": [
+              255,
+              240,
+              120
+            ],
+            "size": 1
+          }
+        ],
+        [
+          4294967328,
+          {
+            "color": [
+              255,
+              240,
+              120
+            ],
+            "size": 1
+          }
+        ],
+        [
+          4294967329,
+          {
+            "color": [
+              255,
+              240,
+              120
+            ],
+            "size": 1
+          }
+        ],
+        [
+          4294967330,
+          {
+            "color": [
+              255,
+              240,
+              120
+            ],
+            "size": 1
+          }
+        ],
+        [
+          4294967331,
+          {
+            "color": [
+              255,
+              240,
+              120
+            ],
+            "size": 1
+          }
+        ],
+        [
+          4294967332,
+          {
+            "color": [
+              255,
+              240,
+              120
+            ],
+            "size": 1
+          }
+        ],
+        [
+          4294967333,
+          {
+            "color": [
+              255,
+              240,
+              120
+            ],
+            "size": 1
+          }
+        ],
+        [
+          4294967334,
+          {
+            "color": [
+              255,
+              240,
+              120
+            ],
+            "size": 1
+          }
+        ],
+        [
+          4294967335,
+          {
+            "color": [
+              255,
+              240,
+              120
+            ],
+            "size": 1
+          }
+        ],
+        [
+          4294967336,
+          {
+            "color": [
+              255,
+              240,
+              120
+            ],
+            "size": 1
+          }
+        ],
+        [
+          4294967337,
+          {
+            "color": [
+              255,
+              240,
+              120
+            ],
+            "size": 1
+          }
+        ],
+        [
+          4294967338,
+          {
+            "color": [
+              255,
+              240,
+              120
+            ],
+            "size": 1
+          }
+        ],
+        [
+          4294967339,
+          {
+            "color": [
+              255,
+              240,
+              120
+            ],
+            "size": 1
+          }
+        ],
+        [
+          4294967340,
+          {
+            "color": [
+              255,
+              240,
+              120
+            ],
+            "size": 1
+          }
+        ],
+        [
+          4294967341,
+          {
+            "color": [
+              255,
+              240,
+              120
+            ],
+            "size": 1
+          }
+        ],
+        [
+          4294967342,
+          {
+            "color": [
+              255,
+              240,
+              120
+            ],
+            "size": 1
+          }
+        ],
+        [
+          4294967343,
+          {
+            "color": [
+              255,
+              240,
+              120
+            ],
+            "size": 1
+          }
+        ],
+        [
+          4294967344,
+          {
+            "color": [
+              255,
+              240,
+              120
+            ],
+            "size": 1
+          }
+        ],
+        [
+          4294967345,
+          {
+            "color": [
+              255,
+              240,
+              120
+            ],
+            "size": 1
+          }
+        ],
+        [
+          4294967346,
+          {
+            "color": [
+              245,
+              120,
+              190
+            ],
+            "size": 1
+          }
+        ],
+        [
+          4294967347,
+          {
+            "color": [
+              245,
+              120,
+              190
+            ],
+            "size": 1
+          }
+        ],
+        [
+          4294967348,
+          {
+            "color": [
+              245,
+              120,
+              190
+            ],
+            "size": 1
+          }
+        ],
+        [
+          4294967349,
+          {
+            "color": [
+              245,
+              120,
+              190
+            ],
+            "size": 1
+          }
+        ],
+        [
+          4294967350,
+          {
+            "color": [
+              245,
+              120,
+              190
+            ],
+            "size": 1
+          }
+        ],
+        [
+          4294967351,
+          {
+            "color": [
+              100,
+              200,
+              250
+            ],
+            "size": 1
+          }
+        ],
+        [
+          4294967352,
+          {
+            "color": [
+              100,
+              200,
+              250
+            ],
+            "size": 1
+          }
+        ],
+        [
+          4294967353,
+          {
+            "color": [
+              100,
+              200,
+              250
+            ],
+            "size": 1
+          }
+        ],
+        [
+          4294967354,
+          {
+            "color": [
+              100,
+              200,
+              250
+            ],
+            "size": 1
+          }
+        ],
+        [
+          4294967355,
+          {
+            "color": [
+              100,
+              200,
+              250
+            ],
+            "size": 1
+          }
+        ],
+        [
+          4294967356,
+          {
+            "color": [
+              100,
+              200,
+              250
+            ],
+            "size": 1
+          }
+        ],
+        [
+          4294967357,
+          {
+            "color": [
+              100,
+              200,
+              250
+            ],
+            "size": 1
+          }
+        ]
+      ],
+      "Toxin": [
+        [
+          4294967346,
+          {
+            "damage_per_unit": 3.0
+          }
+        ],
+        [
+          4294967347,
+          {
+            "damage_per_unit": 3.0
+          }
+        ],
+        [
+          4294967348,
+          {
+            "damage_per_unit": 3.0
+          }
+        ],
+        [
+          4294967349,
+          {
+            "damage_per_unit": 3.0
+          }
+        ],
+        [
+          4294967350,
+          {
+            "damage_per_unit": 3.0
+          }
+        ]
+      ]
+    },
+    "resources": {
+      "reproduction_pending": 0
+    }
+  }
+}

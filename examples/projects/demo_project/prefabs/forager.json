@@ -1,0 +1,53 @@
+{
+  "format": "simworld-prefab",
+  "name": "forager",
+  "components": {
+    "Position": {},
+    "Energy": {
+      "value": 40.0,
+      "max": 100.0
+    },
+    "Metabolism": {
+      "basal": 0.3,
+      "diet": {
+        "nutrients": 3.0
+      }
+    },
+    "Mover": {
+      "speed": 1.2
+    },
+    "Brain": {
+      "kind": "seek_field",
+      "params": {
+        "field": "nutrients",
+        "radius": 3,
+        "bite": 1.0
+      }
+    },
+    "Reproduction": {
+      "threshold": 60.0,
+      "cost": 5.0,
+      "offspring_energy": 25.0,
+      "cooldown": 15.0,
+      "mutation_rate": 0.08
+    },
+    "Genome": {
+      "genes": {
+        "Mover.speed": 1.2,
+        "Metabolism.basal": 0.3
+      }
+    },
+    "Age": {
+      "lifespan": 250.0
+    },
+    "Appearance": {
+      "color": [
+        255,
+        240,
+        120
+      ],
+      "size": 1
+    },
+    "Territory": {}
+  }
+}

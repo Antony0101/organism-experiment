@@ -148,12 +148,11 @@ class World:
 
     def load_plugins(self, directory) -> list[str]:
         """Execute direct Python source files in filename order, skipping private files."""
-        requested_directory = str(directory)
         directory = Path(directory).resolve()
         if not directory.is_dir():
             raise PluginError(f"Plugin directory {directory} is not a directory.")
-        if requested_directory not in self.plugin_dirs:
-            self.plugin_dirs.append(requested_directory)
+        if str(directory) not in self.plugin_dirs:
+            self.plugin_dirs.append(str(directory))
         return [
             self._exec_plugin_file(path)
             for path in sorted(directory.glob("*.py"))
@@ -635,7 +634,11 @@ class World:
                 raise TypeError("Entity name must be a string or None.")
             if name in self._names:
                 raise DuplicateNameError(f"An entity named {name!r} already exists.")
-
+        position = prepared.get("Position")
+        if position is not None:
+            # Spatial insertion rejects invalid coordinates. Check them before
+            # allocation so a failed spawn cannot consume a slot or attach data.
+            self.spatial._cell(position.x, position.y)
         return prepared
 
     def _finish_spawn(self, e: Entity, components, name) -> None:
@@ -772,6 +775,11 @@ class World:
             if isinstance(comp, (str, type)):
                 raise NotAComponentError("add() expects component instances, not names or classes.")
             prepared.append((name, comp))
+        # All arguments, including repeated Position replacements, must validate
+        # before the first component or spatial membership is changed.
+        for name, comp in prepared:
+            if name == "Position":
+                self.spatial._cell(comp.x, comp.y)
         for name, comp in prepared:
             self._stores.setdefault(name, {})[e] = comp
             if name == "Position":

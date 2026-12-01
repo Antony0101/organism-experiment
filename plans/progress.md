@@ -2251,3 +2251,840 @@ Added AddComponent/RemoveComponent in simworld/editor/commands.py. Add accepts a
 Tests first: the new module failed collection because AddComponent/RemoveComponent were absent. The first implementation run exposed a test snapshot using the nonexistent SpatialHash._buckets attribute; corrected it to the existing _cells member before rerunning. Final focused command/lifecycle/entity/hierarchy checks (`.venv/bin/python -m pytest -o addopts= -q tests/test_editor_components.py tests/test_editor_lifecycle_helpers.py tests/test_editor_entities.py tests/test_editor_hierarchy_commands.py`): 118 passed in 1.03s. Full suite (`.venv/bin/python -m pytest -o addopts= -q tests`): 1,454 passed in 24.19s, including 48 new component-command cases. Coverage includes exact fingerprint/store-order roundtrips, mutable independence, absent/empty/populated stores, same-instance restoration, stale/reused ids, missing/already-present/invalid-spec failures preserving history/token/revision/redo and all existing instances, immediate spatial queries, invalid Position atomicity and transaction rollback/repeated redo. Read-only contract review confirmed template, identity, store-order, validation and spatial requirements; final local review checked both command implementations against Blueprint §6.3. `.venv/bin/python /tmp/verify_099_108_docs.py`: 72 independent Python programs (README 13, developer guide 40, other guides 19) and 265 local links/anchors passed. A fresh subprocess blocked pygame/DPG imports and passed component command do/undo. `git diff --check` passed. Baseline audit retained all 154 pre-existing files and unrelated dirty changes; only six intended existing files and one new test module changed, with the staged index unchanged. Steps 001–124 are complete; the Phase 7 gate remains open. No files were staged, committed or published.
 
 Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Step 125 — Edit component fields undoably
+
+**Status:** complete. **Date:** 2026-12-01. **Next:** Step 126 — Define brushes and clipped cell footprints.
+
+Added SetFields/SetField with construction-time field validation/coercion, detached values, atomic trial assignment, immediate Position updates, no-op detection and oldest-old/latest-new merging. Brain.kind/params edits intentionally retain the runtime policy cache (G16); clear/rebuild it separately.
+
+Tests first: five missing-command failures. Final focused field/component/history regressions: 74 passed. Exact roundtrips, spatial queries, multi-field rejection, merging, mutable copies, clamping and retained Brain cache passed. Reviewed before the next step.
+
+Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Step 126 — Define brushes and clipped cell footprints
+
+**Status:** complete. **Date:** 2026-12-01. **Next:** Step 127 — Paint layers with reversible sparse diffs.
+
+Added validated Brush and row-major brush_cells using cell-centre Euclidean/Chebyshev inclusion, containing-cell inclusion and clipping. Shapes/modes and finite radii 0–512 are checked.
+
+Tests first: six missing-module failures. Final brush checks: 6 passed, covering asymmetric grids, radius zero, outside centres, clipping and circle/square differences. No painting command added early.
+
+Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Step 127 — Paint layers with reversible sparse diffs
+
+**Status:** complete. **Date:** 2026-12-01. **Next:** Step 128 — Fill regions and define layers.
+
+Added PaintLayer sparse element diffs (including vector cells), set/add/erase modes, bounded float math, integer rounding and dtype clipping, terrain-name values, path/property-cache invalidation and stroke merging that retains oldest old/latest new per index.
+
+Tests first: three missing-command failures. Corrected a test to expect the engine UnknownTerrainError on unknown terrain names. Final brush/paint checks: 9 passed. Exact roundtrip/redo, overlapping merged strokes, no-op footprints, uint8 clipping/rounding, erase defaults and immediate cached-path invalidation passed.
+
+Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Step 128 — Fill regions and define layers
+
+**Status:** complete. **Date:** 2026-12-01. **Next:** Step 129 — Edit layer properties.
+
+Added half-open clipped FillLayerRegion using sparse diffs and DefineLayer/field using engine prerequisite checks. Replacement opt-in retains the prior layer object/data/metadata for exact undo; new definitions undo by removing the created layer.
+
+Tests first: two missing-command failures. Corrected a test insertion placement before final run. Final layer/brush checks: 11 passed, including vector rectangles, empty reversed rectangles, field regrowth prerequisites, new layer/field roundtrips and replacement identity/data restoration.
+
+Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Step 129 — Edit layer properties
+
+**Status:** complete. **Date:** 2026-12-01. **Next:** Step 130 — Define and edit terrains undoably.
+
+Added mergeable SetLayerProperty for bounds, decay/diffusion, tooltip/color and dotted props. Numeric/color/JSON validation precedes mutation; missing props are removed on undo. Bounds change metadata without clamping existing data.
+
+Tests first: eight missing-command failures. Final brush/layer checks: 19 passed. Every supported property has an exact roundtrip; invalid bounds/values are atomic, repeated max edits merge and undo restores original bounds/data.
+
+Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Step 130 — Define and edit terrains undoably
+
+**Status:** complete. **Date:** 2026-12-01. **Next:** Step 131 — Edit world settings and user resources.
+
+Added DefineTerrain and mergeable EditTerrain. Undo restores original terrain records and rebuilds LUTs/property caches/paths. Define ensures a terrain layer only after definition validation and removes it on undo only when created by this command; edits merge props and preserve other properties.
+
+Tests first: two missing-command failures. Final terrain/layer checks: 15 passed. New/redefined terrain exact roundtrips, original instance/layer retention, duplicate-id atomicity, props/color changes and same-tick cached route invalidation passed.
+
+Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Step 131 — Edit world settings and user resources
+
+**Status:** complete. **Date:** 2026-12-01. **Next:** Step 132 — Control modules and the execution schedule.
+
+Added SetWorldSetting and protected JSON-like SetResourceValue edits. Reseeding preserves/restores old generator state, dt updates both settings and the dt resource, cell-size edits preflight/rebuild spatial membership, and missing extra/resource keys differ from explicit None.
+
+Tests first: 14 missing-command failures. Final settings/resource/layer/field checks: 37 passed. Seven settings roundtrip with RNG continuation and spatial queries; invalid dimensions/protected resources/nonfinite JSON reject atomically. Review regressions also fixed exact int64/uint64 layer arithmetic and reject custom component setters before cross-field side effects; three failing regressions preceded fixes.
+
+Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Step 132 — Control modules and the execution schedule
+
+**Status:** complete. **Date:** 2026-12-01. **Next:** Step 133 — Edit and spawn prefabs.
+
+Added SetModuleEnabled/SetSystemEnabled with no-op detection and SetSystemOrder with mergeable edits and scheduler cache invalidation. Toggle state uses existing engine module gates for systems/events/actions.
+
+Tests first: two missing-command failures. Final focused world/scheduler/module/event/action regressions: 108 passed. Commands roundtrip, same-value toggles stay out of history, unknown modules reject atomically, and edited order changes actual system execution then undo restores it.
+
+Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Step 133 — Edit and spawn prefabs
+
+**Status:** complete. **Date:** 2026-12-01. **Next:** Step 134 — Validate user-authored schemas.
+
+Added DefinePrefab, DefinePrefabFromEntity (omitting Parent), DeletePrefab and lazily prepared SpawnPrefab using CreateEntity allocator restoration. Templates/overrides are detached and positioned spawns update Position. System order accepts finite fractional priorities, matching the engine.
+
+Tests first: two missing-command failures. Final prefab/entity/world/engine-prefab checks: 70 passed. Define/redefine/delete/capture each roundtrip; invalid component specs and positions are atomic; positioned override spawns restore exact allocator/store state on undo and redo.
+
+Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Step 134 — Validate user-authored schemas
+
+**Status:** complete. **Date:** 2026-12-01. **Next:** Step 135 — Build and persist generated component classes.
+
+Added FieldSchema/ComponentSchema validation, all eight field types, safe identifiers, numeric bounds/defaults, choices, strict unknown-key checks, schema format/version handling, lookup and JSON roundtrips. Descriptions are data only and do not evaluate code.
+
+Tests first: 20 missing-module failures. Final schema validation checks: 20 passed. Every type roundtrips; invalid names/types/defaults/ranges/choices, duplicate field names, unknown keys and newer format versions fail clearly.
+
+Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Step 135 — Build and persist generated component classes
+
+**Status:** complete. **Date:** 2026-12-01. **Next:** Step 136 — Undo schema definition and removal.
+
+Added slotted generated classes with reflected props and simworld_user_components ownership, SchemaStore registration/definition/versioning/removal, atomic list/directory loads and directory persistence with stale schema-file cleanup. Unrelated JSON files are retained.
+
+Tests first: two missing-store failures. Initial checks exposed Python 3.12 make_dataclass overriding the supplied module; explicit class module assignment fixed ownership before completion. Final schema checks: 22 passed. Generated tuple conversion/slots/reflection, identical/changed versions, Python-owned collision rejection, directory/list roundtrips, cleanup and failed-batch registry atomicity passed.
+
+Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Step 136 — Undo schema definition and removal
+
+**Status:** complete. **Date:** 2026-12-01. **Next:** Step 137 — Capture complete play snapshots.
+
+Added undoable DefineComponentSchema/RemoveComponentSchema with fully staged instance migration, new defaults for invalid shared values, global registry publication after validation, and restoration of original schema/ComponentInfo/class/instances/store order.
+
+Tests first: two missing-command failures. Final schema/field/component checks: 78 passed. Define/migrate/remove exact roundtrips restore original class and same live instances, preserve dictionary/order, retain valid shared fields, default invalid/new fields, and reject Python-owned collisions atomically. Tests isolate global registration with clean_components.
+
+Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Step 137 — Capture complete play snapshots
+
+**Status:** complete. **Date:** 2026-12-01. **Next:** Step 138 — Restore snapshots into existing worlds.
+
+Added WorldSnapshot.capture and detached layer state, ordered components, allocator/names/prefabs, terrain records, settings/resources/RNG, module/system flags and action counters. Uncopyable resource keys are explicitly listed in shared_resources and retained by reference; Brain.policy is copied as captured.
+
+Tests first: two missing-snapshot failures. Final capture/fingerprint checks: 26 passed. Capture leaves fingerprints/store order unchanged; later component, array, resource, extra-setting and RNG edits cannot alter saved copies. The explicit external-handle fallback is verified. Restore is left for Step138.
+
+Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Step 138 — Restore snapshots into existing worlds
+
+**Status:** complete. **Date:** 2026-12-01. **Next:** Step 139 — Provide bounded structured editor logs.
+
+Implemented repeatable snapshot restore into the existing World: existing store dictionaries/settings/captured layer objects and compatible arrays are preserved, terrain maps/LUTs and RNG are restored, extra simulation data is removed, all action/event/deferred command queues are cleared, action counters/flags return to capture, and spatial/path services rebuild immediately. Replaced same-name play layers are discarded in favor of the captured layer object.
+
+Tests first: two missing-restore failures. Final snapshot/state/spatial/path regressions: 61 passed. Repeated play/mutate/restore matches fingerprint and store order, including RNG generator replacement, entities/names, held array/layer/store references, queues/reserved work, counters, settings/resource aliases, terrain props, cached paths and immediate nearby queries.
+
+Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Step 139 — Provide bounded structured editor logs
+
+**Status:** complete. **Date:** 2026-12-01. **Next:** Step 140 — Expose the headless editor API.
+
+Added immutable LogEntry and bounded LogModel with four levels, timestamps/sequence numbers, formatted lines, level/source filters, subscription/unsubscription, retained error counts, clearing and contextual plugin errors. Logging remains outside World state and has no GUI imports.
+
+Tests first: four missing-module failures. Final log/snapshot checks: 8 passed. Four log behavior groups verify formatting/levels/sequences, subscribers, bounded filtering/error counts/clear/invalid inputs and plugin diagnostics. Steps125–139 completed sequentially; consolidated exports (140) remain unstarted pending final batch regression checks.
+
+Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Steps 125–139 — Final batch verification
+
+**Date:** 2026-12-01. Completed the fifteen requested steps in sequence, with
+focused tests, review and a recorded checkpoint before each successor. Steps
+001–139 are checked (139/194). Step 140 — Expose the headless editor API — is
+next; the Phase 7 gate remains open. Consolidated exports, scene/session/project
+workflows and GUI features were not implemented in this batch.
+
+Delivered component field edits; validated brushes and sparse painting/fills;
+layer/terrain definitions and metadata; settings/resources and schedule controls;
+prefab editing/spawning; schema validation, generated classes, persistence and
+undoable migration; detached play capture/repeatable in-place restore; and bounded
+structured logs. The developer guide documents the APIs with five new independent
+examples. Existing engine APIs, dependencies and persistence formats are unchanged.
+
+Final evidence:
+
+- `.venv/bin/python -m pytest -o addopts= -q tests`: **1,535 passed in 25.71s**,
+  including **81 new cases** across eight test modules. An earlier full run
+  passed 1,533 before the final schema-redo/plugin-name regressions were added.
+- `.venv/bin/python /tmp/verify_099_108_docs.py`: **77 independent programs**
+  (README 13, developer guide 45, other guides 19) and **271 local links/anchors**
+  passed. Examples run in isolated Python processes and temporary directories.
+- A fresh subprocess imported every current headless editor module and exercised
+  painting/snapshot restore with pygame/DPG imports blocked. The editor AST import
+  audit passed; no front-end dependency was added.
+- `.venv/bin/python -m pip --no-cache-dir check`: no broken requirements.
+  `git diff --check`: passed.
+- Baseline hash audit preserved all **155 pre-existing files**. Only seven
+  intended existing files changed and eleven intended files were added (three
+  editor modules and eight test modules). The staged index is unchanged; checked
+  plan steps are exactly 001–139. No files were staged, committed or published.
+
+Independent review checked world commands/schema migration and snapshot/log
+contracts. Failing regressions preceded fixes for int64/uint64 paint precision,
+custom setter side effects, and doubled canonical plugin prefixes. Explicit
+schema-store/registry redo checks cover changes invisible to world fingerprints.
+Python 3.12 generated-class module ownership was corrected during Step 135.
+
+Documented boundaries: SetFields supports ordinary mutable dataclasses and
+rejects custom setters/frozen classes before mutation; editing Brain.kind/params
+retains the intentional policy-cache gap. Snapshot code/module options/schedule
+definitions must remain unchanged during play. Uncopyable resource values are
+explicit shared references whose internal changes cannot be rewound. Copyable
+opaque resources with address-based repr have diagnostic, nonstable fingerprints.
+Captured layer objects win over play-created same-name replacements; compatible
+arrays retain identity. No GUI checks were needed for these headless steps.
+
+## Step 140 — Expose the headless editor API
+
+**Status:** complete. **Date:** 2026-12-01. **Next:** Step 141 — Audit command coverage and failure atomicity.
+
+Exposed all implemented headless commands, errors, validation/hierarchy/state helpers, schemas and logs from simworld.editor through an explicit __all__. No future workflow or front-end module is imported.
+
+Tests first: two missing-export failures. Final editor/root public API tests: 16 passed. Exports match their implementation modules and a fresh subprocess runs entity/field edits with pygame/DPG imports blocked. Root engine API remains unchanged.
+
+Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Step 141 — Audit command coverage and failure atomicity
+
+**Status:** complete. **Date:** 2026-12-01. **Next:** Step 142 — Verify the editor-core milestone.
+
+Audited all 27 public concrete command classes and hierarchy factories against exact-state roundtrip, merge, no-op and failure tests; added a mechanically checked failure matrix and docs/editor-command-coverage.md. Closed all six review findings: preserve captured RNG identity/state and shared resource graphs on snapshot restore; preflight public World spawn/add Position coordinates; reject descriptor setters; invalidate named terrain layers; and reject nonnormalized Unicode identifiers. Brain policy-cache and external-resource limits remain documented.
+
+Tests first: six editor review regressions and 36 public/deferred Position lifecycle cases reproduced their failures before fixes. Final audit/review/lifecycle/history checks: 99 passed. The world-specific focused regression passed 134 tests. API audit covers every exported command, existing redo preservation, no-op behavior and global registry atomicity. Per-command roundtrip evidence is listed in the coverage document. git diff --check passed; no workflow features were introduced.
+
+Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Step 142 — Verify the editor-core milestone
+
+**Status:** complete. **Date:** 2026-12-01. **Next:** Step 143 — Define scene envelopes and migrations.
+
+Passed the Phase7 headless editor-core gate after auditing all 27 public concrete commands, hierarchy factories, schemas and snapshots. Consolidated exports are display-free; code/Brain-cache/external-resource limits are documented.
+
+Full accumulated suite: .venv/bin/python -m pytest -o addopts= -q tests: 1,615 passed in20.06s. Documentation verifier: 77 independent programs and271 local links/anchors passed before adding the checked coverage-document link. Fresh subprocess blocked pygame/DPG and exercised root exports, undo and snapshot restoration; AST import-boundary audit passed. pip check found no broken requirements; git diff --check passed. Every command has exact-state evidence in docs/editor-command-coverage.md, including schema-only registry checks. No GUI/platform claim made; Phase8 begins at143.
+
+Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Step 143 — Define scene envelopes and migrations
+
+**Status:** complete. **Date:** 2026-12-01. **Next:** Step 144 — Restore scenes with schemas and plugin locations.
+
+Added scene constants, seeded new_world defaults, detached scene envelopes and explicit one-version-at-a-time migrations with plain-world wrapping. Only current system-order differences are emitted. Follow-up snapshot review also preserved extra resource aliases to canonical RNG/settings without losing detached captured values.
+
+Tests first: eight missing-scene failures; final envelope/API checks10 passed. Migration immutability, malformed/newer/bool versions, missing migration, wrong advancement and optional builtins/terrain passed. A failing reserved-runtime alias regression preceded snapshot memo hardening; scene/snapshot/review checks19 passed. Scene loading remains Step144.
+
+Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Step 144 — Restore scenes with schemas and plugin locations
+
+**Status:** complete. **Date:** 2026-12-01. **Next:** Step 145 — Support external compressed layer sidecars.
+
+Added scene_from_dict/load_scene with schemas before component data, explicit plus scene-relative plugin directories, resolved-path deduplication and system-order overrides. Failed loading restores prior component registry and schema-store descriptions.
+
+Tests first: three missing-loader failures. A rollback test initially used a setting the engine currently accepts; changed it to malformed component rows to exercise actual post-schema load failure. Final scene/plugin-persistence/schema checks:45 passed. Plugin code loads once before instances; user classes, metadata, RNG/store order and changed system order restore correctly; malformed scenes roll registrations back.
+
+Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Step 145 — Support external compressed layer sidecars
+
+**Status:** complete. **Date:** 2026-12-01. **Next:** Step 146 — Write scenes atomically and with gzip.
+
+Added compressed NPZ sidecars with stable layer0… keys and scene-stem filenames, embedded/sidecar scene saving, safe allow_pickle=False reads, engine dtype/shape validation and stale canonical-sidecar cleanup on embedded resave.
+
+Tests first: five missing-save failures. Final scene checks16 passed. Both modes preserve full fingerprint/store order, big-endian vector dtype, values and metadata; missing archives/keys and shape mismatches report SceneError; embedded resave removes sidecar. Atomic replacement/gzip are implemented in the immediately following146 step.
+
+Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Step 146 — Write scenes atomically and with gzip
+
+**Status:** complete. **Date:** 2026-12-01. **Next:** Step 147 — Track recent scene paths.
+
+Finished UTF-8/gzip scene I/O, scene-relative plugin paths and staged temporary-file replacement. Sidecar saves back up existing archive data before commit and restore it if scene replacement fails; embedded cleanup happens only after successful JSON commit. Recovery backups survive rollback I/O errors.
+
+Tests first: four gzip/atomic failures. Final scene checks20 passed (22 with editor API regressions). Both layer modes reload gzip/Unicode names, plugin paths are relative, and injected final replacement failures preserve prior scene bytes, sidecar bytes and loadable old data with temp cleanup. Writes use same-directory staging/os.replace; simultaneous writers/crash-atomic two-file transactions are not claimed.
+
+Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Step 147 — Track recent scene paths
+
+**Status:** complete. **Date:** 2026-12-01. **Next:** Step 148 — Create and open project folders.
+
+Added RecentFiles with bounded absolute newest-first paths, deduplication, removal/existing filtering and tolerant user-config reads/writes. Tests isolate config paths. Follow-up scene review closed corrupt NPZ error conversion/schema rollback and made plugin directory tracking canonical at load time so cwd changes cannot redirect saved locations.
+
+Tests first: five missing-recents failures; final recents/scene checks25 passed. Two scene review regressions reproduced BadZipFile leakage and cwd-dependent plugin paths before fixes; scene/recents/plugin persistence/isolation regressions42 passed. No real user configuration was touched.
+
+Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Step 148 — Create and open project folders
+
+**Status:** complete. **Date:** 2026-12-01. **Next:** Step 149 — Persist project prefab files.
+
+Added ProjectManager create/open/atomic metadata saving, validated format/version/name/main-scene metadata, four project directories, safe scene filenames, sorted scene discovery and main-scene fallback. Existing projects are never overwritten by create.
+
+Tests first:15 missing-project failures. Final project/scene/recents checks42 passed. Creation/open metadata roundtrips, overwrite refusal, empty-project fallback, explicit main scene, malformed/newer/bool versions and separator/drive/NUL/parent-traversal scene names passed. No schema/plugin orchestration from Step150 was introduced.
+
+Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Step 149 — Persist project prefab files
+
+**Status:** complete. **Date:** 2026-12-01. **Next:** Step 150 — Manage project schemas and plugin files.
+
+Added project prefab file discovery/read/save/delete/loading with a versionless simworld-prefab envelope, engine component validation, detached copies and atomic JSON replacement. Complete batches validate before world publication and existing scene names (including empty templates) take precedence.
+
+Tests first: two missing-prefab-method failures. Final project/editor/engine prefab checks26 passed. Captured templates omit Parent, mutable read data is independent, invalid replacement preserves prior file bytes, malformed later files leave world templates unchanged, traversal names reject, and scene-first precedence plus deletion pass. Step150 schema/plugin/scene orchestration remains unstarted.
+
+Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Steps 140–149 — Final batch verification
+
+**Date:** 2026-12-01. Completed the ten requested steps in sequence, with a
+verified checkpoint before each successor. Steps 001–149 are checked (149/194).
+The Phase 7 gate passed at Step 142. Phase 8 remains open; Step 150 — Manage
+project schemas and plugin files — is next. No project orchestration, viewport,
+session or GUI feature was implemented ahead of its step.
+
+Delivered explicit headless editor exports and a 27-command coverage audit;
+closed all six reported correctness gaps; added versioned scene envelopes and
+migrations, schema/plugin-first loading, system-order overrides, NPZ sidecars,
+UTF-8/gzip/staged scene writes, recent-file tracking, project metadata/layout and
+validated prefab files. The developer guide includes three new independent
+workflow examples. Plugin directory strings are now canonical absolute paths
+recorded at load time, so changing cwd cannot redirect a later scene save.
+Scene metadata stores these locations relative to the scene. Core root exports,
+dependencies and version 1 world-save structures remain unchanged.
+
+Final evidence:
+
+- `.venv/bin/python -m pytest -o addopts= -q tests`: **1,662 passed in 18.27s**,
+  including **127 new cases** across seven test modules. An earlier final run
+  passed 1,660 before the invalid-UTF8-project/symlink-recents review regressions.
+- `.venv/bin/python /tmp/verify_099_108_docs.py`: **80 independent Python
+  programs** passed (README 13, developer guide 48, other guides 19), together
+  with **274 local links/anchors**.
+- A fresh process blocked pygame/DPG imports, created a project, saved a gzip
+  scene with NPZ vector arrays and reloaded it. All editor AST import boundaries
+  passed, and importing the core engine still does not import the editor.
+- `.venv/bin/python -m pip --no-cache-dir check`: no broken requirements.
+  `git diff --check`: passed.
+- Baseline hash audit preserved all **166 pre-existing files** and earlier dirty
+  work. Thirteen intended existing files changed; ten intended files were added
+  (two editor modules, seven test modules and the coverage document). The staged
+  index is unchanged; checked steps are exactly 001–149. No files were staged,
+  committed or published.
+
+Tests first reproduced every review fix: public/deferred Position mutation,
+retained RNG references and structured/runtime resource aliases, descriptor
+setters, named terrain invalidation and nonnormalized Unicode identifiers.
+Subsequent read-only review found corrupted NPZ errors skipping schema rollback,
+cwd-dependent plugin locations, invalid UTF-8 project names stranding metadata,
+and symlink-loop paths breaking recent-file loading. Failing regressions preceded
+each correction. Atomic scene-save failure tests preserve previous JSON and NPZ
+bytes, and project prefab batches validate before publication with scene-first
+precedence, including empty scene templates.
+
+Documented limits remain: Brain policy caches are not rebuilt by field edits;
+uncopyable resources retain reference semantics; snapshot code/options/schedule
+definitions cannot change during play; opaque repr fingerprints are diagnostic.
+Scene JSON and NPZ replacements are individually atomic and recover from tested
+exceptions, but do not form a crash-atomic transaction against simultaneous
+writers. If rollback I/O fails, a recovery copy is retained and identified.
+No GUI checks were needed for these headless/file-workflow steps.
+
+## Step 150 — Manage project schemas and plugin files
+
+**Status:** complete. **Date:** 2026-12-01. **Next:** Step 151 — Implement camera coordinate math.
+
+ProjectManager now loads schemas, plugins, scenes and prefabs in order; saves schemas/first main scene; tracks per-world plugin mtimes and creates exclusive template files. Files: simworld/editor/project.py, tests/test_editor_project.py.
+
+Tests first: three missing-API failures. Corrected new_world keyword call and scene-metadata test expectation during implementation. .venv/bin/python -m pytest -o addopts="" tests/test_editor_project.py tests/test_editor_scenes.py tests/test_editor_schema.py -q: 68 passed. git diff --check passed. Reviewed ordered loading, same-size source reload, backdated mtime, failure retention and no-overwrite behavior; no future session APIs added.
+
+Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Step 151 — Implement camera coordinate math
+
+**Status:** complete. **Date:** 2026-12-01. **Next:** Step 152 — Pick and drag entities in the viewport.
+
+Added Camera in simworld/editor/viewport.py and coordinate/limit tests in tests/test_editor_viewport.py.
+
+Tests first: 9 missing-module failures. Focused viewport checks: 9 passed. Roundtrip/y-down, pan, resize, tiny/rectangular/zero views, fit and zoom anchors at both limits verified; invalid inputs reject. git diff --check passed; reviewed formulas against blueprint.
+
+Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Step 152 — Pick and drag entities in the viewport
+
+**Status:** complete. **Date:** 2026-12-01. **Next:** Step 153 — Render terrain and entities into the viewport.
+
+Viewport now offers cell/nearest-entity/rectangle picking and offset-preserving drag commands; expanded tests/test_editor_viewport.py.
+
+Tests first: two missing-Viewport failures. Fixed optional-component lookup to respect World.get missing-component errors. Viewport/SetFields/spatial focused suite: 37 passed; exact fingerprint and store-order undo/redo, drag clamping/merging and direct Position index sync checked. git diff --check passed. Reviewed nearest-hit and reversed-box semantics. Draw settings and raster rendering remain for153.
+
+Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Step 153 — Render terrain and entities into the viewport
+
+**Status:** complete. **Date:** 2026-12-01. **Next:** Step 154 — Render scalar and vector overlays.
+
+Added ViewportSettings and per-cell packed RGBA terrain renderer, grid threshold, cached disk markers/selection rings; viewport tests expanded.
+
+Tests first: seven missing settings/render failures. Corrected terrain test to request the lazily allocated terrain layer. Viewport/core-render suite: 64 passed, including negative/undefined ids, alpha/dimensions, zero/tiny sizes, background, grid thresholds and entity visibility/picking. git diff --check passed. Reviewed render ordering and detached pixel result; overlays remain for154. No GUI verification claimed.
+
+Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Step 154 — Render scalar and vector overlays
+
+**Status:** complete. **Date:** 2026-12-01. **Next:** Step 155 — Build the entity inspector model.
+
+Added Overlay and four interpolated color ramps, per-cell scalar/vector magnitude normalization/blending in viewport.py with focused tests.
+
+Tests first: six missing-overlay/LUT failures. Viewport/core-render suite: 70 passed. Checked layer/data/explicit limits, opacity, constant values, integer multidimensional vector overflow avoidance, outside backgrounds and entity/ring draw order. Rendered /tmp/viewport154.png and visually inspected terrain, grid, overlay gradient and selected marker. git diff --check passed; reviewed input validation and independent LUT arrays. GUI remains future scope.
+
+Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Step 155 — Build the entity inspector model
+
+**Status:** complete. **Date:** 2026-12-01. **Next:** Step 156 — Build world and prefab panel models.
+
+Added detached FieldWidget/ComponentPanel/EntityInspector descriptions, registry/category reflection, entity choices and validated field command factories in inspector.py; new tests/test_editor_inspector.py.
+
+Tests first: three missing-module failures. Inspector/field/SetFields suite: 63 passed, including every registered built-in, hidden runtime fields, detached tuple/dictionary data, Parent self exclusion, defaults/choices, readonly validation, clamp and exact undo/redo. git diff --check passed; reviewed against registry metadata. World/prefab panels remain for156.
+
+Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Step 156 — Build world and prefab panel models
+
+**Status:** complete. **Date:** 2026-12-01. **Next:** Step 157 — Introduce session state and notifications.
+
+Added WorldPanel and layer/terrain/setting/resource/module/system/prefab rows with existing command factories in inspector.py; expanded inspector tests. Review hardening also updated project.py/viewport.py and corresponding regression tests.
+
+Tests first: two missing-panel factory failures; inspector/world/layer/prefab commands: 40 passed. Rows exclude terrain layers, use actual execution order, expose descriptive reads/writes and protect runtime values; all row command categories roundtrip exact state/order. Independent review reproduced two failing regressions covering four issues; project-relative paths, compressed scene names, offscreen rectangles and overflow-safe zoom were corrected; project/viewport suite: 48 passed. git diff --check passed; no step157+ code introduced.
+
+Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Step 157 — Introduce session state and notifications
+
+**Status:** complete. **Date:** 2026-12-01. **Next:** Step 158 — Manage selection through the session.
+
+Introduced EditorSession ownership, fitted viewport, modes/state, dirty/title, subscriptions and guarded execute/run/transaction/undo/redo; exported implemented viewport/inspector/session APIs and updated headless import checks. New tests/test_editor_session.py.
+
+Tests first: four missing-session setup errors. Session/public-API/command-stack focused suite: 27 passed. Direct execute raises, run logs domain failures and preserves programming errors; dirty returns clean at saved history token; transactions notify/invalidate after commit and rollback; no real recent-files configuration written. git diff --check passed. Reviewed callback snapshots and lazy scenes import; painting/play/scene workflows remain future.
+
+Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Step 158 — Manage selection through the session
+
+**Status:** complete. **Date:** 2026-12-01. **Next:** Step 159 — Expose entity and world editing workflows.
+
+Added session select/toggle/clear/primary APIs with ordered deduplication, deterministic sets, additive primary selection and view-only use during play; expanded session tests.
+
+Tests first: two missing-select failures. Session/hierarchy suite: 18 passed. Checked dead-id filtering, additive ordering, primary-last behavior, no-op notifications, deletion pruning before world topic, and no automatic reselection on data undo. git diff --check passed; selection is UI state and does not dirty the world.
+
+Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Step 159 — Expose entity and world editing workflows
+
+**Status:** complete. **Date:** 2026-12-01. **Next:** Step 160 — Paint continuous strokes through the session.
+
+Added guarded session entity creation/deletion/duplication/naming/hierarchy/component/field, prefab capture/spawn/delete and world setting/module/system/terrain facades; grouped deletes/duplicates and clamped default placement. Updated developer guide/README and plan summaries with current APIs, scope and four runnable examples. Files: session.py, test_editor_session.py, docs/developer-guide.md, README.md and plans; precise error expectations hardened in project tests.
+
+Tests first: 15 missing-facade failures; session/API/inspector/command suite: 52 passed. All facade categories have exact fingerprint/store-order do/undo/redo checks, mode guards, overlapping recursive deletion, independent copied templates and transaction grouping. Complete accumulated suite: .venv/bin/python -m pytest -o addopts="" tests -q: 1721 passed in8.69s. Final project/session/viewport/inspector/API checks: 79 passed after precise error assertions.
+
+Documentation verifier: 84 independent Python programs and324 local links/anchors passed across24 Markdown documents; four new guide examples use temporary recents paths. Reviewed docs against code; corrected Parent field-validation description and made UI selection behavior on rollback explicit. Source review found no additional inspector/session bugs. Baseline audit retained all176 prior files and the unchanged git index; only intended editor/test/documentation files changed or added. git diff --check passed. Phase8 gate remains open; no GUI, continuous strokes, pointer routing or play lifecycle implemented. Next160 only when requested.
+
+Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Step 160 — Paint continuous strokes through the session
+
+**Status:** complete. **Date:** 2026-12-01. **Next:** Step 161 — Route viewport pointer interactions.
+
+Added session paint tools/layer/terrain selection, capped interpolated strokes, merge boundaries and fill_region; tests/test_editor_session_tools.py.
+
+Tests first: two missingAPI failures. Added a failing extreme-coordinate cap check and corrected overflow-safe dab counting/interpolation. Focused session-tools/brush tests:8 passed. Exact fingerprint/store-order undo/redo, consecutive stroke separation, contiguous normal strokes,400-dab cap, fills, invalid selections and play guards verified. git diff --check passed; reviewed current-step scope.
+
+Phase 8 gate remains open. Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Step 161 — Route viewport pointer interactions
+
+**Status:** complete. **Date:** 2026-12-01. **Next:** Step 162 — Restore edit state after play and pause.
+
+Added pointer_down/move/up routing for selection, shift toggles, grab-offset drags, continuous paint and in-world prefab spawn; new pointer tests.
+
+Tests first: two missing pointerAPI failures. Session-tools/viewport suite:30 passed. Exact drag undo, separate gesture history, empty/shift clicks, paint interpolation, spawn warning/bounds and paused-mode mutation guards verified. git diff --check passed; reviewed event routing and pointer-up sealing.
+
+Phase 8 gate remains open. Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Step 162 — Restore edit state after play and pause
+
+**Status:** complete. **Date:** 2026-12-01. **Next:** Step 163 — Advance simulation at bounded rates.
+
+Added play/pause/stop/step_once with gesture completion before WorldSnapshot capture and in-place restoration; new tests/test_editor_session_play.py.
+
+Tests first: two missing lifecycleAPI failures. Corrected test to call World.step repeatedly rather than passing a timestep argument. Session-play/snapshot/tools suite:10 passed. Exact state/order/RNG and held layer/array identities restored; undo/dirty tokens survive; simulated selection pruned; step-from-edit becomes paused; mode guards and logs verified. git diff --check passed. Bounded advancement/error handling remains163.
+
+Phase 8 gate remains open. Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Step 163 — Advance simulation at bounded rates
+
+**Status:** complete. **Date:** 2026-12-01. **Next:** Step 164 — Open and save scenes through the session.
+
+Added validated speeds, fractional advancement with20-step cap/dropped excess, shared step error handling and traceback logging; expanded play tests.
+
+Tests first: two missingadvance failures. Session-play/session suite:28 passed. Verified fractional/speed counts, repeated exact play/stop, huge-time cap, no delayed catchup, invalid speeds, and partial-system failure pausing/logging followed by exact Stop restoration. git diff --check passed; reviewed accumulator reset and tick logging.
+
+Phase 8 gate remains open. Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Step 164 — Open and save scenes through the session
+
+**Status:** complete. **Date:** 2026-12-01. **Next:** Step 165 — Open and save complete projects.
+
+Added scene metadata capture/validation, scene adoption/new/open/save, saved-token boundaries and isolated failed-load registry handling; new tests/test_editor_session_files.py.
+
+Tests first: three missing scene facade failures. Session-files/core-scenes/play suite:29 passed. Camera/brush/overlay and sidecar/gzip roundtrips, clean tokens after undo, post-save merge boundary, failed I/O/malformed editor metadata preserving old world/history/registrations, isolated recents, open-stops-play and edit-only save verified. git diff --check passed; reviewed publication order. Project session integration remains165.
+
+Phase 8 gate remains open. Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Step 165 — Open and save complete projects
+
+**Status:** complete. **Date:** 2026-12-01. **Next:** Step 166 — Edit schemas and reload plugins through the session.
+
+Added session project creation/opening, project-aware scene loading/new/save, first-main-scene metadata/schema persistence and prefab-file saving; expanded session file tests.
+
+Tests first: two missing project facade failures. Session-files/project suite:27 passed. Verified schemas before component use, project/main-scene title/path, saved scene prefab precedence, project-aware new scene, isolated failed-open world/history/registry preservation and clean adoption. git diff --check passed. Files are individually staged; a complete project save is not one filesystem transaction.
+
+Phase 8 gate remains open. Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Step 166 — Edit schemas and reload plugins through the session
+
+**Status:** complete. **Date:** 2026-12-01. **Next:** Step 167 — Generate the canonical editor demo project.
+
+Added undoable session schema definition/removal and edit-only explicit/changed plugin reload with class-identity history invalidation; new tests/test_editor_session_plugins.py.
+
+Tests first: three missing schema/reload facade failures. Session-plugins/schema/play suite:32 passed. Exact schema instance/class/registry undo, clean tokens, live reload migration, warning/history clear on class replacement, retained history on system-only reload, failed reload rollback/logging and backdated mtimes checked. Paused-step reload/schema operations reject. git diff --check passed; no plugin reload represented as undoable.
+
+Phase 8 gate remains open. Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Step 167 — Generate the canonical editor demo project
+
+**Status:** complete. **Date:** 2026-12-01. **Next:** Step 168 — Verify the headless workflow milestone.
+
+Added examples/projects/build_demo_project.py and generated demo_project with project metadata, main scene,3prefabs, Territory schema and toxin plugin; new demo tests. Corrected editor.overlays to blueprint layer-name-list format with optional detailed overlay_settings and backward development-save loading.
+
+Tests first: missing generator/assets failures and a failing overlay-format regression. Generator CLI succeeded; demo/session-files suite:8 passed. Rebuilding same folder produces identical scene bytes; all62 positioned/basic entities,55 Territory/Reproduction/Genome/Age,5Toxin, layer order, relative plugin dirs and camera/schema/prefab formats verified. Session open/play/Stop restores exact state/order with no console errors. git diff --check passed. Procedural terrain uses seeded engine worldgen; schemas/prefabs/entities use editor APIs. Known absolute plugin options.file wart preserved; no legacy files restored.
+
+Phase 8 gate remains open. Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Step 168 — Verify the headless workflow milestone
+
+**Status:** complete. **Date:** 2026-12-01. **Next:** Step 169 — Parse and format GUI field values.
+
+Verified complete headless editor workflow and file-format contracts; added tests/test_editor_workflow.py, hardened lifecycle/metadata failure paths and demo regeneration based on review; updated README/developer guide with three runnable examples.
+
+Complete suite after review fixes: .venv/bin/python -m pytest -o addopts="" tests -q:1745 passed in11.20s. Focused workflow/demo/play/file suite:17 passed before full rerun. Both embedded and sidecar session open/select/inspect/edit/paint/undo/save/play/Stop scenarios restore exact fingerprints/store order, held layer/array objects and shared cached pathfinder routes. Fresh subprocess blocks pygame/DPG imports and completes demo play/Stop. Project/scene/world/schema versions1 and unversioned prefab envelopes checked.
+
+Read-only review produced failing regressions for Play inside an uncommitted transaction, unrelated schema deletion during demo regeneration, and overflowing camera metadata bypassing registry rollback. Fixed allthree; corrected test-placement errors while constructing regressions. Demo now uses targeted editor scene/schema output saves to preserve unrelated files. Generator CLI succeeded;87 independent documentation programs and330 local links passed. git diff --check passed. No GUI checks claimed. Known global-schema/absolute-plugin-path limitations remain documented.
+
+Phase 8 exit-gate evidence: 1745 full-suite tests passed; embedded and sidecar end-to-end EditorSession scenarios passed; reproducible62entity demo opens/plays/Stops exactly; fresh no-GUI subprocess passed; held grids/RNG/path service restored.
+
+Phase 8 exit gate passed; the Phase 9 GUI gate remains open. Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Step 169 — Parse and format GUI field values
+
+**Status:** complete. **Date:** 2026-12-01. **Next:** Step 170 — Model layout and panel invalidation.
+
+Added pure gui_model field formatting/parsing, DPG0–255color conversion and detached RGBA texture adapters; new tests/test_editor_gui_model.py and documented runnable example.
+
+Tests first:19 missing-module failures. Helper/field/publicAPI focused suite:75 passed. Independent review reran19helpercases and found no further material issues. Final complete suite:1764 passed in14.89s. Documentation:88 independentPythonprograms and332 local links/anchors across24documents passed. Manual fresh interpreter blocks DPG/pygame imports and exercises parser/texture helpers successfully. Python3.12.3,NumPy2.5.4,pytest9.2.0. git diff --check passed.
+
+Baseline182 files preserved and git index unchanged; only session/editor helper, focused tests, generated demo and documentation/plan files touched. Phase8 gate passed; Phase9 GUI gate remains open and real-window/input checks are NOT RUN because their implementation belongs to later steps. Layout, invalidation and FrameGate are not prebuilt. Next170.
+
+Phase 0–8 gates remain passed; the Phase 9 GUI gate remains open. Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Step 170 — Model layout and panel invalidation
+
+**Status:** complete. **Date:** 2026-12-01. **Next:** Step 171 — Gate viewport frames and texture resizing.
+
+Added pure fixed layout, panel dirty flags/topic mapping, bounded/filterable hierarchy rows, integer dialog parser and18shortcut descriptions; expanded GUI model tests.
+
+Tests first:11 missing helper failures. GUI-model/hierarchy checks:42 passed. Verified documented1600x900/1280x720/800x500/minimum layouts, positive contained rectangles/abuttingviewport, topic read-and-clear behavior, flat filters/id sorting/limits, shortcut uniqueness and parsing fallback. git diff --check passed; reviewed against6.14. No DPG dependency imported.
+
+Phase 0–8 gates remain passed; the Phase 9 GUI gate remains open. Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Step 171 — Gate viewport frames and texture resizing
+
+**Status:** complete. **Date:** 2026-12-01. **Next:** Step 172 — Create the subprocess GUI smoke test.
+
+Added FrameGate dirty requests, play rendering cap and stable-size settling with tiny/canceled resize handling; expanded pure GUI model tests.
+
+Tests first:two missingFrameGate failures. GUI model suite:32 passed. Static idle avoids redraw, play stays capped even when dirty, stable resizes settle after0.15s and changing/canceled/tiny requests reset pending state. git diff --check passed; reviewed timing boundaries. Environment setup installed DearPyGui2.3.1 into workspacevenv and an approved real-window5frameprobe passed; no system installs.
+
+Phase 0–8 gates remain passed; the Phase 9 GUI gate remains open. Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Step 172 — Create the subprocess GUI smoke test
+
+**Status:** complete. **Date:** 2026-12-01. **Next:** Step 173 — Own the GUI application lifecycle.
+
+Added isolated editor_gui_runner process and real-window smoke infrastructure with explicit optional dependency/display/GL skip reasons; minimal5-frame DPG probe.
+
+Default sandbox run:1 explicitskip for X socket PermissionError. Approved display-access run of tests/test_editor_gui_smoke.py:1 passed in0.40s; real320x240window rendered5frames and context destroyed. Probe is a setup verification step, without future-app assertions. Native child failures remain failures unless a recognized infrastructure absence is reported. git diff --check passed. Xvfb/xdotool absent; existingDISPLAY used with softwareGL.
+
+Phase 0–8 gates remain passed; the Phase 9 GUI gate remains open. Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Step 173 — Own the GUI application lifecycle
+
+**Status:** complete. **Date:** 2026-12-01. **Next:** Step 174 — Build the fixed editor window layout.
+
+Added optional gui_dpg EditorApp lifecycle/context, real viewport/theme/font setup, synchronous guarded callback adapters, run loop and idempotent cleanup; expanded real child tests and missing-extra import advice test.
+
+Tests first:two missing gui_dpg failures. Approved display-access GUI/import/headlessAPI checks:5 passed in1.54s. Actual5frame application, logged callback failure, shutdown/unsubscribe and partial-setup failure cleanup checked; missing DPG gives exact install advice. git diff --check passed. Source review confirms no DPG calls before context; fixed layout and texture ownership remain174–175. Launch CLI remains187.
+
+Phase 0–8 gates remain passed; the Phase 9 GUI gate remains open. Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Step 174 — Build the fixed editor window layout
+
+**Status:** complete. **Date:** 2026-12-01. **Next:** Step 175 — Upload viewport images and settle resizing.
+
+Replaced startup panel with7fixed editor windows,6menu containers and documented tab/body shell tags; applied pure proportional layout and resize callback.
+
+Tests first:missing shell tags. Real GUI/model suite:35 passed. DPG global WindowMinSize initially enlarged24pxstatus to32; set global minimum20x20 alongside each window minimum. Verified all nativepanelpositions/sizes and viewportpaneorigin270,58. Corrected smoke assumption about desktopdecorations: create_viewport requests0,0, but existingwindowmanager reportsnativeclient6,27; bare-Xvfb placement nottested. git diff --check passed. Inspector/world/prefab widgets remainlatersteps.
+
+Phase 0–8 gates remain passed; the Phase 9 GUI gate remains open. Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Step 175 — Upload viewport images and settle resizing
+
+**Status:** complete. **Date:** 2026-12-01. **Next:** Step 176 — Implement the frame refresh loop.
+
+Added16x16initial dynamic texture, immediate first real-size camera fit, packed RGBA upload, stable resize replacement with unique aliases and safe image-reference release; expanded native smoke/capture scenario.
+
+Tests first:missing texture ownership failure. Real GUI smoke:4 passed in2.16s. Actualtexture grows beyond100pixels, normalizedchannels upload, center/fit math and0.15sresize settling checked; oldtexture aliases removed after image retarget. Captured editor175.png from app framebuffer and visually inspected terrain/markers/layout; screenshot is application-only. git diff --check passed. Frame scheduling/panelrefresh follows176.
+
+Phase 0–8 gates remain passed; the Phase 9 GUI gate remains open. Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Step 176 — Implement the frame refresh loop
+
+**Status:** complete. **Date:** 2026-12-01. **Next:** Step 177 — Wire simulation and history controls.
+
+Implemented ordered frame scheduling, session advance, retained throttled panel invalidations, idle rendering and fresh render-state reset when reopening an app; expanded native frame/workflow/restart scenarios.
+
+Tests first: wrong frame order and no tick advancement. After implementation, real-window/model suite:38 passed in5.53s; 65-frame demo play/Stop restored exact fingerprint/order. Added reopen regression for retained texture dimensions, fixed per-context reset. Native child initially exited SIGSEGV during restart investigation; enabled faulthandler for diagnostic output, then lifecycle and full focused reruns passed. Review confirmed controls remain future177–179.
+
+Phase 0–8 gates remain passed; the Phase 9 GUI gate remains open. Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Step 177 — Wire simulation and history controls
+
+**Status:** complete. **Date:** 2026-12-01. **Next:** Step 178 — Build selectable and draggable hierarchy rows.
+
+Added persistent simulation/tool/history toolbar widgets and Sim/Edit controls, speed checks, frame-world action, mode/tick/history label refresh and enabled state; guarded callbacks route to EditorSession.
+
+Tests first: missing btn_undo. Native GUI/session-play suite:14 passed in6.65s; callbacks exercised play/pause/step/speed/Stop, exact snapshot restore, tools, undo/redo and blocked queued edits. Lifecycle correction to176: repeat tests reproduced DPG2.3.1 SIGSEGV in second-context native render despite texture reset; setup now explicitly permits one native editor context per process and directs reopening to a new process. Repeated setup while ready stays idempotent; cleanup and partial-setup failure run in distinct children. No native crashes after this correction; no retries or skips mask failures.
+
+Phase 0–8 gates remain passed; the Phase 9 GUI gate remains open. Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Step 178 — Build selectable and draggable hierarchy rows
+
+**Status:** complete. **Date:** 2026-12-01. **Next:** Step 179 — Build terrain and brush palette controls.
+
+Added persistent bounded/filterable hierarchy rows, selection, tagged double-click rename dialog, New/Duplicate/Delete/Unparent actions and entity drag/drop payloads; row identities and input widgets survive refresh, obsolete row handlers are removed.
+
+Tests first: missing hierarchy UI. Native GUI/hierarchy model suite:21 passed in7.39s. Corrected unsupported Shift constant exposed by native callbacks. Review found drop target lookup outside guard and stale rename drag-preview label; fixed both and expanded regression, focused hierarchy scenario passed. Verified cycle errors, exact reparent/unparent/rename undo,400visible/5hidden cap, id/case-insensitive filtering, stable row IDs and stale drop containment. Current native tests invoke callbacks; held mouse/double-click automation remains188.
+
+Phase 0–8 gates remain passed; the Phase 9 GUI gate remains open. Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Step 179 — Build terrain and brush palette controls
+
+**Status:** complete. **Date:** 2026-12-01. **Next:** Step 180 — Render and commit inspector widgets.
+
+Added terrain buttons, active layer and overlay ramp/opacity controls, numeric/vector brush values, shape/mode/radius settings and Fill whole layer; view Terrain/Entities/Grid menu toggles request rendering without changing history. Palette detects layer/terrain definition changes and retains existing widget identities.
+
+Tests first: missing terrain controls. After review fixes, native GUI/brush/layer suite:31 passed in9.23s, including10real-window scenarios. Verified terrain painting and exact scalar/vector fill undo, paused fill rejection, finite value parsing, overlay settings/history preservation and app-only screenshot. Independent review exposed NumPy-vector formatting/highlight and nonnumeric-overlay crashes; added failing regression, fixed display normalization/scalar comparison/numeric dtype gating and same-name dtype-change signature. Unsupported visible overlays disable with a warning; no unrelated simulation edits. Visually inspected1280x720 application framebuffer: toolbar/hierarchy/palette fit and demo terrain/entities render. Actual pointer polling, inspector controls and CLI remain future180–188.
+
+Final batch verification: `.venv/bin/python -m pytest -o addopts='' tests -q` passed **1788 tests in 19.53s**, including all10 isolated native GUI scenarios with approved display access and software OpenGL; no skips. Documentation verification passed88 independent Python programs and340 local file/anchor links across24documents. README and developer guide describe the implemented controls, one-context-per-process restriction and remaining GUI work.
+
+Workspace audit preserved all198 baseline files and the existing git index. This batch changed7 existing source/test/documentation/plan files and added4 GUI source/test files; all other pre-existing work is unchanged. Plan checkboxes form exactly the completed prefix001–179; Step180 remains unstarted. `git diff --check` passed. Real mouse/keyboard interaction automation remains unverified until188; callback invocation against native widgets is recorded separately from actual input verification.
+
+Phase 0–8 gates remain passed; the Phase 9 GUI gate remains open. Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Step 180 — Render and commit inspector widgets
+
+**Status:** complete. **Date:** 2026-12-01. **Next:** Step 181 — Render world and prefab panels.
+
+Added gui_panels InspectorView for all12FieldWidget kinds, stable field identities/values, guarded validated commits, parent/name/component controls and immediate mode disablement; connected it to application refresh.
+
+Tests first: missing inspector. Native GUI/inspector model suite:16 passed in11.10s. Verified bounds, typed choices, entity IDs, color/vector/JSON conversions, readonly fields, exact edit undo, add/remove and queued edit guard. Native-focus refresh boundary retains synthetic drafts; actual keyboard typing remains188. Corrected checkbox width/read-only state DPG API assumptions and a test fixture mixing raw allocator changes with creation undo. Independent review fixes preserve focused parent mappings and distinguish colliding choice labels. Deliberate blueprint deviation: decimal text replaces signed32bit input_int for large integers and entity references above600entities, preserving full64bit generational IDs. No later feature implemented.
+
+Phase 0–8 gates remain passed; the Phase 9 GUI gate remains open. Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Step 181 — Render world and prefab panels
+
+**Status:** complete. **Date:** 2026-12-01. **Next:** Step 182 — Build scene and project dialogs.
+
+Added world/layer/terrain/settings/resources/module/scheduler controls using model row command factories, definition forms and prefab selection/spawn/capture/delete/project-save controls. Native scheduler rows reorder in place to execution order; mode/selection invalidation updates enabled state.
+
+Tests first: missing WorldView. Native world/prefab plus65frame workflow:2 passed in4.60s; inspector/prefab models:7 passed. Review fixed alphabetically displayed systems and retained dirty flags for focused inspector/world/prefab inputs; native inspector/world regressions then2 passed in2.82s without a synthetic blur invalidation. Exact undo checks cover dt/layer/terrain/resources/modules/system enable/order/redo/new definitions/prefab spawn/capture; disabled controls refresh immediately. git diff --check passed. Existing session APIs remain the state oracle; held input remains188.
+
+Phase 0–8 gates remain passed; the Phase 9 GUI gate remains open. Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Step 182 — Build scene and project dialogs
+
+**Status:** complete. **Date:** 2026-12-01. **Next:** Step 183 — Build component schema dialogs.
+
+Added File actions, path prompts, new-scene dimensions/seed form, recents, embedded/NPZ setting and Save/Discard/Cancel guards for replacement and File Quit. Dialog errors remain logged and failed prompts stay available; nested first-save continuations are cancelable.
+
+Tests first: absent File actions. Native file scenario passed, plus6session-file model tests. Verified cancel exactness/history, canceled first-save Quit, blank SaveAs/NewProject paths leave filesystem/session unchanged, NPZ saves, recents, Save-before-New, failedOpen rollback and project create/open. Review confirmed numeric dialog IDs protect nested prompt lifetimes; Save in confirmation disables outside edit mode. Optional Browse button omitted deliberately: supported selection is path text and recents per11.2. Physical menu clicks/typing and native window-manager close handling remain unverified until188; FileQuit confirmation is tested through native callbacks.
+
+Phase 0–8 gates remain passed; the Phase 9 GUI gate remains open. Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Step 183 — Build component schema dialogs
+
+**Status:** complete. **Date:** 2026-12-01. **Next:** Step 184 — Build plugin and help menu actions.
+
+Added SchemaDialog with existing/new definitions, field add/remove/type/default/bounds/tooltip/choice rows and guarded Apply/Delete. Schema generation, live migration and undo remain session/model responsibilities; dialog errors display inline and enter LogModel.
+
+Tests first: absent Definecomponent action. Native schema scenario passes all8supported types, exact Entity default above2**53, bound errors, migration preservingoldvalues, Define/Delete undo/redo and mode-disabled Apply. Headlessschema suite:25 passed. Corrected initial storelookup typo and test lookup of intentionally unregistered component. Review found no remaining blocking issue; bounded dialog height keeps manyrows scrollable. Nativephysical typing/click automation remains188; git diff --check passed.
+
+Phase 0–8 gates remain passed; the Phase 9 GUI gate remains open. Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Step 184 — Build plugin and help menu actions
+
+**Status:** complete. **Date:** 2026-12-01. **Next:** Step 185 — Poll pointer and dispatch keyboard input.
+
+Added changed/single plugin reload menus, project-only exclusive new-plugin creation and guarded shortcut/About dialogs. Plugin name/menu enabled state follows session world/mode; new files are preserved on collision and require reopening the project to load.
+
+Tests first: missing pluginmenu. Native plugin/help scenario passed failed-reload fingerprint/token rollback, plugin logsource, paused stale callback guard, timestampacknowledgement, duplicate-file preservation and Help dialogs.15native GUI scenarios passed in14.66s;25plugin/project modeltests passed. Review found no184blocker; incorporated tooltip metadata into inspector rebuild signature so schema tooltip-only edits refresh. Final native inspector/schema focused checks passed. Application-only184framebuffer visually inspected. Shortcut help is a reference: handlers remain185, console/status186, CLI187 and heldinput verification188.
+
+Final five-step verification: `.venv/bin/python -m pytest -o addopts='' tests -q` passed **1793 tests in 24.79s**, including all15 isolated native GUI scenarios with approved display access/software OpenGL and no skips. Documentation verification passed **88 independent Python examples** and **342 local file/anchor links across24documents**. README and developer guide now cover the implemented widgets/dialogs, focus and integer handling, plugin workflows and remaining GUI limitations.
+
+The continuation filesystem audit preserved203 files and the git index; only intended GUI source/tests and README/developer/plan documents changed. The batch adds gui_panels.py and preserves pre-existing engine/editor work. Plan checkboxes form exactly001–184 complete, with185 unstarted; Phase9 remains open. `git diff --check` passed. Real held mouse/keyboard input, optional Browse, native window-manager close confirmation and other-platform checks are not claimed; FileQuit confirmation and widget callback paths are distinguished from physical input verification.
+
+Phase 0–8 gates remain passed; the Phase 9 GUI gate remains open. Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Step 185 — Poll pointer and dispatch keyboard input
+
+**Status:** complete. **Date:** 2026-12-01. **Next:** Step 186 — Display logs and application status.
+
+Added native key/wheel handlers and frame-polled select/drag/paint/spawn/pan routing, captured gestures through release outside viewport, scaled image coordinates during texture settling, hover descriptions and viewport/text/modal shortcut guards.
+
+Tests first: pointer selection absent. Native controlled-sensor routing scenario passed capture, exact drag undo, Shift multi-select, middle and Space+left pan, cursor-anchored zoom, CtrlD/Z and typing/modal deletion guards;4sessiontool modeltests passed. Non-edit paint warns once perheldpress. Read-onlyreview found no blocker. These are frame-spanning controlled sensor checks; actual held X11 input remains188. Local Xvfb/xdotool extraction and separate native held-input probe succeeded; no system installation. Corrected overly strict float equality in camera test.
+
+Phase 0–8 gates remain passed; the Phase 9 gate remains open. Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Step 186 — Display logs and application status
+
+**Status:** complete. **Date:** 2026-12-01. **Next:** Step 187 — Expose editor launch entry points.
+
+Added console startup replay, level colors/filter,400visible-line bound, explicit Clear invalidation and delayed optional auto-scroll; status reports scene/dirty state, population, hover, zoom and measured frame-rate EMA.
+
+Tests first: startup console absent. Native console scenario passed startup/error replay, errorcolor, level filtering,450entries and501line single-entry bounds, disabled auto-scroll retention, dirty title/status and Clear.5LogModel tests passed. Read-onlyreview found no blocking defect; no reference-count/platform claims. Physical hover/input screenshots remain188.
+
+Phase 0–8 gates remain passed; the Phase 9 gate remains open. Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Step 187 — Expose editor launch entry points
+
+**Status:** complete. **Date:** 2026-12-01. **Next:** Step 188 — Verify GUI workflows with real input.
+
+Added project/scene target loading and argument parsing for both editor launch entry points, with positive window/font validation and actionable target errors.
+
+Eleven focused CLI/headless-import checks passed, followed by two native launch scenarios (python -m simworld.editor opens a scene; installed simworld-editor opens a project), five rendered frames each. The expanded Step 186 console scenario also passed after correcting its test to compare DPG reflected normalized color channels. Reviewed before advancing.
+
+Phase 0–8 gates remain passed; the Phase 9 gate remains open. Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Step 188 — Verify GUI workflows with real input
+
+**Status:** complete. **Date:** 2026-12-01. **Next:** Step 189 — Capture repeatable performance baselines.
+
+Added examples/editor_capture.py with genuine held X11 pointer/key input, per-character native typing, generated per-check results, failure-safe report initialization and application-only screenshots.
+
+Real Xvfb/xdotool harness: 29/29 PASS; all six application screenshots inspected. Tested selection/drag/exact undo-redo, zoom/pan/frame, palette/paint one-step undo, tabs, rename, hierarchy drop, inspector numeric typing, text-focus Delete protection, Edit/schema menu, Play/Stop exact restore, typed failed Open and visible console errors. Reports: out/editor-capture/editor_verification.json and .txt, transcript run.txt. Optional field/dialog/menu/platform gaps are explicitly listed.
+
+The harness exposed two genuine defects that controlled checks missed: DPG focused-group reporting let Delete escape text controls, and console auto-scroll used stale content height. Added native regressions, fixed focus detection and repeated layout-settling scroll requests, and separated the console scrolling child from fixed controls. Final Phase 9 full suite: 1806 passed in 33.75s, no skips (out/phase9_tests.txt). Headless imports remain graphics-free. Phase 9 gate passed before any performance source edit.
+
+Phase 9 exit-gate evidence was inspected: /home/caspa/projects/personal/organism_experiment/out/editor-capture/editor_verification.txt.
+
+Phase 0–9 gates remain passed; the Phase 10 gate remains open. Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Step 189 — Capture repeatable performance baselines
+
+**Status:** complete. **Date:** 2026-12-01. **Next:** Step 190 — Optimize one measured engine bottleneck.
+
+Captured default three-scenario benchmark timings, scheduler/cProfile data, three viewport timing/image cases, and independently saved complete simulation states for seeds 7/11/23 after 200 steps before any optimization edit. Retained an allowlisted 65-file pre-change source copy with verified SHA256 manifest and the runnable phase10_probe helper.
+
+Evidence: out/phase189_commands.json lists exact commands; out/bench_before_perf.txt records machine/Python/NumPy and all repeats (demo21.29, walkers52.26, fields842.50 median steps/s). out/perf_before_state.json retains full fingerprints, store order and explicit RNG state. Viewport reference NPZ/JSON retains exact RGBA/texture hashes (terrain13.26ms, markers41.44ms, overlay44.53ms medians). Source is out/perf_before_source; excludes venvs, secrets, symlinks and unrelated files.
+
+Fresh profile identifies full-grid terrain lookup as the leading engine internal-time hotspot (0.911s of2.692s) and viewport stamping as0.252s of0.572s. These measurements support small local optimizations in the following steps. Raw results include noise; blueprint reference numbers are not acceptance thresholds. All baseline commands exited0; manifest/runtime source import was verified.
+
+Phase 0–9 gates remain passed; the Phase 10 gate remains open. Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Step 190 — Optimize one measured engine bottleneck
+
+**Status:** complete. **Date:** 2026-12-01. **Next:** Step 191 — Optimize one measured viewport bottleneck.
+
+Optimized the measured field-seeking hotspot by gathering passability only for its requested row/column slices. The lookup remains fresh for every decision, including terrain-cell/definition changes; full-grid APIs keep their defaults and unknown/negative IDs remain passable. RNG calls, decision order and action application are unchanged.
+
+Four region tests failed before implementation, then 65 terrain/policy/determinism/persistence checks passed. Full native suite:1810 passed in28.89s, no skips (out/step190_tests.txt). Tests include sliced/strided/empty windows, current-cell mutation, definition changes and independent returned arrays. Source review confirmed no tick-level cache or reordered work.
+
+Same default benchmark controls:demo median21.29→37.80steps/s (~1.78x), walkers52.26→52.21 and fields842.50→857.11 (unchanged/noisy controls). Raw before/after repeats and versions are in out/bench_before_perf.txt and out/bench_after_engine.txt. cProfile lookup internal time0.911→0.069s; after profile retained. Complete independent three-seed state comparison remains the dedicated Step192 gate.
+
+Phase 0–9 gates remain passed; the Phase 10 gate remains open. Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Step 191 — Optimize one measured viewport bottleneck
+
+**Status:** complete. **Date:** 2026-12-01. **Next:** Step 192 — Compare complete state before and after performance work.
+
+Optimized the measured viewport stamping hot loop with a direct indexed write for disks wholly inside the image; clipped disks and rings retain the original clipping path. Frame/texture gates and rendering order were preserved.
+
+Twenty-four independent circle-mask cases passed both before and after the change, covering rings/filled disks, half-pixel rounding, radius0/1/4 and clipped/outside/interior positions. All82 viewport/GUI-model tests passed. All20 native GUI subprocess scenarios passed in19.61s, including held-input text-focus protection (out/step191_gui_tests.txt).
+
+Three-case timing medians:terrain13.26→13.29ms (noise), markers41.44→25.74ms (~38% less), overlay+markers44.53→30.17ms (~32% less). All RGBA pixels, converted texture hashes, world fingerprints and store orders matched the independent pre-change baseline. Raw samples/profiles, actual NPZ arrays and direct array equality are retained in out/viewport_before.*, viewport_after.*, viewport_comparison.json and viewport_pixel_equality.json. Reviewed clipping bounds/rounding and alpha preservation before advancing.
+
+Phase 0–9 gates remain passed; the Phase 10 gate remains open. Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Step 192 — Compare complete state before and after performance work
+
+**Status:** complete. **Date:** 2026-12-01. **Next:** Step 193 — Run the final installation and verification checklist.
+
+Compared final code with the independently retained pre-optimization states for three identical seeds (7/11/23), 200 steps each, 200x200 demo with1000 initial entities. Source manifest and environment versions tie the saved baseline to the frozen implementation rather than a second final-code run.
+
+PASS for every seed: complete world_fingerprint, component-store order, explicit PCG64 state and combined state SHA256 all match. Population/tick outcomes999/200,973/200 and1126/200 also match. Full before/after data are retained in out/perf_before_state.json and perf_after_state.json; machine-readable comparisons are in out/perf_state_comparison.json. Viewport pixel/texture/state equality also passed in Step191. No RNG-order or sequential-state difference was observed under the same Python3.12.3/NumPy2.5.4 versions.
+
+Phase 0–9 gates remain passed; the Phase 10 gate remains open. Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Step 193 — Run the final installation and verification checklist
+
+**Status:** complete. **Date:** 2026-12-01. **Next:** Step 194 — Publish the implementation handoff report locally.
+
+Ran the final installation, engine/model, documentation, demo, audit and real-GUI checklist. Retained the exact23 blueprint lines with statuses and observed evidence in out/checklist_step193.json; report-honesty rows21–23 are explicitly NOT RUN until the Step194 handoff review.
+
+Fresh editable core-only and all-extras installs passed, pip check passed, and imports from an empty external directory passed. Core environment has no DearPyGui/pygame and supports engine step/headless editor. Fresh full environment uses Python3.12.3, NumPy2.5.5, pytest9.2.0, DearPyGui2.3.1 and pygame2.6.1. Full fresh-environment suite:1834 passed in36.31s, no skips (out/final_tests.txt).
+
+README14 tests,88 independent documentation programs,348 local links,45-file import/RNG audit,all27 concrete-command roundtrip mappings and356 focused model/engine tests passed. The300step ecosystem wrote14PNGs; toxin survivors20→16 overall; configdemo and80x80/60entity recipe built. Final fresh-environment real-input run29/29 PASS; all six1600x900 application screenshots inspected and hashed. Raw commands/output, machine/versions, installs, comparisons and explicit unexercised GUI/platform paths are retained in out/. No genuine check failure remains; final report/review is next.
+
+Phase 0–9 gates remain passed; the Phase 10 gate remains open. Reviewed before advancing; no later numbered feature was implemented in this step.
+
+## Step 194 — Publish the implementation handoff report locally
+
+**Status:** complete. **Date:** 2026-12-01. **Next:** No numbered implementation steps remain.
+
+Wrote out/final_verification.md and out/final_checklist.json with all23 scoped blueprint checklist statuses, exact command/output links, versions, benchmark and independent full-state/image comparisons, changed-file audit, deviations and explicit unverified paths. README/developer guide now describe the delivered launcher/input/console/performance behavior and remaining limits. Narrow ignore exceptions expose the handoff and capture result files for review.
+
+The three report-honesty obligations were reviewed against real transcripts/data and are now PASS. Known Brain policy-cache and absolute plugin options.file warts remain explicitly listed, alongside section11 engine/editor/platform limits. Raw pre-change source, full state files and PNGs remain locally retained under ignored out paths; report explains this retention boundary. Final fresh suite1834PASS/no skips, real capture29/29PASS and six inspected screenshots are linked, with matched-version performance/state proof.
+
+Final documentation verification:88/88 independent Python examples passed; all415 local links across25 documents passed before final plan-marker updates. git diff --check passed. Workspace audit preserved all203 baseline files, original dirty work and index; only intended batch source/tests/docs/evidence changed. Final marker/link audit is completed as part of closing this step. All194 planned steps are complete; no commit, push or external publication performed.
+
+Phase 10 exit-gate evidence was inspected: /home/caspa/projects/personal/organism_experiment/out/final_verification.md.
+
+Phase 0–10 gates remain passed; all numbered steps and the evidence-backed final phase are complete. Reviewed before advancing; no later numbered feature was implemented in this step.
+
+Final closing audit: all194 numbered checkboxes form the exact completed prefix; all203 baseline files remain present and the git index is unchanged. The final local-link audit passed418 links across25 documents after plan updates. The88 independent documentation programs passed; final report/checklist/capture and raw source/state/image evidence were inspected. No numbered steps remain.

@@ -165,9 +165,11 @@ class TerrainRegistry:
         terrain_id = self.ensure_layer().get(x, y)
         return self._pass[terrain_id] if 0 <= terrain_id < len(self._pass) else True
 
-    def _lookup_grid(self, lut: np.ndarray, default) -> np.ndarray:
+    def _lookup_grid(self, lut: np.ndarray, default, region=None) -> np.ndarray:
         """Gather a fresh grid without indexing outside a table or wrapping ids."""
         ids = self.ensure_layer().data
+        if region is not None:
+            ids = ids[region]
         valid = (ids >= 0) & (ids < len(lut))
         result = np.full(ids.shape, default, dtype=lut.dtype)
         result[valid] = lut[ids[valid]]
@@ -176,8 +178,9 @@ class TerrainRegistry:
     def move_cost_grid(self) -> np.ndarray:
         return self._lookup_grid(self.move_cost_lut, 1.0)
 
-    def passable_grid(self) -> np.ndarray:
-        return self._lookup_grid(self.passable_lut, True)
+    def passable_grid(self, region=None) -> np.ndarray:
+        """Gather current passability, optionally restricted by (row, column) slices."""
+        return self._lookup_grid(self.passable_lut, True, region)
 
     def prop_grid(self, prop, default=0.0) -> np.ndarray:
         """Gather numeric props, caching their id table until definitions change."""

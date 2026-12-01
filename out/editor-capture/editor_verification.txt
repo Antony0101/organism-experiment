@@ -1,0 +1,49 @@
+simworld real-input GUI verification
+Generated: 2026-12-01T10:05:22.621308+00:00
+Real xdotool X11 events: buttons/hotkeys held for six rendered frames; native text characters delivered between rendered frames
+Result: 29/29 PASS
+
+PASS: startup — 62-entity demo, texture=(990, 628), private X display
+PASS: viewport click selection — selection=[4294967296]
+PASS: entity drag — one move command; position=Position(x=14.721349662957245, y=48.68295229229251)
+PASS: Ctrl+Z exact undo — full fingerprint and component-store order restored
+PASS: Ctrl+Y exact redo — full fingerprint and store order reproduce drag
+PASS: wheel zoom — zoom 9.32188 -> 10.7202
+PASS: middle drag pan — camera=(43.8769, 29.4021)
+PASS: F frames world — camera=(48,32), zoom=9.32188
+PASS: terrain palette selection — water selected through the palette
+PASS: paint stroke — real held stroke changed terrain cells
+PASS: paint is one history step — history 0 -> 1
+PASS: paint exact undo — one Ctrl+Z restores all cells, fingerprint and store order
+PASS: World tab — World panel summary visible after real tab click
+PASS: Inspector tab and widgets — 27 reflected field widgets constructed
+PASS: F2 rename dialog — native F2 opened rename modal
+PASS: rename text and apply — typed text and clicked Apply
+PASS: rename exact undo — name indexes, fingerprint and store order restored
+PASS: hierarchy drag reparent — entity 4294967296 dropped on entity 4294967297
+PASS: reparent exact undo — full fingerprint and component-store order restored
+PASS: inspector numeric typing — typed Position.x through its native input widget
+PASS: inspector exact undo — Ctrl+Z restores typed edit with exact fingerprint and store order
+PASS: Delete stays inside a focused text input — Delete while typing a hierarchy filter did not delete the selected entity
+PASS: Edit menu — Edit popup opened by real click
+PASS: schema dialog opens — Define component menu item opened schema modal
+PASS: Play advances ticks — native Play click advanced to tick 81
+PASS: Stop restores exact state — Stop after tick 81 restored all world data, RNG and component-store order
+PASS: Open dialog typing — Ctrl+O and actual path typing
+PASS: failed Open reaches console — errors 0->2; visible console rows=['[10:05:09] INFO    editor: Stop: world restored to tick 0 (discarded 108 simulated steps)', "[10:05:21] ERROR   editor: Cannot open scene: Cannot load scene /home/caspa/projects/personal/organism_experiment/out/editor-capture/does-not-exist.scene.json: [Errno 2] No such file or directory: '/home/caspa/projects/personal/organism_experiment/out/editor-capture/does-not-exist.scene.json'", "[10:05:21] ERROR   editor: SceneError: Cannot load scene /home/caspa/projects/personal/organism_experiment/out/editor-capture/does-not-exist.scene.json: [Errno 2] No such file or directory: '/home/caspa/projects/personal/organism_experiment/out/editor-capture/does-not-exist.scene.json'"]
+PASS: final window remains responsive — window alive and failed Open did not mutate world state
+
+Not exercised in this run:
+- Inspector widgets other than Position.x; color/vector/choice editing
+- New terrain/layer, Save/Save As, New/Open project and recent-file menu entries
+- Schema Apply/Delete and plugin reload/create menus
+- Prefab spawning/capture, Shift multi-selection and cycle-rejected hierarchy drops
+- Other window sizes, high-DPI scaling, hardware OpenGL, Windows and macOS
+
+Application-only screenshots:
+- 01-startup.png
+- 02-painted-and-undone.png
+- 03-hierarchy-and-inspector.png
+- 04-schema-dialog.png
+- 05-stopped.png
+- 06-failed-open-console.png

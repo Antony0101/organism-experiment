@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
+from copy import deepcopy
 import dataclasses as dc
 from hashlib import sha1
 import json
@@ -10,7 +11,7 @@ from math import isfinite
 
 import numpy as np
 
-__all__ = ["world_fingerprint", "store_order"]
+__all__ = ["world_fingerprint", "store_order", "WorldSnapshot"]
 
 
 def store_order(world) -> dict[str, list[int]]:
@@ -93,3 +94,133 @@ def world_fingerprint(world) -> dict:
         "systems": {name: {key: getattr(definition, key) for key in ("enabled", "stage", "order", "module")}
                     for name, definition in sorted(world._systems.items())},
     }
+
+
+@dc.dataclass
+class _LayerState:
+    attrs: dict
+    original: object
+
+    def restore_into(self):
+        layer, attrs = self.original, deepcopy(self.attrs)
+        data = attrs.pop("data")
+        live = layer.data
+        if live.shape == data.shape and live.dtype == data.dtype:
+            live[...] = data
+        else:
+            live = data
+        vars(layer).clear()
+        vars(layer).update(attrs, data=live)
+        return layer
+
+
+@dc.dataclass
+class WorldSnapshot:
+    """Detached play state, retaining code and uncopyable resources by reference.
+
+    shared_resources names the resource values which could not be copied. Their
+    internal mutations cannot be rewound. Cached Brain.policy is copied as-is.
+    The original RNG is retained so live code keeps its references; rng_state
+    is the detached state restored into that generator on every rewind.
+    """
+
+    stores: dict
+    alloc: dict
+    names: dict
+    entity_names: dict
+    prefabs: dict
+    layers: dict
+    terrains: dict
+    settings: dict
+    resources: dict
+    shared_resources: set
+    rng: object
+    rng_state: dict
+    module_enabled: dict
+    system_enabled: dict
+    applied: object
+    rejected: object
+    runtime_resources: dict
+
+    @classmethod
+    def capture(cls, world):
+        runtime = {"rng": deepcopy(world.rng), "settings": deepcopy(world.settings)}
+        resources, shared = {}, set()
+        memo = {id(world.resources[key]): value for key, value in runtime.items()}
+        for key, value in world.resources.items():
+            if key in ("rng", "settings"):
+                continue
+            try:
+                trial_memo = dict(memo)
+                resources[key] = deepcopy(value, trial_memo)
+                memo = trial_memo
+            except Exception:
+                resources[key] = value
+                shared.add(key)
+        return cls(
+            deepcopy(world._stores), deepcopy(world._alloc.to_dict()),
+            deepcopy(world._names), deepcopy(world._entity_names), deepcopy(world._prefabs),
+            {name: _LayerState(deepcopy(vars(layer)), layer) for name, layer in world.layers.items()},
+            deepcopy(world.terrains.by_name), dc.asdict(world.settings), resources, shared,
+            world.rng, deepcopy(world.rng.bit_generator.state),
+            {name: module.enabled for name, module in world.modules.items()},
+            {name: system.enabled for name, system in world._systems.items()},
+            deepcopy(world.actions.applied), deepcopy(world.actions.rejected),
+            runtime,
+        )
+
+    def restore(self, world):
+        """Rewind data in the existing world; code/profiling remain live.
+
+        Captured layer objects are restored even if play replaced their names.
+        Compatible current arrays stay in place. Restore is repeatable.
+        """
+        from ..ecs import EntityAllocator
+
+        stores = deepcopy(self.stores)
+        for name, saved in stores.items():
+            live = world._stores.setdefault(name, {})
+            live.clear()
+            live.update(saved)
+        for name in world._stores.keys() - stores.keys():
+            world._stores[name].clear()
+        world._alloc = EntityAllocator.from_dict(deepcopy(self.alloc))
+        for target, saved in ((world._names, self.names), (world._entity_names, self.entity_names),
+                              (world._prefabs, self.prefabs)):
+            target.clear()
+            target.update(deepcopy(saved))
+        vars(world.settings).clear()
+        vars(world.settings).update(deepcopy(self.settings))
+        for name in list(world.layers):
+            if name not in self.layers:
+                world.layers.pop(name)
+        for name, saved in self.layers.items():
+            world.layers[name] = saved.restore_into()
+        world.terrains.by_name.clear()
+        world.terrains.by_name.update(deepcopy(self.terrains))
+        world.terrains.by_id.clear()
+        world.terrains.by_id.update({terrain.id: terrain for terrain in world.terrains.by_name.values()})
+        world.terrains._rebuild()
+        world.resources.clear()
+        resource_memo = {id(self.resources[key]): self.resources[key] for key in self.shared_resources}
+        resource_memo.update({id(self.runtime_resources["rng"]): self.rng,
+                              id(self.runtime_resources["settings"]): world.settings})
+        world.resources.update(deepcopy(self.resources, resource_memo))
+        world.resources["settings"] = world.settings
+        world.resources["rng"] = self.rng
+        world.rng.bit_generator.state = deepcopy(self.rng_state)
+        for name, enabled in self.module_enabled.items():
+            world.modules[name].enabled = enabled
+        for name, enabled in self.system_enabled.items():
+            world._systems[name].enabled = enabled
+        world.actions.queue.clear()
+        world.events.queue.clear()
+        world.commands._ops.clear()
+        world._dying.clear()
+        for target, saved in ((world.actions.applied, self.applied), (world.actions.rejected, self.rejected)):
+            target.clear()
+            target.update(deepcopy(saved))
+        world.spatial.cell_size = world.settings.cell_size
+        world.spatial.clear()
+        world.sync_spatial()
+        world._paths_changed()

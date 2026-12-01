@@ -221,6 +221,23 @@ def test_grid_lookups_match_cells_and_do_not_expose_lookup_storage(mapped_terrai
     assert not terrains.passable_grid()[0, 0]
 
 
+@pytest.mark.parametrize("region", [(slice(0, 2), slice(1, 4)),
+                                   (slice(None), slice(None, None, 2)),
+                                   (slice(2, 2), slice(None)),
+                                   (slice(-2, None), slice(-3, None))])
+def test_passability_region_matches_full_grid_and_reads_current_cells(mapped_terrains, region):
+    terrains = mapped_terrains
+    expected = terrains.passable_grid()[region]
+    actual = terrains.passable_grid(region)
+    np.testing.assert_array_equal(actual, expected)
+    actual[:] = False
+    # Neither the definition LUT nor later decisions may observe stale values.
+    terrains.layer.data[:] = 5
+    np.testing.assert_array_equal(terrains.passable_grid(region), np.zeros(expected.shape, dtype=bool))
+    terrains.define("rock", 5, passable=True)
+    np.testing.assert_array_equal(terrains.passable_grid(region), np.ones(expected.shape, dtype=bool))
+
+
 def test_property_grids_default_for_missing_properties_and_unknown_ids(mapped_terrains):
     terrains = mapped_terrains
     expected = [[0.5, 1.5, 0, 0], [0, 0, 0, 1.5], [0, 0.5, 1.5, 0.5]]

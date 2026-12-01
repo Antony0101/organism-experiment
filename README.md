@@ -5,12 +5,12 @@ components that hold their data, and write systems that update them over time.
 NumPy grids represent terrain and fields such as food or heat. The engine can
 render a world as text or save a PNG without opening a window.
 
-The project is being built incrementally from [BLUEPRINT.md](BLUEPRINT.md), with
-a scene editor planned for later phases.
+The project is being built incrementally from [BLUEPRINT.md](BLUEPRINT.md). It
+includes a headless scene editor and an optional Dear PyGui application.
 
 ## Project status
 
-**Steps 001–124 of 194 are complete. The Phase 0–6 gates have passed.** The current
+**Steps 001–194 of 194 are complete. The Phase 0–10 gates have passed.** The current
 engine supports entities, components, scheduling, deferred
 commands, queued events and stage-boundary dispatch, grids, terrain, spatial
 queries, seeded world generation and headless rendering. Queued actions now
@@ -30,12 +30,30 @@ with transactional reload, live component migration and painted-layer
 preservation. Configuration recipes build seeded worlds from dictionaries or JSON.
 Headless editor foundations now provide field validation, state fingerprints,
 store-order comparisons, command history, merging and transactions. Undoable
-entity creation, deletion, duplication, naming, hierarchy edits and component
-addition/removal are available; see the
+entity creation, deletion, duplication, naming, hierarchy and component edits
+are available. World commands cover grid painting, definitions, settings,
+resources, schedule controls and prefabs. User component schemas, reversible play
+snapshots and structured editor logs are implemented; see the
 [developer guide](docs/developer-guide.md#headless-editor-foundations).
-Component-field/layer editing commands, snapshots and the GUI remain later steps. Definition
-helpers are available from the package root; see the [plugin guide](docs/plugin-guide.md).
-The declared `simworld-editor` entry point cannot launch yet. Worlds default to
+Scenes now support schemas/plugins, embedded or compressed sidecar arrays,
+gzip and staged saves. Projects coordinate schemas, plugins, scenes and prefab
+files, with explicit plugin change detection and reload. The headless editor now
+provides camera/picking/drag tools, RGBA viewport overlays, inspector models and
+session history, selection and entity/world editing workflows. Continuous paint
+strokes, pointer tools, reversible play/pause/stop, bounded simulation advancement,
+and scene/project operations now run through the session. See the
+[editor workflow guide](docs/developer-guide.md#editor-sessions-and-editing-workflows).
+The [demo project](examples/projects/demo_project/project.json) includes a user
+schema, toxin plugin and three prefabs; regenerate it with
+`.venv/bin/python examples/projects/build_demo_project.py`.
+The optional [editor window](#optional-editor-window) includes simulation/history
+controls, a selectable hierarchy with rename/reparent actions, and terrain,
+brush and overlay controls around a fitted viewport. Inspector/world/prefab panels,
+scene/project dialogs, component schemas and plugin/help menus are also available.
+Viewport pointer tools and keyboard shortcuts, a filtered console, application
+status and both editor launch commands are available. The real-input harness passed 29 checks under isolated Xvfb;
+its unexercised paths are recorded in the generated results. Definition helpers are available from the
+package root; see the [plugin guide](docs/plugin-guide.md). Worlds default to
 `modules=()`; opt into extensions with constructor modules or `world.use(...)`.
 
 ## Contents
@@ -53,6 +71,7 @@ The declared `simworld-editor` entry point cannot launch yet. Worlds default to
 - [Save and restore a world](#save-and-restore-a-world)
 - [Build a world from a recipe](#build-a-world-from-a-recipe)
 - [Optional live viewer](#optional-live-viewer)
+- [Optional editor window](#optional-editor-window)
 - [Measure performance](#measure-performance)
 - [Available features](#available-features)
 - [Run the checks](#run-the-checks)
@@ -93,10 +112,14 @@ environment is:
 | pytest | 9.2.0 |
 | pip | 24.0 |
 | pygame (optional viewer check) | 2.6.1 |
+| Dear PyGui (optional editor checks) | 2.3.1 |
 
-Pygame was installed separately for the optional viewer check. These versions
+Pygame and Dear PyGui were installed separately for optional window checks;
+neither is included in requirements-dev.txt. These versions
 describe the existing environment. Fresh-environment recreation from the
-pins has not yet been verified. The requirements do not lock Python itself or
+pins has not yet been verified. Step 193 separately verified fresh editable
+core/all-extras installs with floating dependencies, which selected NumPy 2.5.5;
+performance/state comparisons used the recorded NumPy 2.5.4 environment. The requirements do not lock Python itself or
 isolated build dependencies. Use matching Python/NumPy versions and the same RNG
 call order when comparing seeded results.
 
@@ -531,8 +554,99 @@ the public engine renderer. Install its extra and run it from the checkout:
 Space pauses/resumes; Escape or the window close control quits. One simulation
 step runs per frame while playing. The title shows tick and population. --fps
 sets the display limit, and --frames limits a smoke run (zero means until closed).
-The viewer is an optional example; the planned editor has separate workflows.
+The viewer is an optional example; the editor has separate workflows.
 Core imports, headless PNG output and viewer --help work without pygame.
+
+## Optional editor window
+
+Install the optional dependency, then launch from the repository root on a
+desktop with a working display and OpenGL context:
+
+```bash
+.venv/bin/python -m pip install -e '.[editor]'
+.venv/bin/python -m simworld.editor examples/projects/demo_project --size 1600x900 --font-size 15
+```
+
+The installed console command opens the same editor:
+
+```bash
+.venv/bin/simworld-editor examples/projects/demo_project
+```
+
+The optional target is a project directory or a scene/world file. Omit it for a
+new session. --size accepts positive WIDTHxHEIGHT dimensions; the native window
+has a 900×560 minimum. --font-size accepts a positive finite number. Use --help
+to inspect the arguments. A script can also provide its own session:
+
+```bash
+.venv/bin/python - <<'PY'
+from simworld.editor import EditorSession
+from simworld.editor.gui_dpg import EditorApp
+
+session = EditorSession()
+session.open_project("examples/projects/demo_project")
+EditorApp(session).run()
+PY
+```
+
+EditorApp is an explicit optional import. Importing the engine or
+`simworld.editor` remains usable without Dear PyGui. The current window supports
+Play/Pause/Stop/Step, speed, undo/redo, hierarchy selection and entity actions,
+terrain/brush settings, numeric layer fills, overlays and view toggles. Its property
+tabs edit entity fields/components, world definitions/settings/scheduling and
+prefabs through undoable commands. File menus provide text-path scene/project
+operations, recent scenes, optional layer sidecars and Save/Discard/Cancel
+confirmation. Component schemas and plugin reload/create actions have their own
+dialogs. The hierarchy caps visible rows at 400 and supports filtering and rename.
+Closing the window releases its native context and subscriptions; start a new
+process to open another editor window because this Dear PyGui version can crash
+when recreating its context in the same process.
+
+In the viewport, left click/drag uses Select, Paint or Spawn; Shift+click toggles
+an entity's selection. Middle drag or Space+left drag pans, the wheel zooms at
+the cursor, and F fits the world. Q/B/P choose the corresponding tools while
+the pointer is over the viewport. A drag or stroke stays captured until its
+button is released, including a release outside the image. Painting, spawning
+and other world edits require edit mode; Stop restores the pre-play state.
+
+F5 plays/pauses, Shift+F5 stops, and F10 steps once. Ctrl+S saves; Ctrl+Z and
+Ctrl+Y undo/redo. Help → Keyboard shortcuts lists the full mapping. Focused
+text/value controls keep their editing keys, including Delete and Ctrl shortcuts;
+F5/F10 still control simulation. Modal dialogs suppress application shortcuts.
+The console replays existing logs, filters by minimum severity, colors levels,
+keeps at most 400 visible lines and offers Clear/Auto-scroll. Status displays
+the scene/dirty state, population, hovered cell/terrain, camera zoom and an
+estimate of toolkit frames per second.
+
+File dialogs use typed paths; there is no Browse picker. File → Quit
+checks unsaved changes; the native window close button bypasses that confirmation
+and its dirty-close behavior has not been acceptance-tested.
+
+Real-window subprocess checks have verified startup/cleanup, fixed layout,
+texture upload and resizing, idle redraw suppression, the toolbar/hierarchy/
+palette callbacks, inspector/world/prefab edits, File/schema/plugin dialogs and
+help menus, and a 65-frame demo run whose programmatic Play/Stop restores
+the exact edit state. Additional controlled-sensor checks exercise frame-spanning
+pointer capture and typing/modal shortcut guards; console checks cover replay,
+filtering, line bounds and status. Both launch commands opened a native window
+for five frames. These checks invoke callbacks or controlled input sensors;
+the separate [capture harness](examples/editor_capture.py) uses real xdotool
+input under Xvfb. Its [generated result](out/editor-capture/editor_verification.txt)
+records **29/29 PASS**, including inspector numeric typing, text-focus protection,
+menu/schema navigation and visible failed-Open errors. The six application
+screenshots were inspected. The Phase 9 suite passed **1,806 tests with no skips**.
+Both runs used Dear PyGui 2.3.1 with Linux software OpenGL. Other inspector
+widgets, several file/schema/plugin menu paths, prefab spawning and Shift
+multi-selection remain unverified through physical input. Other platforms,
+hardware OpenGL and high-DPI layouts remain unverified. See the [GUI developer documentation](docs/developer-guide.md#optional-dear-pygui-application)
+for ownership, frame order and exact verification limits.
+
+The final fresh-environment suite passed **1,834 tests with no skips**, and its
+real-input capture passed **29/29 checks**. Fresh core-only and all-extras editable
+installs passed. See the [final verification report](out/final_verification.md)
+for exact commands, performance comparisons, retained artifacts and known limits.
+The Brain policy-cache gap and absolute plugin options.file path remain listed
+there; the completed plan does not remove those documented limitations.
 
 ## Measure performance
 
@@ -567,6 +681,10 @@ and local measurement evidence.
 | Persistence | Version 1 world dictionaries, UTF-8 JSON/gzip files, allocator/store/RNG restoration and validated array payloads |
 | Plugins | Sorted fresh-source loading, optional setup, ownership, transactional reload, component migration and compatible layer preservation |
 | Configuration | Detached dictionary/JSON recipes, ordered definitions/terrain operations, prefab populations, position pins and seeded sampling |
+| Editor commands and projects | Validated undo/redo, transactions, schemas, snapshots/logs, scenes/sidecars/recents and ordered project/plugin/prefab workflows |
+| Editor view models | Camera transforms, entity picking/drag commands, RGBA terrain/entity/overlay rendering and detached inspector command rows |
+| Editor sessions | History/dirty tokens, selection, entity/world/schema edits, continuous strokes, pointer routing, reversible play, bounded advancement, scene/project I/O and plugin reload |
+| Editor window | Optional Dear PyGui lifecycle/layout, fitted viewport and throttled refresh; simulation/history, hierarchy, brush/layer/overlay, inspector/world/prefab, scene/project/schema dialogs, plugin/help menus, pointer/keyboard tools, filtered console/status and launch commands |
 
 The package root exports the stable engine API: World/settings/configuration,
 components and decorators, actions and policies, Layer/Terrain/SpatialHash,
@@ -616,9 +734,9 @@ in tests/conftest.py with the blueprint's terrain definitions.
 ```text
 simworld/         Engine implementation and public API
   modules/        Extension loading and all six built-in simulation modules
-  editor/         Headless validation, state comparisons and command history
+  editor/         Headless commands, models and sessions; optional Dear PyGui window
 tests/            Fixtures, behavior checks and executable README examples
-examples/         Ecosystem/toxin/config demos, JSON recipe and optional pygame viewer
+examples/         Ecosystem/toxin/config demos, editor demo project, JSON recipe and optional pygame viewer
 benchmarks/       Repeatable demo, walkers and fields timing CLI
 docs/             Developer guide, contracts and milestone artifacts
 plans/            Sequential implementation steps and progress evidence
@@ -629,12 +747,13 @@ pyproject.toml    Package metadata, dependencies, extras and pytest configuratio
 The core runtime uses stdlib and NumPy. It must remain independent of the editor,
 Dear PyGui and pygame. Packaging declares `test`, `editor` and `viewer` extras;
 the recorded environment contains the test dependencies and pygame 2.6.1 for
-the optional viewer check. Editor dependencies and cross-platform GUI support
-remain future verification work.
+the optional viewer check. Dear PyGui 2.3.1 was installed separately for the
+Linux real-window and physical-input checks. Cross-platform GUI support remains
+unverified; the capture result lists the remaining physical-input gaps.
 
 ## Development workflow
 
-Work follows one numbered step at a time. **Step 125 — Edit component fields undoably** in [Phase 7](plans/07-editor-core.md) is next.
+All 194 numbered implementation steps are complete. See the [final verification report](out/final_verification.md) for commands, results, measured performance and known limitations.
 
 1. Read the next unchecked step, its blueprint sections and the progress log.
    Inspect repository guidance and git status, preserving existing work.

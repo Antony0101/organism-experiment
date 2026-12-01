@@ -1,9 +1,9 @@
 # simworld developer guide
 
 This guide explains how the current engine works and how to extend it. It covers
-package version **0.1.0**, with implementation **Steps 001–124 complete**, as of
+package version **0.1.0**, with implementation **Steps 001–194 complete**, as of
 **1 December 2026**. The step number matters: the package version alone does not
-identify which parts of the blueprint have been built. Phases 0–6 have passed
+identify which parts of the blueprint have been built. Phases 0–10 have passed
 their verification gates; the [ECS contracts](ecs-contracts.md) and
 [grid contracts](grid-contracts.md) record behavior and integration requirements
 for later phases.
@@ -25,7 +25,8 @@ with terrain changes. See the [behavior guide](behavior-guide.md) and
 
 Start with the walkthrough, then follow the sections on the parts you want to
 understand. Each Python code block is a complete example that can run in a fresh
-Python process with this package installed.
+Python process with this package installed. Optional window launch commands are
+shown separately as shell commands and require the editor extra and a display.
 
 ## Contents
 
@@ -60,6 +61,11 @@ Python process with this package installed.
 - [Errors and debugging](#errors-and-debugging)
 - [Testing and extending the engine](#testing-and-extending-the-engine)
 - [Headless editor foundations](#headless-editor-foundations)
+- [Scene and project persistence](#scene-and-project-persistence)
+- [Viewport coordinates, picking and rendering](#viewport-coordinates-picking-and-rendering)
+- [Inspector models and command rows](#inspector-models-and-command-rows)
+- [Editor sessions and editing workflows](#editor-sessions-and-editing-workflows)
+- [Optional Dear PyGui application](#optional-dear-pygui-application)
 - [Python patterns used in this code](#python-patterns-used-in-this-code)
 - [Current implementation boundary](#current-implementation-boundary)
 
@@ -193,15 +199,36 @@ spawning an entity affects one world.
 | [examples/viewer_pygame.py](../examples/viewer_pygame.py) | Optional live display over the public renderer; graphics imports stay local |
 | [benchmarks/bench.py](../benchmarks/bench.py) | Fresh seeded benchmark repeats, warmup exclusion, medians and optional profiles |
 | [simworld/editor/fields.py](../simworld/editor/fields.py) | Headless widget descriptions and shared value validation |
-| [simworld/editor/state.py](../simworld/editor/state.py) | Detached world fingerprints and component-store ordering |
+| [simworld/editor/state.py](../simworld/editor/state.py) | Detached world fingerprints, component-store ordering and in-place play snapshots |
 | [simworld/editor/commands.py](../simworld/editor/commands.py) | Command protocol, undo history, merging, transactions and restoration primitives |
 | [simworld/editor/hierarchy.py](../simworld/editor/hierarchy.py) | Parent/child maps, cycle-safe traversals, filtered trees and unique names |
+| [simworld/editor/commands_world.py](../simworld/editor/commands_world.py) | Brushes, grid/terrain/settings/schedule/prefab commands |
+| [simworld/editor/schema.py](../simworld/editor/schema.py) | Validated user schemas, generated classes, persistence and migration commands |
+| [simworld/editor/log.py](../simworld/editor/log.py) | Bounded structured diagnostics and subscribers |
+| [simworld/editor/scenes.py](../simworld/editor/scenes.py) | Versioned scenes, migrations, schemas/plugins, layer sidecars, gzip/staged saves and recent paths |
+| [simworld/editor/project.py](../simworld/editor/project.py) | Project metadata, ordered schema/plugin/scene loading, prefab files and plugin updates |
+| [simworld/editor/viewport.py](../simworld/editor/viewport.py) | Camera transforms, picking, drag commands and RGBA terrain/entity/overlay rendering |
+| [simworld/editor/inspector.py](../simworld/editor/inspector.py) | Detached entity/world/prefab panel models and validated command factories |
+| [simworld/editor/session.py](../simworld/editor/session.py) | History, selection, painting/input, reversible simulation, scene/project workflows and reload |
+| [simworld/editor/gui_model.py](../simworld/editor/gui_model.py) | Pure value adapters, layout, panel invalidation, hierarchy rows and frame/resize gates |
+| [simworld/editor/gui_dpg.py](../simworld/editor/gui_dpg.py) | Optional Dear PyGui lifecycle, texture/frame loop, controls/dialogs, pointer/keyboard routing, console/status and launch parsing |
+| [simworld/editor/gui_panels.py](../simworld/editor/gui_panels.py) | Native inspector/world/prefab views, focused-input synchronization and component schema dialog |
+| [simworld/editor/__main__.py](../simworld/editor/__main__.py) | Explicit optional launcher for python -m simworld.editor |
+| [examples/projects/build_demo_project.py](../examples/projects/build_demo_project.py) | Reproducible headless editor demo project generator |
 | [tests](../tests) | Executable behavior contracts |
 | [plans](../plans/README.md) | Sequential implementation plan and progress evidence |
 
 `simworld/modules/` contains extension definitions and all six built-ins.
-`simworld/editor/` contains headless foundations and entity/hierarchy editing
-commands; component/field/layer edits, snapshots and front ends are still planned.
+`simworld/editor/` contains headless editing commands, schemas, snapshots and logs.
+Scenes and projects provide file workflows. The headless viewport supplies camera,
+picking and rendering services; inspector models describe editable rows. EditorSession
+connects these models to history, selection, pointer tools, simulation controls
+and session file operations. Pure GUI helpers describe layout and refresh needs;
+the optional Dear PyGui application creates the native shell and viewport plus
+simulation/history, hierarchy, palette and property controls. File/schema dialogs
+and plugin/help menus are available, along with viewport pointer tools,
+keyboard shortcuts, console/status content and command-line launching.
+Real held-input acceptance remains the next GUI verification milestone.
 A Python module is an importable file such as simworld.ecs;
 a simulation extension module is a named definition loaded into a World.
 
@@ -226,7 +253,7 @@ A component instance describes one aspect of an entity. The built-in types are:
 | Component | Fields and defaults | Current meaning |
 | --- | --- | --- |
 | Position | `x=0.0`, `y=0.0` | Coordinates; no automatic movement or bounds enforcement |
-| Appearance | `color=(255, 255, 255)`, `size=1` | Color used by headless rendering; size retained for later editor/viewer behavior |
+| Appearance | `color=(255, 255, 255)`, `size=1` | Color and marker size used by renderers, including the editor viewport |
 | Parent | `entity=0` | Raw optional parent reference; editor commands validate cycles and provide hierarchy deletion |
 
 ### What the component decorator does
@@ -792,7 +819,7 @@ The registry can now translate the ids in those cells into useful values:
 | `move_cost_at(x, y)` | A Python float movement cost |
 | `passable_at(x, y)` | A Python bool |
 | `move_cost_grid()` | A float array of costs for all cells |
-| `passable_grid()` | A boolean array of passability for all cells |
+| `passable_grid(region=None)` | A fresh boolean array for all cells, or just the `(row_slice, column_slice)` region |
 | `prop_grid(prop, default=0.0)` | A float array of a numeric custom property |
 | `mask(names)` | A boolean array selecting a name or iterable of names |
 
@@ -1304,7 +1331,7 @@ multiplied by field_alpha. The blend is `old*(1-alpha) + color*alpha`. A zero
 denominator or empty grid is transparent, avoiding division by zero. A zero
 metadata max falls back to the data maximum. Field metadata minima do not affect
 normalization. Colored vector/matrix fields raise ValueError because this engine
-view expects scalar overlays; the later editor viewport has its own rendering.
+view expects scalar overlays; the editor viewport has its own rendering.
 
 Fields=None selects layers in their insertion order, so later overlays appear
 on top. An explicit iterable of layer names selects and orders the overlays;
@@ -1356,7 +1383,7 @@ assert render_ascii(world) == "..~\n.o."
 ```
 
 These fallback, downsampling and scalar-overlay rules resolve details left terse
-in §5.19. The headless engine renderer is separate from the future editor
+in §5.19. The headless engine renderer is separate from the editor
 viewport. Root exports are consolidated in the later public-API delivery work;
 the module imports above are available now.
 
@@ -2149,7 +2176,7 @@ Previous ownership, active-world context and Python module entries are restored
 on exit, including failures. A failed initial load removes its new ModuleState;
 completed registrations/data are not rolled back. Execution exceptions raise PluginError with the source path and original exception
 as __cause__. world.plugin_names() lists qualified names; world.plugin_dirs records
-requested directory strings once; module descriptions use the first docstring line.
+canonical absolute directories once; module descriptions use the first docstring line.
 Registrations/layers/flags are world-local; component definitions remain global.
 Reload backs up registration mappings before removing the plugin's systems,
 handlers and actions. Success removes obsolete owned registrations; failure
@@ -2667,8 +2694,9 @@ just because related documentation has been written.
 
 [pyproject.toml](../pyproject.toml) declares the build backend, package metadata,
 Python requirement, dependencies, optional extras, package list, entry point, and
-pytest configuration. It uses TOML syntax. The currently declared editor entry
-point points to a future module and cannot launch yet.
+pytest configuration. It uses TOML syntax. Its simworld-editor entry point calls
+simworld.editor.gui_dpg:main; the editor extra supplies Dear PyGui. Both that
+command and python -m simworld.editor enter the same launch parser.
 
 `simworld.egg-info/` contains generated installation metadata such as PKG-INFO.
 Make package metadata changes in pyproject.toml rather than editing generated
@@ -2677,11 +2705,17 @@ versions; it does not lock the Python interpreter or every isolated-build depend
 
 ## Headless editor foundations
 
-Steps 111–124 provide models, verification tools and entity/hierarchy/component editing
-operations. Import them from their modules for now; consolidated editor exports
-arrive in Step 140. They need no display, pygame or Dear PyGui. Importing the
-engine never imports the editor. Component field editing starts Step 125;
-snapshot capture/restore remains Steps 137–138, and no editor GUI can launch yet.
+Steps 111–142 provide models, verification tools, entity/world commands, schemas,
+play snapshots and logs. Import them from their modules or from simworld.editor.
+They need no display, pygame or Dear PyGui. Importing the
+engine never imports the editor. The Phase 7 headless gate passed. Steps 143–168 add scene/project persistence,
+a headless viewport, inspector models and complete session workflows, described
+below. The [progress log](../plans/progress.md) records the Phase 8 milestone
+verification. The optional application launches through the Python API or the
+two command-line entry points documented below.
+
+The [command coverage audit](editor-command-coverage.md) maps every concrete
+command to exact-state, failure, merge and no-op evidence.
 
 ### Field descriptions and validation
 
@@ -2833,6 +2867,8 @@ successful edit supports do/undo/redo with exact allocator and store restoration
 | delete_entity_command(world, entity, recursive=False) | Returns one Composite: reparent direct children to the grandparent, then delete; recursive=True deletes descendants first |
 | AddComponent(entity, comp, values=None) | Adds an independent instance from a name, class or instance; rejects an already-present component; undo removes it |
 | RemoveComponent(entity, comp) | Removes a component identified by name, class or instance; rejects missing components; undo restores the original object at its original store position |
+| SetFields(entity, comp, values, clamp=False) | Coerces all requested fields at construction, updates the existing instance and merges by entity/component/field set |
+| SetField(entity, comp, field, value, clamp=False) | Single-field form of SetFields |
 
 Create undo returns the allocator to its prior state, so the next spawn gets
 the same id/generation. Invalid tuple-pair sequences are rejected; use a mapping
@@ -2879,7 +2915,7 @@ AddComponent follows the same template rules as CreateEntity: a registered name
 or class accepts an optional field mapping; an instance must be supplied without
 values. Mutable input is copied at construction, and each do copies the template
 again. Registry construction checks field names and constructor arguments;
-field coercion through SetFields is a later step. Adding cannot replace an
+SetFields additionally applies reflected field coercion. Adding cannot replace an
 existing component. RemoveComponent identifies the type from its argument and
 removes the attached instance, even when the supplied instance is a different
 object. Removing the last entry leaves its empty store available for reuse.
@@ -2913,6 +2949,202 @@ stack.redo(world)
 assert not world.has(entity, Position)
 ```
 
+### Editing component fields
+
+SetFields validates every name and coerces every new value before a world is
+edited. It keeps detached old values for undo and copies new values on every do.
+SetField is its single-field form. Equal values are no-ops; consecutive unsealed
+edits merge only when entity, component and edited field set match. Undo retains
+the oldest values and redo uses the latest values. Position updates immediately
+move the entity between spatial buckets while retaining its component object.
+
+Ordinary mutable dataclasses are supported. Frozen classes, descriptor setters and custom setters
+are rejected before assignment: a setter could mutate another field and prevent
+exact undo. Editing Brain.kind or Brain.params **does not rebuild Brain.policy**.
+That intentional blueprint limitation means an already-cached policy can keep
+its previous behavior until explicitly cleared/rebuilt. These commands do not
+silently reset it.
+
+```python
+from simworld import Position, World
+from simworld.editor.commands import CommandStack, SetField, SetFields
+
+world, stack = World(), CommandStack()
+entity = world.spawn(Position(1, 2))
+stack.execute(world, SetFields(entity, Position, {"x": 4, "y": 5}))
+stack.seal()
+stack.execute(world, SetField(entity, Position, "x", 6))
+stack.execute(world, SetField(entity, Position, "x", 8))
+assert len(stack) == 2 and world.nearby((8, 5), 0) == [entity]
+stack.undo(world)
+assert world.nearby((4, 5), 0) == [entity]
+stack.undo(world)
+assert world.nearby((1, 2), 0) == [entity]
+```
+
+### World editing commands
+
+Import these from [commands_world.py](../simworld/editor/commands_world.py).
+Each command runs through the same CommandStack and transactions as entity edits.
+
+| Commands | Behavior and undo |
+| --- | --- |
+| Brush / brush_cells | Circle or square, radius 0–512; row-major (x, y) cells whose centers are in range, always including the containing cell when inside the grid |
+| PaintLayer | Set, add or erase; retains only changed elements; same layer/stroke id merges overlapping dabs using oldest old/latest new values |
+| FillLayerRegion | Integer half-open rectangle, clipped to the grid; reversed or empty rectangles are no-ops |
+| DefineLayer | Defines a layer or field; field regrowth prerequisites use engine validation; undo removes a new layer or restores the prior object when replace=True |
+| SetLayerProperty | min/max, decay/diffusion, tooltip/color and props.&lt;key&gt;; mergeable; bounds metadata does not rewrite existing cells |
+| DefineTerrain / EditTerrain | New or same-name/id definitions; edits support move_cost/passable/color/props; props updates retain unspecified keys; undo rebuilds lookup tables |
+| SetWorldSetting | seed, dt, cell_size, energy_component, default_speed, shuffle_actions, extra.&lt;key&gt;; dimensions are fixed |
+| SetResourceValue | Detached JSON-like values; rng/settings/time/tick/dt are protected; undo distinguishes missing keys from explicit None |
+| SetModuleEnabled / SetSystemEnabled | Change existing flags, with no-op detection; existing engine gates apply to systems, handlers and actions |
+| SetSystemOrder | Finite numeric priority; invalidates scheduler sorting immediately; merged undo restores original order |
+| DefinePrefab / DefinePrefabFromEntity / DeletePrefab | Validated templates; capture omits Parent; undo restores the prior definition or absence |
+| SpawnPrefab | Frozen lazy template, overrides and optional position; exact allocator rollback uses CreateEntity |
+
+Painting supports scalar and vector real numeric layers. Erase uses the layer's
+default, and min/max bounds apply before storage. Integer arithmetic preserves
+large int64/uint64 values; fractional results are rounded and clipped to dtype
+limits. Float overflow/nonfinite input rejects before any cell is written.
+Terrain names resolve to ids, and terrain edits invalidate cached paths immediately.
+
+World seed edits reseed the generator and undo restores its previous state.
+dt updates both the setting and dt resource. cell_size preflights current
+positions, rebuilds the existing spatial index and restores it on undo.
+Changing a terrain definition does not repaint stored ids. DefineTerrain creates
+the terrain layer after validating the definition, and undo drops that layer only
+if this command created it.
+
+```python
+from simworld import World
+from simworld.editor.commands import CommandStack
+from simworld.editor.commands_world import Brush, DefineLayer, PaintLayer
+
+world, stack = World(7, 3), CommandStack()
+stack.execute(world, DefineLayer("heat", default=0, min=0, max=5))
+stack.execute(world, PaintLayer("heat", 2.5, 1.5, Brush(radius=0, value=3), stroke=1))
+stack.execute(world, PaintLayer("heat", 2.5, 1.5, Brush(radius=0, mode="add", value=4), stroke=1))
+assert len(stack) == 2 and world.layers["heat"].get(2, 1) == 5
+stack.undo(world)
+assert world.layers["heat"].get(2, 1) == 0
+stack.redo(world)
+assert world.layers["heat"].get(2, 1) == 5
+```
+
+### User component schemas
+
+[schema.py](../simworld/editor/schema.py) provides FieldSchema, ComponentSchema
+and SchemaStore. The eight field types are float, int, bool, str, vec2, color,
+entity and choice. Names are public non-keyword identifiers; component names
+start with a capital letter. Non-NFKC-normalized spellings are rejected before
+class generation. Fields are unique, choice strings are distinct and
+nonempty, and only numeric types accept min/max. Invalid defaults and unknown
+dictionary keys fail with SchemaError. Files use format simworld-component and
+format_version 1, separate from each schema's positive definition version.
+
+Generated classes are real slotted dataclasses with reflected field metadata,
+under simworld_user_components. SchemaStore refuses Python-owned component names.
+define keeps the version for identical definitions and increments it for changes.
+load_list/load_dir validate the complete batch before publishing; save_dir writes
+one Name.json and removes obsolete recognized schema files, retaining unrelated
+JSON. These registrations are **process-global** and affect all worlds.
+
+Use DefineComponentSchema and RemoveComponentSchema with a stack to edit live
+data. Migration prepares every replacement before publishing: valid shared values
+survive, removed fields disappear, and new or invalid shared fields get defaults.
+Undo restores original schema/class metadata, original component objects and
+store order. A world fingerprint excludes the schema store/global registry, so
+schema-only tests must compare those explicitly as well.
+
+```python
+from simworld import World
+from simworld.registry import COMPONENTS
+from simworld.editor.commands import CommandStack
+from simworld.editor.schema import ComponentSchema, DefineComponentSchema, FieldSchema, SchemaStore
+from simworld.editor.commands import CreateEntity
+
+world, stack, schemas = World(), CommandStack(), SchemaStore()
+stack.execute(world, DefineComponentSchema(schemas, ComponentSchema(
+    "Territory", [FieldSchema("radius", default=6, min=0), FieldSchema("home", "vec2")]
+)))
+cls = COMPONENTS.get("Territory").cls
+create = stack.execute(world, CreateEntity({"Territory": {}}))
+assert isinstance(world.get(create.entity, "Territory"), cls)
+assert world.get(create.entity, "Territory").radius == 6
+stack.undo(world)  # Undo the entity before undoing its schema definition.
+stack.undo(world)
+assert "Territory" not in COMPONENTS.names() and not schemas.schemas
+```
+
+### Play snapshots and restore
+
+WorldSnapshot.capture copies ordered component stores, allocator, names, prefabs,
+layer arrays/metadata, terrain records, settings, resources/RNG, enabled flags and
+action counters. Capture does not mutate the world. restore rewinds into the same
+World, preserving existing store dictionaries, settings and captured layer
+objects. Compatible current arrays are filled in place. A play-created replacement
+under a captured layer name is discarded in favor of the captured object.
+
+Restoring removes extra layers/resources/entities, clears action/event/deferred
+command queues and dying ids, restores counters, rebuilds terrain/spatial state,
+and invalidates path caches. Saved values are copied afresh each time, so a
+snapshot can restore repeatedly. The captured RNG object is retained and reset,
+so existing systems holding its reference replay deterministically. Shared
+structured resource values preserve their alias relationships. Code, module options, schedule definitions/order
+and profiling counters are not captured; they must remain unchanged during play.
+EditorSession currently rejects editing commands outside edit mode. Its complete
+play/pause/stop lifecycle and snapshot integration belong to Steps 162–163.
+
+Uncopyable resource values are retained by reference and named in shared_resources;
+their internal changes cannot be rewound. Component instances, including cached
+Brain.policy, must be copyable and are copied as captured. Snapshots are in-memory
+play state, separate from the versioned JSON world-save format.
+Copyable opaque resources whose repr includes an address can acquire a different
+fingerprint after deepcopy. Exact fingerprint comparisons are intended for
+structured values (including JSON, arrays and dataclasses); arbitrary object
+repr is a diagnostic fallback, not a stable identity guarantee.
+
+```python
+from simworld import Position, World
+from simworld.editor.state import WorldSnapshot, store_order, world_fingerprint
+
+world = World()
+world.spawn(Position(1, 2))
+layer = world.define_layer("heat", default=2)
+data = layer.data
+before = world_fingerprint(world), store_order(world)
+snapshot = WorldSnapshot.capture(world)
+world.spawn(Position(3, 4))
+layer.fill(9)
+world.step()
+snapshot.restore(world)
+assert (world_fingerprint(world), store_order(world)) == before
+assert world.layers["heat"] is layer and layer.data is data
+```
+
+### Structured editor logs
+
+[log.py](../simworld/editor/log.py) provides immutable LogEntry records and a
+bounded LogModel (default 1,000 entries). Levels are debug/info/warning/error.
+Entries include wall-clock timestamps, monotonic sequence numbers and a formatted
+line. entries filters by minimum level and exact source; error_count counts
+retained errors. clear empties the log without reusing sequence numbers.
+subscribe returns an unsubscribe callback; subscribers receive each new entry
+from a stable callback snapshot, and subscriber exceptions propagate to the caller.
+Log timestamps never enter deterministic World state.
+
+```python
+from simworld.editor.log import LogModel
+
+log, seen = LogModel(limit=2), []
+unsubscribe = log.subscribe(seen.append)
+log.info("Opened scene")
+log.plugin_error("weather", ValueError("bad config"))
+assert log.error_count == 1 and len(seen) == 2
+assert log.entries(min_level="error")[0].source == "plugin:weather"
+unsubscribe()
+```
+
 ### Reading and filtering hierarchies
 
 [hierarchy.py](../simworld/editor/hierarchy.py) provides read-only models. A Parent
@@ -2933,7 +3165,7 @@ The blueprint leaves tree-filter semantics open. Here filter accepts text:
 case-insensitive display-name substrings or exact encoded entity ids. Results
 retain matches and their ancestors, pruning unmatched branches. Matching a parent
 does not automatically retain its descendants. This model is separate from the
-future GUI's flat search rows.
+GUI's flat search rows.
 
 ```python
 from simworld import World
@@ -2976,6 +3208,1203 @@ landmark. Current tests also cover every implemented entity command, hierarchy
 factory modes, mutable independence, spatial results and failure rollback.
 [test_editor_components.py](../tests/test_editor_components.py) verifies component
 addition/removal, exact object/store restoration and atomic validation failures.
+
+## Scene and project persistence
+
+Import file workflows from `simworld.editor.scenes` and
+`simworld.editor.project`. They remain independent of graphics libraries.
+Commands, viewport/inspector models and EditorSession are available from
+`simworld.editor`. Merely importing that package does not load the scene/project
+modules; constructing a default session loads scene helpers when needed.
+
+### Scene envelopes and loading
+
+A scene is a JSON object with format `simworld-scene`, scene_version 1, name,
+editor metadata, embedded schema descriptions and a complete version 1 world
+dictionary. The world-save format is unchanged. `scene_to_dict` detaches its
+output and records only system priorities differing from SystemDef.base_order;
+caller-supplied stale system_order metadata is replaced. Camera and other editor
+metadata are preserved independently of simulation state.
+
+`new_world(width=64, height=64, seed=0, builtin=True, terrain=True)` enables all
+built-ins and fills terrain with land id 0, color (90, 140, 70). Either optional
+setup can be disabled. `migrate_scene` also wraps plain world dictionaries.
+Newer, malformed and boolean scene versions fail with SceneError. Older versions
+advance only through explicitly registered MIGRATIONS, exactly one version per
+function; the version 1 implementation has no implicit migration guesses.
+
+`scene_from_dict(data, schemas=None, plugins=(), base=None)` and
+`load_scene(path, schemas=None, plugins=())` return `(world, editor_metadata)`.
+Schemas are registered before component instances, then plugin code is loaded
+before world data. Explicit plugin directories are resolved from the working
+directory; saved editor.plugin_dirs are relative to the scene folder (`base` for
+dictionary loading). Resolved locations are deduplicated. Opening a scene loads
+the plugin code in these locations; saved module options.file paths remain data.
+Saved system-order overrides are validated and reapplied after registration.
+
+Failed scene loading restores prior component registrations and the supplied
+SchemaStore descriptions. Plugins can have external effects while executing;
+schema rollback does not undo arbitrary plugin filesystem or application effects.
+Malformed envelopes, plugin errors and damaged arrays are reported as SceneError.
+
+### Arrays, gzip and staged saves
+
+`save_scene(world, path, schemas=None, name=None, editor=None, layers="embedded")`
+returns the saved Path. Embedded arrays use the engine's lossless zlib/base64
+representation. `layers="sidecar"` writes compressed NumPy arrays next to the
+scene. For main.scene.json or main.scene.json.gz the archive is main.layers.npz;
+its keys are layer0, layer1, and so on in the world's saved layer order.
+The scene refers to the archive name and key for each layer. Loading uses
+allow_pickle=False and validates shape/dtype through the engine loader.
+
+A .gz scene suffix enables UTF-8 gzip in both array modes. Unicode names are
+preserved. Plugin directories are stored relative to the destination scene;
+canonical tracking at plugin load time makes this independent of later chdir.
+The existing absolute module options.file portability wart remains unchanged.
+
+Writes serialize and stage data in the destination directory before os.replace.
+An existing sidecar is backed up and restored if final scene replacement fails;
+an embedded resave removes the old sidecar only after the new scene commits.
+If I/O also prevents rollback, SceneError identifies the retained recovery copy.
+Each file replacement is atomic; the scene/archive pair is not a transactional
+filesystem against process crashes or simultaneous writers. This distinction
+matters when arranging application-level saves.
+
+```python
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from simworld import Position
+from simworld.editor import ComponentSchema, FieldSchema, SchemaStore, store_order, world_fingerprint
+from simworld.editor.scenes import load_scene, new_world, save_scene
+from simworld.registry import COMPONENTS
+
+schemas = SchemaStore()
+schemas.define(ComponentSchema("SceneMarker", [FieldSchema("value", "int", 3)]))
+world = new_world(7, 3, seed=9)
+world.spawn(Position(2, 1), COMPONENTS.get("SceneMarker").cls())
+before = world_fingerprint(world), store_order(world)
+with TemporaryDirectory() as folder:
+    path = Path(folder) / "example.scene.json.gz"
+    save_scene(world, path, schemas, name="Example", layers="sidecar", editor={"camera": {"cx": 3}})
+    loaded, metadata = load_scene(path, SchemaStore())
+    assert (world_fingerprint(loaded), store_order(loaded)) == before
+    assert metadata["camera"] == {"cx": 3}
+    assert (Path(folder) / "example.layers.npz").exists()
+```
+
+### Recent file paths
+
+RecentFiles defaults to ten newest-first unique absolute paths. add/remove update
+memory and persist when possible; existing filters out paths that have disappeared.
+Bad JSON, missing configuration and read/write errors are tolerated. The default
+path is XDG_CONFIG_HOME/simworld-editor/recent.json, or
+~/.config/simworld-editor/recent.json. Pass an explicit path for tools/tests so
+examples do not alter actual user preferences.
+
+```python
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from simworld.editor.scenes import RecentFiles
+
+with TemporaryDirectory() as folder:
+    root = Path(folder)
+    scene = root / "main.scene.json"
+    scene.touch()
+    recent = RecentFiles(root / "config" / "recent.json", limit=2)
+    recent.add(scene)
+    recent.add(scene)
+    assert recent.existing() == [str(scene.resolve())]
+    assert RecentFiles(recent.path).paths == recent.paths
+```
+
+### Project folders and prefab files
+
+ProjectManager.create(root, name=None) creates project.json plus scenes, prefabs,
+plugins and schemas directories. An existing project file is never overwritten.
+open validates format `simworld-project`, project_version 1 and metadata;
+newer/invalid versions raise ProjectError. Metadata saves use staged replacement.
+
+scene_path accepts a safe basename and adds .scene.json unless the scene/gzip
+suffix is already present. Empty, hidden, separator, parent-traversal, drive-like
+and NUL names reject. main_scene is a relative scenes/&lt;filename&gt; metadata path;
+without it, main_scene_path returns the first sorted scene or None. scenes returns
+scene Paths in name order. Directory properties expose each of the four folders.
+
+Prefab files contain format `simworld-prefab`, name and components, without a
+format version. save_prefab/read_prefab validate component names, fields and
+constructors through World.define_prefab. Returned dictionaries are detached.
+prefab_names lists names, delete_prefab_file removes a file, and load_prefabs
+validates the whole file batch before publishing. Existing scene templates win,
+including an intentionally empty template. Capture an entity through
+DefinePrefabFromEntity before saving when Parent should be omitted.
+
+```python
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from simworld import World
+from simworld.editor.project import ProjectManager
+from simworld.editor.scenes import load_scene, save_scene
+
+with TemporaryDirectory() as folder:
+    project = ProjectManager.create(Path(folder) / "experiment", name="Experiment")
+    project.save_prefab("marker", {"Position": {"x": 2, "y": 1}})
+    world = World(7, 3)
+    assert project.load_prefabs(world) == ["marker"]
+    world.spawn_prefab("marker")
+    save_scene(world, project.scene_path("main"))
+    project.meta["main_scene"] = "scenes/main.scene.json"
+    project.save_meta()
+    opened = ProjectManager.open(project.root)
+    loaded, metadata = load_scene(opened.main_scene_path())
+    assert loaded.count() == 1 and loaded.prefabs == world.prefabs
+```
+
+### Ordered project loading and plugin updates
+
+ProjectManager coordinates definitions before data. `new_scene_world(store, w, h,
+seed=1)` loads the project schema directory, builds the default world, loads plugin
+source, then validates and adds project prefabs. `load_scene(name_or_path, store)`
+loads project schemas before scene restoration; scene loading registers embedded
+schemas and plugins before constructing saved components. Project prefab files
+then fill names absent from the scene. This order lets a prefab refer to a class
+provided by either a schema or a plugin. A project/scene name collision retains
+the scene's template.
+
+`save_schemas` and `load_schemas` use the schema store's directory format.
+`save_scene(world, name, store, layers="embedded", editor=None)` saves schemas,
+writes the scene, and sets main_scene on the first successful scene save. It
+returns the scene Path. Passing `layers="sidecar"` uses the same NPZ machinery as
+the lower-level scene API. Each individual file is staged independently; saving
+an entire project is not one multi-file transaction.
+
+Plugin discovery returns sorted public .py files; names beginning with an
+underscore are skipped. `new_plugin_file(name, template=None)` creates a new file
+exclusively. Its default template declares an update-stage system with order 50.
+A custom template is written as supplied. Existing files are never overwritten.
+`load_plugins(world)` records each loaded plugin's modification time for that
+world. `changed_plugins(world)` compares nanosecond timestamps for inequality,
+so moving a timestamp backward is still a change. This is a caller-driven check,
+not a background watcher or a content hash: an edit preserving the timestamp is
+not detected automatically. `reload_plugin(world, name)` uses the engine's fresh
+source loader and updates the tracked timestamp only after success. Equal-size
+source edits therefore reload without stale bytecode when explicitly requested.
+
+```python
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from simworld.editor import ComponentSchema, FieldSchema, SchemaStore
+from simworld.editor.project import ProjectManager
+from simworld.editor.scenes import RecentFiles
+
+with TemporaryDirectory() as folder:
+    root = Path(folder)
+    project = ProjectManager.create(root / "project", name="Signals")
+    schemas = SchemaStore()
+    schemas.define(ComponentSchema("ProjectSignal", [FieldSchema("level", "float", 2.0)]))
+    project.save_schemas(schemas)
+    project.new_plugin_file("wind")
+    project.save_prefab("beacon", {"Position": {"x": 2, "y": 1}, "ProjectSignal": {"level": 4}})
+
+    loaded_schemas = SchemaStore()
+    world = project.new_scene_world(loaded_schemas, 8, 4, seed=5)
+    entity = world.spawn_prefab("beacon")
+    assert world.get(entity, "ProjectSignal").level == 4
+    assert world.plugin_names() == ["plugin:wind"]
+    path = project.save_scene(world, "main", loaded_schemas, layers="sidecar")
+    assert project.main_scene_path() == path
+    restored, metadata = project.load_scene("main", SchemaStore())
+    assert restored.count() == 1 and project.changed_plugins(restored) == []
+    recent = RecentFiles(root / "config" / "recent.json")
+    recent.add(path)
+    assert recent.existing() == [str(path.resolve())]
+```
+
+## Viewport coordinates, picking and rendering
+
+Camera describes the view independently of the world. Its center cx/cy is in
+world units, zoom is pixels per world unit, and width/height are pixel dimensions.
+World and screen y both increase downward. World-to-screen conversion subtracts
+the camera center, multiplies by zoom, then adds half the viewport size. The
+inverse divides by zoom. `pan(dx_px, dy_px)` moves the view opposite the supplied
+pixel displacement, as when grabbing and moving a map. `fit(world_width,
+world_height, margin=0.95)` centers the world and fits its rectangular bounds.
+`visible_rect()` returns left, top, right, bottom in world units; it may extend
+outside the world.
+
+Zoom is bounded by MIN_ZOOM 0.05 and MAX_ZOOM 400. `zoom_at(sx, sy, factor)` adjusts
+the center so the world point under the cursor stays fixed, including when a
+limit clips the requested zoom. Resizing accepts nonnegative integer dimensions;
+a zero-size view still has valid camera math and renders an empty RGBA array.
+Changing camera or view settings does not mutate simulation state.
+
+Viewport converts input into decisions. `cell_at` returns an in-bounds (x, y)
+cell or None. `pick` synchronizes Position data with the spatial index, tests
+marker radius plus a pixel tolerance, and returns the nearest hit, breaking equal
+distances by entity id. `pick_rect` returns sorted ids whose Position centers lie
+inside the clipped rectangle. Hidden entities cannot be picked. `begin_drag`
+records the offset between the entity and the grabbed point; `drag_command`
+returns a SetFields command rather than moving data itself. Execute that command
+through history or a session. Positions are clamped just inside the world edges.
+Successive drag edits can merge; callers should seal history at gesture boundaries
+to keep separate gestures separate. `end_drag` clears the grab state.
+
+`render(world, selection=())` returns a uint8 array shaped (height, width, 4), with
+alpha 255. It composes terrain/overlay colors per world cell, gathers those colors
+at pixel centers, darkens grid boundaries at zoom >= grid_min_px, then draws disk
+markers and selection rings. Undefined terrain is purple (90, 0, 90); outside
+pixels use the configured background. Appearance controls marker color/size;
+radius is scaled with zoom and clamped by entity_min_px/entity_max_px. Selection
+rings are drawn after all markers so nearby entities cannot cover them.
+
+ViewportSettings owns visibility, grid/marker thresholds, colors and its overlay
+dictionary. An Overlay selects a layer, one of viridis/heat/gray/coolwarm, opacity,
+and optional vmin/vmax. Scalar values are used directly; vector cells use their
+Euclidean magnitude. Each normalization bound comes from the overlay, then the
+layer bound, then the finite data extrema. Equal bounds select the ramp's low
+end; nonfinite cells retain their underlying color. Multiple visible overlays
+blend in dictionary order. They affect world cells only, before grid and entity
+rendering. `ramp_lut` returns an independent RGB lookup table. Render output can
+be passed to the optional application's GUI texture; no graphics library is
+required here.
+
+```python
+import numpy as np
+from simworld import Appearance, Position, World
+from simworld.editor import CommandStack, Overlay, Viewport, store_order, world_fingerprint
+
+world = World(10, 6)
+world.define_terrain("ground", 0, color=(70, 100, 50))
+world.fill_terrain("ground")
+world.define_field("heat", initial=0.2, min=0, max=1)
+entity = world.spawn(Position(3, 2), Appearance(color=(250, 230, 100)))
+view = Viewport(200, 120)
+view.camera.fit(world.width, world.height)
+anchor = view.camera.screen_to_world(100, 60)
+view.camera.zoom_at(100, 60, 1.5)
+assert np.allclose(view.camera.screen_to_world(100, 60), anchor)
+sx, sy = view.camera.world_to_screen(3, 2)
+assert view.pick(world, sx, sy) == entity
+
+before = world_fingerprint(world), store_order(world)
+history = CommandStack()
+history.seal()
+assert view.begin_drag(world, entity, sx + 2, sy + 1)
+history.execute(world, view.drag_command(world, sx + 12, sy + 6))
+history.execute(world, view.drag_command(world, sx + 22, sy + 11))
+view.end_drag()
+history.seal()
+assert len(history) == 1
+history.undo(world)
+assert (world_fingerprint(world), store_order(world)) == before
+view.settings.overlays["heat"] = Overlay("heat", ramp="heat", opacity=0.6)
+rgba = view.render(world, selection=[entity])
+assert rgba.shape == (120, 200, 4) and rgba.dtype == np.uint8
+assert np.all(rgba[..., 3] == 255)
+```
+
+## Inspector models and command rows
+
+The inspector module produces plain detached data for a front end to display.
+`inspect_entity(world, entity)` returns its label, explicit name, parent id,
+component panels and addable component names. Core components sort first, then
+category and component name; field order follows dataclass reflection. Every
+registered component can be inspected without writing a component-specific panel.
+Fields with serialize=False, such as Brain.policy, are omitted. Tuple values are
+exposed as lists, and mutable values/defaults/choices are copied, so changing a
+model does not change the world. Build a fresh model after an edit to obtain the
+current values.
+
+A FieldWidget carries component/name/type, widget kind, value/default, bounds,
+tooltip, choices, entity and readonly status. `make_command(value, clamp=False)`
+creates a validated SetFields command; execute it through the same history as
+other edits. `entity_choices` starts with (0, "(none)"), followed by sorted live
+ids and display labels containing the allocator slot index. Parent choices omit
+the inspected entity. Use reparent_entity for cycle-checked hierarchy changes;
+generic field commands validate the field value rather than the parent chain.
+
+`world_panel(world, viewport_settings)` provides ordinary layers, terrains,
+settings, resources, modules and systems. The terrain plane is omitted from the
+ordinary layer list. Width/height and reserved runtime resources are read-only;
+non-JSON resources are shown diagnostically and cannot be edited through a row.
+Systems follow actual stage/order/registration order, including disabled systems;
+position reports that ordering. reads/writes are descriptive metadata, without
+automatic dependency scheduling. `prefab_panel(world, project_prefabs=())` reports
+available templates and whether their names also belong to the project.
+
+Row methods translate controls into existing commands: layer property_command,
+terrain edit_command, setting/resource make_command, module/system toggle_command,
+system order_command, and prefab spawn_command. These factories do not execute
+anything. A session can own execution and invalidation while the panel remains
+independent of the GUI.
+
+```python
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from simworld import Appearance, Position, World
+from simworld.editor import EditorSession, inspect_entity, world_panel
+from simworld.editor.scenes import RecentFiles
+
+with TemporaryDirectory() as folder:
+    world = World(8, 4)
+    entity = world.spawn(Position(2, 1), Appearance(size=2), name="Beacon")
+    world.define_field("heat", initial=0, max=1)
+    session = EditorSession(world, recent=RecentFiles(Path(folder) / "recent.json"))
+    model = inspect_entity(world, entity)
+    appearance = next(panel for panel in model.components if panel.name == "Appearance")
+    size = next(field for field in appearance.fields if field.name == "size")
+    session.execute(size.make_command(4))
+    assert world.get(entity, Appearance).size == 4
+    assert size.value == 2  # The detached model remains the original snapshot.
+    session.undo()
+    assert world.get(entity, Appearance).size == 2
+
+    panel = world_panel(world, session.viewport.settings)
+    dt = next(row for row in panel.settings if row.name == "dt")
+    session.execute(dt.make_command(0.5))
+    assert world.dt == world.settings.dt == 0.5
+    session.undo()
+    assert world.dt == 1.0 and not session.dirty
+```
+
+## Editor sessions and editing workflows
+
+EditorSession owns a world, schema store, CommandStack, LogModel, Viewport, recents
+and optional ProjectManager. A missing world is created with default built-ins
+and land. Construction fits the camera, starts in edit mode with empty selection,
+and records the initial clean history token. Supplying a project establishes
+ownership/title context; construction does not open its main scene automatically.
+Pass an explicit RecentFiles path in tests and scripts that should isolate user
+preferences.
+
+`execute(cmd)` requires edit mode and propagates failures. `run(cmd)` provides the
+UI-facing alternative: domain failures deriving from SimWorldError are logged and
+return None. Programming errors still propagate, and constructing an invalid
+command before calling run can already raise. `transaction(label)` groups commands
+into one undo item and rolls the group back if an operation fails. undo/redo return
+the command label, or None when unavailable, and log successful restorations.
+Dirty state compares the current history token with the clean token, plus a
+separate miscellaneous-change flag. Undoing to the initial token clears dirty;
+merging does not lose change detection. title combines scene_name, an asterisk
+when dirty, and the project name when present. A successful save seals the history
+merge boundary and records its token as clean. Undoing later edits back to that
+token makes the scene clean again. Reloaded code also sets miscellaneous dirty
+state because code changes are outside undo history.
+
+`subscribe(callback)` returns an unsubscribe function. Callbacks receive topic
+strings after state changes. Current editing operations emit world; selection
+changes emit selection, with deletion pruning selection before the world notice.
+After changes the session also invalidates path caches. Transaction exit refreshes
+views after either commit or rollback. Notifications are synchronous; subscribers
+should finish their refresh successfully because callback exceptions propagate.
+Simulation transitions emit mode; adopted scenes emit scene, world, selection,
+mode and tool. Tool changes emit tool. These topics describe the changed view
+state so a front-end can refresh the relevant panels.
+
+Selection is ordered view state. `select(ids, additive=False)` drops dead ids and
+duplicates while preserving requested order; sets are sorted. Additive selection
+moves explicitly reselected ids to the end, and primary is the final selected id
+or None. toggle_select and clear_selection update that state without adding
+history or marking the world dirty. Undo restores world data, without restoring
+previous selection. Transaction rollback also restores data without restoring UI
+selection. Commands prune deleted entities automatically. External direct
+world changes require a later session change/selection operation to refresh this
+view state.
+
+| Session workflow | Command behavior |
+| --- | --- |
+| create_entity | Copies supplied components; adds Position at the clamped camera center when absent, or uses an explicit position; selects the result by default |
+| delete_entities | Uses selection when ids are omitted; groups branch deletions, avoiding duplicate work for selected ancestors/children; recursive=True by default |
+| duplicate_entities | Groups duplicates with an offset and selects the copies |
+| rename_entity / reparent_entity | Apply validated naming/hierarchy commands |
+| add_component / remove_component / set_field | Preserve component validation, exact history restoration and Position indexing |
+| define_prefab_from_selection / spawn_prefab / delete_prefab | Capture the primary entity without Parent, spawn at the view center or an explicit position, and edit templates |
+| set_setting | Uses world-setting validation and synchronizes dt, RNG or spatial configuration as appropriate |
+| set_module_enabled / set_system_enabled / set_system_order | Apply existing execution-control commands |
+| define_terrain / edit_terrain | Apply terrain definition/metadata commands and path invalidation |
+
+These wrappers require edit mode before doing work. Other commands, such as
+SetResourceValue or layer edits, remain available through execute/run. Constructing
+a session or calling its editing wrappers does not run the simulation; play,
+step_once and advance control that separately. Pure GUI helpers and an optional
+native application now consume the same session APIs.
+
+```python
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from simworld import Appearance, Position, World
+from simworld.editor import EditorSession, store_order, world_fingerprint
+from simworld.editor.scenes import RecentFiles
+
+with TemporaryDirectory() as folder:
+    session = EditorSession(World(12, 8), recent=RecentFiles(Path(folder) / "recent.json"))
+    topics = []
+    unsubscribe = session.subscribe(topics.append)
+    before = world_fingerprint(session.world), store_order(session.world)
+    with session.transaction("Create beacon"):
+        entity = session.create_entity(name="Beacon")
+        session.add_component(entity, Appearance, {"size": 3})
+    assert session.world.get(entity, Position) == Position(6, 4)
+    assert session.primary == entity and session.dirty and len(session.history) == 1
+    assert session.undo() == "Create beacon"
+    assert (world_fingerprint(session.world), store_order(session.world)) == before
+    assert session.selection == [] and not session.dirty
+    session.redo()
+    session.select(entity)
+    session.define_prefab_from_selection("beacon")
+    copy = session.spawn_prefab("beacon", position=(2, 1), name="Second")
+    assert session.primary == copy and session.world.name_of(copy) == "Second"
+    assert "world" in topics and "selection" in topics
+    unsubscribe()
+```
+
+### Continuous painting and pointer tools
+
+`set_active_layer(name, value=None)` validates the layer and activates paint.
+`set_active_terrain(name)` chooses the terrain layer, switches the brush to set
+mode and uses the registered terrain id. `brush` holds shape, radius, mode and
+value. Layer/terrain/tool changes finish the previous gesture. `fill_region`
+uses the active layer and defaults to the brush's value/mode.
+
+For scripted strokes, call begin_stroke, paint_at in world coordinates, then
+end_stroke. Consecutive points are interpolated at half-cell intervals, capped
+at 400 dabs per move to bound work. Extremely long jumps can therefore exceed
+half-cell spacing. Dabs merge into one undo item; ending a stroke seals history
+so the next stroke is independently undoable. Brush cells are clipped to the
+world. Radius zero still paints the cell containing the point.
+
+The pointer facade accepts viewport-local screen coordinates. In select mode,
+pointer_down picks an entity, Shift toggles it, and an empty click clears the
+selection unless Shift is held. Dragging preserves the initial grab offset and
+clamps Position inside the world. In paint mode, pointer_move continues the
+stroke. In spawn mode, pointer_down requires an active_prefab and an inside-world
+hit; an unset prefab produces a warning. Always finish a gesture with pointer_up.
+Selection remains available during play, while dragging, painting and spawning
+require edit mode.
+
+```python
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from simworld import Position, World
+from simworld.editor import EditorSession
+from simworld.editor.scenes import RecentFiles
+
+with TemporaryDirectory() as folder:
+    world = World(20, 8)
+    heat = world.define_layer("heat")
+    session = EditorSession(world, recent=RecentFiles(Path(folder) / "config" / "recent.json"))
+    session.set_active_layer("heat", 2)
+    session.brush.radius = 0
+    session.begin_stroke()
+    session.paint_at(0.5, 2.5)
+    session.paint_at(15.5, 2.5)
+    session.end_stroke()
+    assert (heat.data[2, :16] == 2).all() and len(session.history) == 1
+    session.undo()
+    assert not heat.data.any()
+    entity = session.create_entity(position=(3, 4))
+    session.set_tool("select")
+    camera = session.viewport.camera
+    session.pointer_down(*camera.world_to_screen(3, 4))
+    session.pointer_move(*camera.world_to_screen(5, 6))
+    session.pointer_up()
+    assert world.get(entity, Position) == Position(5, 6)
+```
+
+### Play, pause, stop and bounded advancement
+
+`play()` finishes gestures and captures a WorldSnapshot when leaving edit mode;
+resuming paused play keeps that same snapshot. pause stops advancement without
+restoring anything. stop restores the editable world in place, including store
+order, settings, RNG and compatible layer arrays, then returns to edit. Existing
+undo history survives. These guarantees have the snapshot boundaries described
+above: external resources that cannot be copied can remain shared, and code or
+module definitions are not part of the snapshot.
+
+`step_once()` from edit captures the snapshot and enters paused play before
+executing one tick. From play or paused it executes one tick and leaves the
+session paused. Editing and saving require Stop first. Opening or creating a
+scene/project stops an active simulation before replacing the world.
+
+`set_speed` accepts 0.25, 0.5, 1, 2, 4 or 8. `advance(seconds)` accumulates
+30 ticks per wall-clock second at speed 1, running at most 20 ticks per call.
+Whole ticks beyond that cap are dropped; only the fractional remainder is kept,
+so a delayed UI does not build an unbounded catch-up queue. This controls how
+often world.step runs, independently of the world's dt. advance returns the
+number of completed ticks and returns zero outside play mode. Simulation errors
+pause execution and log the error plus a debug traceback; Stop can still restore
+the original edit state.
+
+```python
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from simworld import World
+from simworld.editor import EditorSession, store_order, world_fingerprint
+from simworld.editor.scenes import RecentFiles
+
+with TemporaryDirectory() as folder:
+    session = EditorSession(World(12, 8, seed=7),
+                            recent=RecentFiles(Path(folder) / "config" / "recent.json"))
+    entity = session.create_entity(name="Persistent edit")
+    before = world_fingerprint(session.world), store_order(session.world)
+    token = session.history.token
+    session.play()
+    assert session.advance(1.0) == 20
+    session.pause()
+    assert session.advance(1.0) == 0
+    assert session.step_once() == 1 and session.world.tick == 21
+    session.stop()
+    assert (world_fingerprint(session.world), store_order(session.world)) == before
+    assert session.history.token == token and session.world.is_alive(entity)
+```
+
+### Session files, schemas and reload
+
+`save_scene(path=None, layers=None)` uses the current path after a first save,
+and embedded or sidecar layer storage. It writes editor metadata alongside the
+world: camera, view settings, brush/tool, active layer/prefab and storage mode.
+The version-1 editor `overlays` field is a list of visible layer names;
+`overlay_settings` stores each overlay's ramp, opacity, limits and visibility.
+The loader also accepts the earlier development mapping representation. Current
+viewport dimensions stay local to the receiving session.
+
+`open_scene` validates the loaded world and editor metadata before adoption.
+Successful adoption clears history/selection, records clean state and emits
+refresh topics. Failed opens log and raise; component registrations are rolled
+back. new_scene also resets the session; an attached project supplies its schemas,
+plugins and prefab files. A standalone scene outside that project detaches it.
+Recent scene paths are updated only after successful operations.
+
+`new_project` creates the four project directories; `open_project` chooses its
+main scene, or creates an empty project world if none exists. Loading registers
+schemas/plugins before prefab/entity construction. A save inside the project
+persists schemas, and the first save directly in scenes sets main_scene.
+`save_prefab_to_project(name)` writes an existing world template; scene-local
+templates keep precedence over project defaults. Project schemas, scene and
+metadata are independent file saves, not a single multi-file transaction. A later
+failure can leave an earlier file successfully written; session clean state is
+updated only after the complete save operation succeeds.
+
+`define_schema` and `remove_schema` run undoable migration commands. Plugin
+reload is explicitly edit-only and never an undo command. A successful reload
+preserves supported live data and marks miscellaneous dirty state. If component
+class identities change, the session clears incompatible history and warns;
+system-only reload can retain it. A failed reload logs a plugin-scoped error,
+returns None and retains the previous working registrations/data.
+reload_changed_plugins uses the project's explicit mtime change tracking and
+acknowledges successful reloads. Schemas and component/plugin registries remain
+process-global; independent sessions do not isolate conflicting names or code.
+
+```python
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from simworld.editor import ComponentSchema, DefineLayer, EditorSession, FieldSchema, Overlay
+from simworld.editor.scenes import RecentFiles
+
+with TemporaryDirectory() as folder:
+    root = Path(folder)
+    session = EditorSession(recent=RecentFiles(root / "config" / "recent.json"))
+    project = session.new_project(root / "habitat", name="Habitat")
+    session.new_scene(10, 6, seed=7)
+    session.define_schema(ComponentSchema("GuideFlag", [FieldSchema("value", "int", 3)]))
+    entity = session.create_entity({"GuideFlag": {}}, name="Beacon", position=(2, 1))
+    session.define_prefab_from_selection("beacon")
+    session.save_prefab_to_project("beacon")
+    session.execute(DefineLayer("heat", default=0.5))
+    session.viewport.settings.overlays["heat"] = Overlay("heat", ramp="heat", opacity=0.4)
+    path = session.save_scene(project.scene_path("main"), layers="sidecar")
+    assert not session.dirty and project.meta["main_scene"] == "scenes/main.scene.json"
+    session.open_project(project.root)
+    assert session.world.get(entity, "GuideFlag").value == 3
+    assert session.viewport.settings.overlays["heat"].opacity == 0.4
+    assert session.scene_path == path and session.selection == [] and not session.history.can_undo
+```
+
+### Reproducible editor demo project
+
+The [generator](../examples/projects/build_demo_project.py) builds the included
+[demo project](../examples/projects/demo_project/project.json) through editor
+APIs. Run `.venv/bin/python examples/projects/build_demo_project.py`, or pass
+`--out /tmp/my-demo-project` to generate a separate copy. It replaces its named
+demo outputs and leaves unrelated files alone. The project is a 96×64 seed-seven
+world with a Territory schema, toxin plugin, nutrients field and three prefabs:
+forager, sensitive_forager and scout. Its 62 positioned entities include 55 with
+Territory and five toxin-sensitive organisms. Open it with
+`session.open_project("examples/projects/demo_project")` from the repository root.
+The [demo tests](../tests/test_demo_project.py) check repeatable generation,
+population composition, clean loading and exact play/stop restoration. This
+project is usable headlessly and can be passed to the optional application below.
+For a graphical view, run `.venv/bin/python -m simworld.editor examples/projects/demo_project`
+after installing the editor extra.
+
+### GUI field values and texture data
+
+[gui_model.py](../simworld/editor/gui_model.py) converts model data into values
+that GUI widgets can display. It imports no graphics toolkit.
+format_value displays tuple/vector/color numbers separated by commas and
+list/JSON values as JSON. parse_text_value accepts comma or semicolon sequences,
+optionally enclosed in matching brackets or parentheses. It rejects malformed
+or nonfinite data with ValidationError. Component-specific bounds still belong
+to the field command.
+
+dpg_color_to_rgb uses the first three 0–255 channels, clamps and rounds them,
+and ignores alpha. It does not rescale numbers between zero and one.
+rgba_to_texture copies an RGBA image into a flat C-contiguous float32 array,
+dividing channels by 255. The returned array is independent of the source pixels.
+These adapters prepare data; they do not create a window or widget.
+
+```python
+import numpy as np
+from simworld.editor.gui_model import (
+    format_value, parse_text_value, dpg_color_to_rgb, rgba_to_texture,
+)
+
+assert parse_text_value("vec2", "(1;2)") == (1, 2)
+assert parse_text_value("json", format_value("json", {"a": [1, 2]})) == {"a": [1, 2]}
+assert dpg_color_to_rgb([0.0, 1.0, 255.0, 100.0]) == (0, 1, 255)
+texture = rgba_to_texture(np.array([[[0, 128, 255, 255]]], dtype=np.uint8))
+assert texture.shape == (4,) and texture.dtype == np.float32
+assert texture.flags.c_contiguous and texture[-1] == 1
+```
+
+## Optional Dear PyGui application
+
+[gui_dpg.py](../simworld/editor/gui_dpg.py) owns native windows and textures.
+It uses EditorSession for world changes, history, simulation and file operations.
+The application is imported explicitly with
+`from simworld.editor.gui_dpg import EditorApp`; EditorApp is deliberately absent
+from the headless `simworld.editor` exports. A machine running scripts, tests or
+a simulation server can continue using that package without a graphics toolkit.
+Importing gui_dpg without Dear PyGui raises ImportError with
+`pip install 'simworld[editor]'` advice.
+
+### Launch and context ownership
+
+From the repository root, install the editor extra and launch the included demo
+on a desktop with an available display and OpenGL context:
+
+```bash
+.venv/bin/python -m pip install -e '.[editor]'
+.venv/bin/python -m simworld.editor examples/projects/demo_project --size 1600x900 --font-size 15
+```
+
+The installed `.venv/bin/simworld-editor` command accepts the same arguments.
+Both entry points call gui_dpg.main. The optional positional target is either a
+project directory containing project.json or a scene/world file. With no target,
+the launcher creates a new EditorSession. open_target expands a leading `~`,
+resolves the path, then delegates to session.open_project or session.open_scene;
+it returns the session. Missing targets and directories without project.json
+produce actionable argument errors before creating a native context.
+
+--size parses positive WIDTHxHEIGHT integers, accepting either x or X, and
+defaults to 1600×900. EditorApp enforces its 900×560 minimum even when the
+requested size is smaller. --font-size requires a positive finite number and
+defaults to 15. Invalid syntax exits through argparse with status 2. --help
+prints the options without opening a native window; the optional Dear PyGui
+package is still required because it belongs to this explicit graphical import.
+
+For an existing session or custom host loop, use the Python API:
+
+```bash
+.venv/bin/python - <<'PY'
+from simworld.editor import EditorSession
+from simworld.editor.gui_dpg import EditorApp
+
+session = EditorSession()
+session.open_project("examples/projects/demo_project")
+app = EditorApp(session, width=1600, height=900, font_size=15)
+app.run()
+PY
+```
+
+EditorApp accepts an existing session or creates one. Constructor
+arguments configure the initial window; native creation happens during setup,
+so constructing an app does not create a DPG context. The minimum native window
+size is 900×560. One app owns one context in its process; run native operations
+on the application thread, and do not share that context with another app.
+
+| Method | Responsibility |
+| --- | --- |
+| `setup()` | Create the context, configure manual callback management, build themes/fonts and window contents, show the viewport, and subscribe to session/log changes; repeated calls on a ready app return it |
+| `frame()` | Drain callbacks, advance the session if playing, refresh dirty models and the viewport, then render one native frame; requires setup |
+| `run(max_frames=None, on_frame=None)` | Set up, optionally call `on_frame(app, frame_number)` before each frame, and loop until the window closes or the frame limit is reached; always shut down in finally and return the frame count |
+| `shutdown()` | Unsubscribe listeners and destroy the owned context; safe to call again after cleanup |
+
+A host that drives frames itself should call setup once and put shutdown in its
+own finally block. The run helper already provides that guarantee. A setup
+failure also releases a partly created context. Dear PyGui 2.3.1 intermittently
+crashed in its native frame renderer when a context/window was destroyed and
+recreated in the same process during repeated lifecycle tests. The application
+therefore permits one context lifecycle per process: setup while already ready
+is idempotent, but reopening after shutdown raises a clear RuntimeError directing
+the caller to start a new process. Native objects from the old context cannot
+be reused.
+
+The global theme supplies the dark background, button colors, rounded frames and
+a 20×20 minimum for small panels. Toolbar/status themes reduce padding; the
+viewport theme removes padding and borders so image coordinates match the pane.
+Startup searches a short set of common Linux, Windows and macOS font paths,
+binds the first existing font, and otherwise keeps the toolkit default. The
+listed font paths do not establish platform certification.
+
+Callbacks are processed explicitly by the frame loop rather than concurrently
+on a toolkit worker. `act(fn)` adapts a zero-argument operation;
+`cbv(fn)` forwards the callback's app_data value. Both call the same guarded
+adapter: an operation error produces a readable error log entry plus a debug
+traceback, and the UI can continue. Model commands remain responsible for
+validation and atomic state changes.
+
+### Layout and panel invalidation
+
+`compute_layout(width, height)` is a pure helper returning `(x, y, width, height)`
+rectangles. It reserves the menu, toolbar and status strips, puts hierarchy and
+palette on the left, viewport and console in the center, and a tabbed properties
+window on the right. The helper clamps its logical input to at least 640×420;
+the actual application enforces the larger 900×560 native minimum. Width caps
+on side panels keep the central view positive at smaller sizes.
+
+The application applies those rectangles to these stable tags:
+
+| Layout area | Native tag or child tags |
+| --- | --- |
+| Main menu | `main_menu`, with `menu_file`, `menu_edit`, `menu_sim`, `menu_view`, `menu_plugins`, `menu_help` |
+| Toolbar | `win_toolbar`, `toolbar_body` |
+| Hierarchy | `win_hier`, `hier_controls`, `hier_list` |
+| Palette | `win_palette`, `pal_controls`, `pal_terrains` |
+| Viewport image | `win_viewport`, `vp_body`, `vp_image` |
+| Console | `win_console`, `console_controls`, `console_list` |
+| Properties | `win_right`, `right_tabs`, with inspector/world/prefab tabs and body groups |
+| Status | `win_status`, `status_msg`, `status_info` |
+
+Windows have fixed placement rather than docking or user-resizable panels.
+At 1600×900 the viewport pane begins at client coordinates `(270, 58)`.
+The native viewport requests desktop position `(0, 0)`, but a desktop window
+manager can add decoration offsets; client coordinates and desktop coordinates
+must not be treated as interchangeable.
+
+DirtyFlags starts with every panel pending. `on_topic(topic)` marks related
+panels; `take(panel)` reads and clears just that flag. Changes can therefore
+accumulate between refreshes without rebuilding every panel on every frame.
+Session world changes invalidate hierarchy, inspector, world, prefabs, viewport,
+toolbar and title. Selection affects hierarchy, inspector and viewport; mode
+affects toolbar, title and viewport. Scene changes additionally invalidate the
+palette; tool changes affect palette and toolbar. Unknown topics do nothing.
+Log subscriptions mark the console separately.
+
+`hierarchy_rows` provides at most 400 rows by default and reports the omitted
+count. Unfiltered rows retain tree depth; a case-insensitive name filter produces
+flat matching rows, and an exact entity-id string can find its row. clamp_int
+provides bounded dialog integer parsing. SHORTCUTS is the mapping displayed by
+Help; the application's key/wheel handlers and pointer poller implement those
+gestures without importing a graphics toolkit into gui_model.
+
+### Texture ownership and frame order
+
+The native texture registry starts with a 16×16 placeholder. The first usable
+viewport size replaces it immediately, resizes the headless viewport and fits
+the camera to the world. Subsequent resize requests must remain unchanged for
+0.15 seconds before allocating a new texture; requests below 16 pixels in either
+dimension are ignored. During settling the image can stretch the existing
+texture to the requested pane size. Later texture replacements preserve the
+camera center and zoom rather than fitting repeatedly.
+
+Each texture has a unique alias. The application creates the replacement,
+retargets vp_image, and only then deletes the old texture. This releases the old
+image reference before freeing its resource. Rendering calls the headless
+Viewport.render, converts its uint8 RGBA image using rgba_to_texture, and uploads
+the flat float32 channels. Terrain/entity composition stays independently
+testable in the viewport module.
+
+Each application frame performs these operations in order:
+
+1. Run queued native callbacks, read the monotonic clock, and advance the playing
+   session with elapsed time capped at 0.1 seconds.
+2. Poll pointer input and update hover information, then refresh toolbar state.
+3. Refresh dirty hierarchy/inspector/world panels. In play mode their rebuilds
+   are limited to once every 0.25 seconds; pending flags survive that delay.
+4. Refresh dirty prefab/palette/title state, settle texture dimensions, and
+   transfer viewport invalidation into the render gate.
+5. Render/upload if FrameGate allows it, replay dirty console content, update
+   status, and submit the native frame.
+
+FrameGate separates toolkit frames from NumPy world redraws. A static edit view
+renders once and waits for another request. Playing views render at most 30
+times per second by default, even if changes request more frames. Session
+advance controls simulation ticks separately and still applies its 20-step cap.
+Step 176 completed this scheduling. Steps 177–179 add the visible controls
+described below without moving model behavior into the GUI.
+
+### Simulation, hierarchy and palette controls
+
+The toolbar and Sim menu call the existing session Play/Pause, Stop, Step and
+speed APIs. The Play label changes to Pause while running. Stop restores the
+captured edit state; Step runs a single tick and leaves the simulation paused.
+The toolbar displays the current mode and tick, and speed choices are 0.25, 0.5,
+1, 2, 4 and 8 times the normal rate. These values affect tick scheduling through
+session.advance rather than changing World.dt.
+
+Undo/Redo are available in the toolbar and Edit menu. Their enabled state follows
+edit mode and available history; menu labels include the command label. A queued
+callback can still arrive after a widget was disabled, so the session's edit
+guard remains authoritative. Such an invalid action enters LogModel through the
+callback guard and appears in the console when its severity passes the filter.
+
+Select/Paint/Spawn buttons change the session tool, and Frame fits the camera to
+the complete world. View menu items toggle terrain, entities and grid. Choosing
+a tool configures the pointer behavior described below. The native application
+forwards gestures to the same headless pointer methods used by session tests.
+
+Hierarchy rows are native selectables backed by hierarchy_rows. Ordinary
+activation selects the row; the callback checks Shift state to toggle selection.
+Rows preserve their native item identities across ordinary refreshes and update
+their labels, selected state, indentation and drag preview in place. Refresh
+only removes rows and handler registries that leave the visible set. This avoids
+destroying a row while a selection or drag callback refers to it. At most 400
+rows are shown, with a separate omitted count; the filter accepts names without
+case sensitivity or an exact entity-id string.
+
+New, Duplicate and Delete use session entity workflows, so their edits enter
+history. Rename is available by button, Edit menu or row double-click; its modal
+dialog commits with Enter or Apply and closes without an edit on Cancel.
+Unparent groups the selected entities into one transaction. Hierarchy rows carry
+`simworld_entity` drag payloads. A drop reads its destination entity from the
+target row's stored user_data and calls reparent_entity; DPG's callback user_data
+argument is not a reliable destination. Cycles and stale rows stay inside the
+callback guard and are logged. Reparenting and undo retain exact world state
+and component-store ordering.
+
+The palette separates three kinds of control:
+
+| Control | Effect |
+| --- | --- |
+| Terrain buttons and active layer | Select the terrain layer/id or another named layer for session painting; terrain buttons select the paint tool |
+| Brush shape, mode, radius and value | Configure circle/square, set/add/erase, radius from 0 to 24, and a scalar or vector value; changing the brush ends an existing stroke before replacing it |
+| Overlay visibility, ramp and opacity | Change display settings for the active real numeric layer; supported ramps are viridis, heat, gray and coolwarm |
+
+Press Enter to commit the brush Value text. Numbers use JSON syntax; vector
+values use a JSON array, such as `[1, 2]`. A terrain name is also accepted when
+terrain is active and resolves to its id. Values must be finite numeric data
+that can broadcast to the layer's per-cell shape. Invalid text leaves the
+previous brush intact and logs the validation error. NumPy scalar/vector values
+are converted to ordinary Python data for display, and active Value input is
+not overwritten during palette refresh.
+
+Fill whole layer uses session.fill_region over the full world and records an
+undoable command. Its button is enabled only for a real numeric layer in edit
+mode; paused or playing sessions still reject a stale queued fill through the
+session guard. Vector fills follow the same per-cell broadcasting rules as
+painting. The viewport's Paint tool uses these settings for continuous strokes.
+
+Overlay controls support Boolean, integer and real floating layer data; complex,
+text and object layers do not offer those controls or numeric Fill. Existing
+overlay limits, ramp and opacity survive visibility changes. Display changes
+request a viewport redraw and leave simulation history unchanged. Palette
+signatures track layer name, dtype and cell shape plus terrain definitions. A
+same-name layer redefinition therefore refreshes available controls; if it makes
+a visible overlay unsupported, the GUI disables that overlay and logs a warning
+instead of allowing a render failure. A layer switch retains the current brush,
+so choose a compatible value before the next edit.
+
+### Inspector widgets and edit lifetimes
+
+[gui_panels.py](../simworld/editor/gui_panels.py) turns detached inspector models
+into Dear PyGui controls. InspectorView reads the session's primary selection,
+shows its id and name, and creates one collapsible section per component. Rename,
+parent selection and component Add/Remove controls call the existing session
+workflows. An empty selection displays a prompt instead of stale component data.
+
+All twelve FieldWidget kinds have native representations:
+
+| Model kind | GUI representation |
+| --- | --- |
+| `float`, `int` | Double-precision numeric input or signed 32-bit integer input; wider integers use text |
+| `bool`, `text` | Checkbox or text input |
+| `color`, `vec2` | RGB color editor or two-number double-precision input |
+| `choice`, `entity` | Labelled combo mapping back to the original value; large entity sets use integer text |
+| `tuple`, `list`, `json` | Text parsed through the shared value adapter |
+| `readonly` | Display text without an edit callback |
+
+Dear PyGui's integer input cannot preserve a generational entity id outside its
+signed 32-bit range. Wider integer fields therefore use decimal text. Entity
+fields use named choices up to 600 live entities and text above that threshold;
+parsing keeps all integer bits. A Parent.entity edit is routed through
+reparent_entity so cycle checks and hierarchy commands still apply.
+
+The view converts widget data before creating a field command: choice labels
+resolve to their original values, colors discard alpha, vec2 values become
+tuples, and sequence/JSON text uses parse_text_value. The model validates the
+result and applies declared numeric bounds through its clamp option. Invalid
+input leaves the world unchanged and enters LogModel through the callback guard,
+where the console can display its error and optional debug traceback.
+
+Ordinary value changes update existing widget identities. A change of entity,
+component structure or required widget representation rebuilds the relevant
+view. Refresh never overwrites an active or focused field: it retains the
+displayed input and marks the panel dirty again, allowing synchronization after
+focus leaves. Parent/component combos and the world/prefab views use the same
+rule. Mode changes update enabled states promptly; edit-only commands also
+reject callbacks queued before a control was disabled.
+
+### World and prefab panels
+
+WorldView groups detached command rows under Layers, Terrain, Settings,
+Resources, Modules and Systems. It displays dimensions/tick and the scheduler's
+actual execution order. Layer controls expose bounds, decay, diffusion,
+tooltip/color and custom properties; terrain rows expose passability, move cost,
+color and properties while retaining readonly ids. Settings and resources use
+their model's readonly classification. Module/system enablement and system
+priority changes use model-produced commands, so undo updates both the scheduler
+and its displayed order.
+
+New layer and New terrain open JSON definition prompts. Their Apply actions
+construct DefineLayer or call session.define_terrain; the GUI does not duplicate
+their validation. Existing controls are updated in place when possible and
+reordered to match the model. World edits require edit mode. Layer overlay
+visibility remains a display preference and can change during play.
+
+PrefabView lists available templates, their component names and whether they
+have project files. Choosing a prefab sets the active prefab and spawn tool.
+Buttons spawn at the viewport center, capture the selected entity under a typed
+name, delete a template, or save it to the open project. Spawn/capture/delete
+route through session commands; project file saving uses its explicit file
+workflow. With Spawn active, a viewport click delegates placement to the session
+using the selected prefab and the cursor's world position.
+
+### Scene and project dialogs
+
+File provides New/Open scene, Save/Save as, New/Open project, existing recent
+scene paths, a layer-sidecar toggle and Quit. These operations route through
+EditorSession. New scene accepts width, height and seed text with the documented
+integer clamps. Other file operations use a path text prompt: empty paths fail,
+`~` expands, and relative paths resolve from the working directory. This build
+does not implement the optional Browse picker.
+
+Before a dirty scene is replaced or File → Quit exits, a confirmation offers
+Save, Discard or Cancel. Save completes successfully before the pending action
+continues; an unsaved scene first asks for its destination. Cancel preserves the
+current world/history. Failed path operations are logged; a prompt whose Apply
+fails directly remains available to correct. Save is disabled outside edit mode;
+the confirmation then explains that Stop is needed to save, while Discard remains
+available.
+The native window-manager close button is not intercepted by this confirmation;
+its dirty-close behavior has not been acceptance-tested.
+
+The sidecar checkbox selects embedded scene arrays or a `.npz` sidecar for later
+saves. Existing-path recents refresh from the session's RecentFiles store. These
+controls reuse the staged-save, schema/plugin loading and failure behavior
+described in the scene/project section; the GUI does not implement a separate
+file format or save transaction.
+
+### Component schema dialog
+
+Edit → Define component opens SchemaDialog. Choose a registered user schema or
+create a new one, then edit its category, description and field rows. Each row
+has a name, type, default and tooltip; numeric rows also accept min/max and choice
+rows accept a JSON list of distinct nonempty strings. Supported schema types
+are float, int, bool, str, vec2, color, entity and choice. String/choice defaults
+are plain text, Boolean defaults use JSON `true`/`false`, and vector/color defaults
+accept comma-separated numbers. Changing a row type resets its default and
+enables the metadata relevant to that type.
+
+Apply constructs FieldSchema/ComponentSchema and calls session.define_schema.
+The model owns generated classes, validation and migration of live instances.
+Existing schema names cannot be renamed in this dialog. Delete calls
+session.remove_schema; both Apply and Delete enter history and can be undone in
+edit mode, including restoration of migrated or removed component data. Failed
+validation keeps the dialog open, displays the error beside its buttons and
+also logs the callback failure. Cancel closes without changing the schema.
+
+### Plugin and help menus
+
+Plugins can reload all changed project plugins or an individual loaded plugin.
+Reload commands require edit mode and preserve the session's transactional
+rollback behavior if plugin execution fails. The menus refresh loaded names and
+enabled states as the scene/project changes. Reload changed and New plugin file
+require an open project; individual loaded plugins can also be reloaded outside
+a project.
+
+New plugin file asks for a Python module name and delegates to the project's
+exclusive file creation method. Existing files are never overwritten. Creation
+writes a starter file and logs its location; reopen the project to load that new
+plugin. It does not execute the newly created source immediately.
+
+Help → Keyboard shortcuts displays the implemented gesture mapping and explains
+the viewport and text-focus guards. About displays package and Dear PyGui
+versions. These dialogs use the same guarded callback path as editing actions.
+
+The following distinction matters when extending the front-end:
+
+| Existing session behavior | Visible GUI through Step 187 |
+| --- | --- |
+| Play/pause/stop, stepping, speed and history | Toolbar and Sim/Edit controls |
+| Selection, entity creation/deletion/duplication, rename and hierarchy changes | Hierarchy rows, action buttons/menu items, rename dialog and drag payloads |
+| Brush painting, interpolation, pointer picking/dragging, pan and cursor zoom | Brush/fill controls and frame-polled pointer capture, plus wheel/key handlers |
+| Field/component edits and world/prefab command models | Inspector/world/prefab widgets and validated command callbacks |
+| Scene/project I/O, schema edits and plugin reload | File prompts, recents/dirty confirmation, schema editor and plugin menus |
+| Structured logs and session title | Filtered colored console, startup replay, dirty title and per-frame status |
+
+The shared command and session tests remain the state oracle. GUI tests verify
+that widgets reach those APIs and refresh their displayed state; they do not
+replace exact do/undo/redo and failure checks in the model.
+
+### Pointer coordinates and captured gestures
+
+The image shown by Dear PyGui can temporarily have different dimensions from
+the renderer's texture while a resize settles. _viewport_point first subtracts
+the image's actual client-space origin, then scales its displayed coordinates
+into the headless camera's width and height. Session picking therefore receives
+camera pixels, even during that temporary stretch. Native desktop coordinates
+and window-manager decorations never become world coordinates directly.
+
+Each frame polls the left and middle mouse buttons and compares their state
+with the preceding frame. A new press must begin over vp_image. Once a gesture
+starts, the application retains its button and latest camera-space point until
+release, including movement or release outside the image. Release calls
+session.pointer_up for a session gesture, ending a stroke or entity drag as one
+undoable operation. Opening a modal also ends the active gesture. Shutdown ends
+it before destroying the native context.
+
+Middle drag and Space+left drag pan the camera without changing simulation
+history. Other left presses call session.pointer_down with the current Shift
+state, followed by pointer_move while held. The session owns selection, drag
+offsets, brush interpolation and prefab placement. Shift+click toggles an
+entity's membership in the ordered selection. The native layer refuses a new
+Paint or Spawn gesture outside edit mode and logs one warning for that press;
+the session remains responsible for all other edit-mode validation.
+
+The wheel handler zooms by `1.15 ** delta` around the cursor while the image is
+hovered and no modal is open. Camera movement requests a render without changing
+world state. Hover reporting uses the same coordinate conversion and reports
+the cell and terrain name, or “outside the world.”
+
+### Keyboard focus and shortcut dispatch
+
+Key and wheel callbacks run through the guarded callback adapter when the
+frame loop drains Dear PyGui's callback queue. Ctrl and Shift accept either
+left or right modifier key. The key dispatcher implements these actions:
+
+| Keys | Action |
+| --- | --- |
+| Ctrl+N / Ctrl+O | New/Open scene prompts |
+| Ctrl+S / Ctrl+Shift+S | Save/Save as |
+| Ctrl+Z / Ctrl+Y / Ctrl+Shift+Z | Undo/Redo/Redo |
+| Ctrl+D / Delete / F2 | Duplicate/Delete/Rename selection |
+| F5 / Shift+F5 / F10 | Play or pause/Stop and restore/Step once |
+| F | Fit the world, when the pointer is over the viewport |
+| Q / B / P | Select/Paint/Spawn tool, when the pointer is over the viewport |
+
+An open application modal suppresses every application shortcut. Otherwise,
+_typing inspects the focused item's type and recognizes Input, Drag, Slider,
+ColorEdit and Combo controls. Dear PyGui 2.3 can return a parent group from
+get_focused_item even while a child input is active. The dispatcher therefore
+also checks native active/focused state on value controls when a key arrives.
+The real-input regression verifies that Delete and Ctrl+D cannot edit entities
+while the hierarchy filter is being typed, and that blurring it restores
+shortcuts. While a value control has focus, it retains Delete, letter
+keys and Ctrl combinations for editing its value; only F5/F10 continue to the
+simulation dispatcher. This also means Ctrl+S inside a focused text input does
+not save the scene. Click outside that control or use the File menu to save.
+The dispatcher still reaches the session's edit guard if a shortcut attempts a
+world edit while playing or paused; a disabled button is not its only defense.
+
+### Console replay and per-frame status
+
+The console reads the session's existing LogModel, including entries recorded
+before setup. Its initial dirty flag causes startup replay; subsequent log
+notifications mark only the console for refresh. The severity choice is a
+minimum: info shows info, warning and error, while debug also shows callback
+tracebacks. The native text colors are gray for debug, pale for info, amber for
+warning and red for error.
+
+Two bounds apply independently. LogModel retains 1,000 entries by default;
+the console formats matching entries, splits multiline messages and displays
+only their newest 400 lines. A single long traceback therefore cannot create an
+unbounded number of native widgets. Clear removes retained model entries and
+marks the console dirty explicitly. Auto-scroll schedules movement to the
+bottom over three following frames so native child-content measurements and
+delayed scroll requests settle after rows grow. A native visibility assertion
+checks the newest row, rather than only its existence. The controls stay outside
+the scrolling child console_scroll; turning auto-scroll off preserves the user's
+scroll position.
+
+The title combines the application name with session.title: scene name, `*`
+when dirty, and the project name when present. Per-frame status adds entity
+count and the current hover cell/terrain, plus camera zoom and an estimated
+frame rate. The estimate smooths reciprocal elapsed frame time using 90% of the
+previous value and 10% of the newest sample. It measures toolkit frame cadence;
+FrameGate may render the NumPy viewport less often, and the simulation has its
+own fixed-step clock and advancement cap.
+
+### What the real-window checks establish
+
+[test_editor_gui_smoke.py](../tests/test_editor_gui_smoke.py) starts isolated
+child processes through [editor_gui_runner.py](../tests/editor_gui_runner.py).
+This prevents a native crash from terminating the pytest process while retaining
+the child's diagnostics. Missing Dear PyGui, display access or a recognized
+X/OpenGL setup failure is an explicit skip; an application assertion or an
+unexpected native exit remains a failure. Each child has an isolated recent-file
+location. The runner uses Xvfb when available, otherwise the current DISPLAY,
+and requests software OpenGL.
+
+Through Step 184, fifteen real-window scenarios passed on the available Linux
+display with Dear PyGui 2.3.1. They covered a five-frame context probe,
+lifecycle/failed-setup cleanup, guarded callback errors, actual shell positions
+and minimum sizes, texture
+upload and stable resizing, and frame ordering/dirty refresh throttling.
+A 65-frame demo test invoked session Play/Stop programmatically, observed tick
+advancement, and compared the restored world fingerprint and component-store
+order. Later scenarios invoke toolbar/menu, hierarchy and palette callbacks,
+check exact undo of reparent/rename/terrain edits and scalar/vector fills, and
+verify rejection/logging of invalid actions. They also cover stable hierarchy
+rows, the 400-row cap, filtering, overlay settings and layer redefinition.
+Application framebuffer captures were inspected for terrain, organisms and
+layout during Steps 175 and 179.
+
+The five newer scenarios exercise all twelve inspector kinds, exact field and
+component undo, focused-input preservation and edit-mode guards; world/prefab
+commands and scheduler-order restoration; scene/project Save/Open, sidecars,
+recents and canceled or failed dialogs; schema validation/migration/delete with
+undo; and plugin reload rollback, exclusive file creation and Help/About.
+The fifteen-scenario run passed in 14.66 seconds. Their interaction callbacks
+remain programmatic rather than physical input.
+
+Steps 185–187 add a native controlled-sensor scenario for frame-spanning pointer
+capture, release outside the image, exact drag undo, Shift selection, both pan
+gestures, cursor-anchored zoom and typing/modal shortcut guards. A console
+scenario checks startup/error replay, severity colors/filtering, entry and
+multiline bounds, disabled auto-scroll, Clear and title/status updates. Launch
+tests check parsing without a native context; two isolated native scenarios
+open a scene through python -m simworld.editor and a project through the installed
+simworld-editor command for five frames each.
+
+The widget scenarios call registered callbacks programmatically, including drop
+and double-click callbacks; the routing scenario supplies controlled native
+sensor values across frames. These establish native-window/model integration
+without claiming physical held mouse/keyboard acceptance. The separate
+[editor_capture.py](../examples/editor_capture.py) harness drives actual X11
+buttons and hotkeys held across six rendered frames. Text characters are
+submitted through xdotool between frames, avoiding lost repeated characters.
+The Step 188 run passed **29/29** checks; its generated
+[result file](../out/editor-capture/editor_verification.txt) names each outcome
+and every unexercised path. Six application-only screenshots were inspected.
+The harness exposed and led to fixes for native focused-group reporting and
+stale console scroll maxima. It checks exact fingerprints and store order for
+undo/redo and Play/Stop, native numeric inspector typing, menu/schema navigation
+and the actual visibility of failed-Open console errors.
+
+The final Step 184 regression run,
+`.venv/bin/python -m pytest -o addopts='' tests -q`, passed **1,793 tests** in
+24.79 seconds, including all fifteen native scenarios with display access and
+software OpenGL; that run had no skips.
+
+Display access restrictions or unavailable Xvfb/xdotool can prevent a particular
+GUI check; a restricted process without X socket access reports an explicit
+skip. Native Windows/macOS behavior, hardware OpenGL and other desktop
+arrangements remain unverified. The Phase 9 gate passed with **1,806 tests in 33.75 seconds, no skips**,
+plus the 29-check real-input run. Physical-input gaps remain: inspector widgets
+other than Position.x, New terrain/layer and Save/project/recent dialogs,
+schema Apply/Delete, plugin menus, prefab spawning, Shift selection and invalid
+hierarchy drops. Callback/model tests cover many of those paths; they are not
+claimed as physical-input acceptance.
 
 ## Python patterns used in this code
 
@@ -3025,12 +4454,17 @@ additional effect of applying the decorator.
 The implementation contains the ECS foundations, World grid/spatial APIs,
 generation helpers, headless rendering/PNG output, stage-boundary event delivery,
 queued actions, policy registration, plugin reload and configuration through Step
-124, including headless entity/hierarchy/component editing and the passed
-Phase 4 gate, all six built-ins, independent path optimality checks and bounded
-path caches with automatic terrain synchronization. The following boundaries
+194. This includes all six built-ins, independently checked pathfinding, headless
+commands/schemas/snapshots/logs, scene/project orchestration, viewport rendering,
+inspector models and full session editing, simulation and file workflows. Phases
+0–10 have passed their gates. Pure GUI helpers and a native application shell,
+texture handling, frame scheduling, toolbar/hierarchy/palette controls,
+inspector/world/prefab views, file/schema/plugin/help dialogs, controlled pointer
+routing, console/status and both command-line launchers are verified;
+the Phase 9 real-input gate and Phase 10 measured/final verification have passed. The following boundaries
 are part of the current API behavior:
 
-| Area | Current state | Planned work |
+| Area | Current state | Recorded milestone |
 | --- | --- | --- |
 | Command errors | Stale operations are skipped and counted by default; strict mode raises; other errors propagate | Implemented in Step 024 |
 | Scheduler integration | World stepping/running, per-system flushing, stage event dispatch followed by command flushing, clock advancement | Steps 025 and 045 complete |
@@ -3050,11 +4484,20 @@ are part of the current API behavior:
 | Configuration recipes | Detached dictionary/JSON recipes, fixed definition/terrain/spawn order, position pins and bounded seeded placement | Steps 093–096 complete |
 | Public API and determinism | Stable root exports/version; same-seed full-state/order/RNG equality, different seeds and action/spatial ordering | Steps 097–101 complete; Phase 5 gate passed |
 | Engine delivery | Thirteen independent README examples; ecosystem/toxin/config demos; optional pygame viewer; repeatable benchmarks and fresh core/test installs | Steps 102–110 complete; Phase 6 gate passed |
-| Headless editor | Field validation, fingerprints/store order, bounded history, merging, transactions, exact entity operations, hierarchy models/edits and component addition/removal | Steps 111–124 complete; field editing starts 125 |
-| Editor workflows and GUI | Planned | Later editor steps/phases |
+| Headless editor | Validation, history, entity/world commands, hierarchy models, generated schemas/migration, play snapshots, logs and consolidated exports | Steps 111–142 complete; Phase 7 gate passed |
+| Scene/project persistence | Versioned scenes, schema/plugin-first loading, NPZ sidecars, gzip/staged saves, recents, metadata/prefab files and plugin change/reload tools | Steps 143–150 complete |
+| Viewport and inspector | Camera/picking/drag commands, RGBA terrain/entities/overlays and detached entity/world/prefab command rows | Steps 151–156 complete |
+| Session workflows | History/dirty tokens, selection, continuous strokes/pointer tools, reversible play, bounded advancement, scene/project/schema/reload operations and reproducible demo | Steps 157–168 complete; Phase 8 gate passed |
+| GUI model helpers | Field text parsing/formatting, color/texture conversion, fixed layout, dirty flags, bounded hierarchy rows and frame/resize gates | Steps 169–171 complete |
+| GUI application foundation | Optional context lifecycle, native panel shell, viewport textures and frame refresh loop; real-window smoke scenarios | Steps 172–176 complete |
+| GUI controls | Simulation/history toolbar and menus, stable hierarchy actions/rename/drop callbacks, numeric brush/fill/overlay palette and view toggles | Steps 177–179 complete |
+| GUI property panels and dialogs | Inspector kinds/focus preservation, world/prefab command rows, scene/project prompts, schema migration editor and plugin/help menus | Steps 180–184 complete |
+| GUI input, diagnostics and launching | Captured pointer polling, shortcut/focus guards, bounded console/status and both launch commands | Steps 185–187 complete |
+| Real-input acceptance | Held mouse/keyboard interaction capture and screenshot inspection | Step 188 complete: 29/29 real-input checks |
+| Final measured verification | Retained source/state baseline, small engine/viewport optimizations, exact comparisons, fresh installs and final checklist | Steps 189–194 complete; 1,834 tests and 29 physical checks passed |
 
-For exact remaining tasks, use [Phase 7](../plans/07-editor-core.md) and the
-[plan index](../plans/README.md). [BLUEPRINT.md](../BLUEPRINT.md) describes the
+The [final verification report](../out/final_verification.md), [Phase 10](../plans/10-final-verification.md) and
+[plan index](../plans/README.md) record completion and remaining known limitations. [BLUEPRINT.md](../BLUEPRINT.md) describes the
 intended complete engine; [progress.md](../plans/progress.md) records what has
 actually been implemented and checked in this repository.
 
@@ -3071,7 +4514,7 @@ population, mean energy, speed genes and food and writes periodic PNGs. The
 The [optional viewer](../examples/viewer_pygame.py) imports pygame only inside
 main. Its local pygame 2.6.1 / SDL 2.28.4 check exercised an actual X11 window,
 Space pause/resume and Escape exit, and captured only the viewer window. This
-does not verify the future editor, Windows/macOS or hardware OpenGL.
+does not verify editor interactions, Windows/macOS or hardware OpenGL.
 
 The [benchmark guide](benchmarks.md) records workload composition, timing
 boundaries and actual local medians. Every repeat builds a fresh same-seed world;
@@ -3079,3 +4522,42 @@ construction and warmup are excluded. The default run and separate instrumented
 sample are retained under out/. Fresh isolated core/test installs passed Step 109;
 the installed-wheel suite passed 1,218 tests before editor work. Step 110 passed
 the delivery gate and retained its actual benchmark in out/bench_step110.txt.
+
+
+### Final verification and measured performance
+
+The final all-extras installation was created in a fresh external virtual
+environment. It passed **1,834 tests in 36.31 seconds with no skips**, including
+20 native GUI subprocess scenarios. Its physical Xvfb/xdotool run passed **29/29
+checks**, and all six application-only screenshots were inspected. The complete
+23-line checklist, exact commands, versions, raw results and unverified paths
+are in the [local handoff report](../out/final_verification.md). The core-only
+fresh install also passed engine/headless-editor imports without graphics
+packages. Fresh installs selected NumPy 2.5.5; the independent performance/state
+comparison used NumPy 2.5.4 on both sides.
+
+The Step 189 source snapshot and full three-seed state baselines were saved
+before changing the hot loops. The engine profile identified repeated full-grid
+passability gathers inside SeekField. TerrainRegistry.passable_grid(region=None)
+now accepts a pair of NumPy row/column slices. It gathers just those current
+cells, keeping the same unknown-ID defaults and observing terrain changes
+between decisions. With the original default benchmark controls, demo median
+throughput improved from 21.29 to 37.80 steps/s; walkers stayed at about 52 and
+fields at about 843–857. Those are local observations, with raw repeats retained.
+
+The viewport profile identified disk stamping. Fully contained disks now skip
+clipping-mask allocations; clipped disks and rings retain their pixel behavior.
+Marker-render median time at 990×628 with 1,000 entities changed from 41.44 to 25.74 ms,
+and overlay+markers from 44.53 to 30.17 ms. Terrain-only time stayed at about 13.3 ms.
+All three RGBA images and converted texture arrays matched the independently
+retained baseline. Independent circle-mask tests cover rounding, empty-radius
+rings and clipped/interior disks.
+
+For seeds 7, 11 and 23, the final 200-step demo states matched the pre-change full
+fingerprints, store orders and PCG64 state exactly. The raw before/after states,
+source manifest, image arrays and comparison JSON remain under out/ as linked
+from the report. Reproducibility remains scoped to matched versions.
+
+The report retains the Brain policy-cache gap, absolute saved plugin path wart,
+manual reload/single-scene/fixed-layout limits and physical-input/platform paths
+that were not exercised. Future roadmap work needs its own scope and checks.

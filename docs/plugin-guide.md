@@ -69,8 +69,10 @@ instances in other worlds do not automatically change. Use unique plugin and
 component names to avoid unrelated registrations colliding.
 
 The loaded ModuleState records the resolved source path in options["file"].
-plugin_dirs records the directory strings explicitly requested by the caller,
-once each. These are discovery metadata; they do not embed plugin source.
+plugin_dirs records canonical absolute directories explicitly loaded by the caller,
+once each. Resolving at load time preserves their meaning after a working-directory
+change. Scene saves store these directories relative to the scene file. These
+are discovery metadata; they do not embed plugin source.
 
 ## Replacing registrations
 

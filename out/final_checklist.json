@@ -1,0 +1,166 @@
+{
+  "source": "BLUEPRINT.md section13.4",
+  "items": [
+    {
+      "number": 1,
+      "section": "Environment",
+      "requirement": "`python --version`, `pip list` recorded (numpy, pytest, dearpygui, pygame).",
+      "status": "PASS",
+      "observed_evidence": "python_version.txt, pip_versions.txt, full_python_version.txt and full_versions.txt: Python3.12.3; dev NumPy2.5.4, fresh NumPy2.5.5; pytest9.2.0, DearPyGui2.3.1, pygame2.6.1."
+    },
+    {
+      "number": 2,
+      "section": "Environment",
+      "requirement": "`pip install -e \".[test,editor,viewer]\"` works in a **fresh** venv.",
+      "status": "PASS",
+      "observed_evidence": "install_verification.json: fresh core/all-extras editable installs and pip check exit0; core_boundary.txt proves no graphics dependencies; fresh_imports.json confirms imports from an empty external directory."
+    },
+    {
+      "number": 3,
+      "section": "Engine",
+      "requirement": "`python -m pytest tests -q` -> all passed (reference: **260 passed**; record skips).",
+      "status": "PASS",
+      "observed_evidence": "Fresh all-extras environment: final_tests.txt =1834 passed in36.31s, no skips; includes20 native GUI scenarios."
+    },
+    {
+      "number": 4,
+      "section": "Engine",
+      "requirement": "README: `<!-- run -->` blocks >= 8 and all execute (`pytest tests/test_readme.py`).",
+      "status": "PASS",
+      "observed_evidence": "readme_tests.txt:14 tests passed including all13 runnable programs; docs_verification.json:88/88 independent examples and all final local links passed."
+    },
+    {
+      "number": 5,
+      "section": "Engine",
+      "requirement": "Determinism: same seed same result; different seed differs; save -> load -> continue identical.",
+      "status": "PASS",
+      "observed_evidence": "model_contract_tests.txt =356 passed across the listed determinism/persistence/command/session/plugin tests; perf_state_comparison.json = three seeds,200steps each, fullstate/order/RNG all equal."
+    },
+    {
+      "number": 6,
+      "section": "Engine",
+      "requirement": "`python examples/demo_water_mud.py --steps 300 --out /tmp/out` runs and writes PNGs.",
+      "status": "PASS",
+      "observed_evidence": "final_demo.txt exit0 at300steps; final-demo contains14 PNGs including final.png and frame_0300.png."
+    },
+    {
+      "number": 7,
+      "section": "Engine",
+      "requirement": "`python examples/plugin_demo.py` prints a decreasing `alive` count (reference run: 20, 15, 8, 5, 4 at steps 0..40).",
+      "status": "PASS",
+      "observed_evidence": "final_plugin.txt exit0: ticks0/10/20/30/40/50/60 have survivors20/17/17/17/17/17/16."
+    },
+    {
+      "number": 8,
+      "section": "Engine",
+      "requirement": "`python examples/config_demo.py` runs; `world_from_config(\"examples/config_world.json\")` builds a world.",
+      "status": "PASS",
+      "observed_evidence": "final_config.txt exit0, tick0 population60 and tick100 population104; config_build.txt =PASS config80 80 60."
+    },
+    {
+      "number": 9,
+      "section": "Engine",
+      "requirement": "`python benchmarks/bench.py` prints three scenarios; numbers recorded **with machine and versions**.",
+      "status": "PASS",
+      "observed_evidence": "bench_before_perf.txt, bench_after_engine.txt and bench_profile_before/after.txt retain all three scenarios, raw repeats, machine and versions. phase189_commands.json retains exact baseline commands."
+    },
+    {
+      "number": 10,
+      "section": "Engine",
+      "requirement": "The engine imports no `simworld.editor`/`dearpygui`/`pygame` (grep or the suggested import-graph test).",
+      "status": "PASS",
+      "observed_evidence": "contracts_audit.json:45 sourcefiles checked and a fresh-process import blocker plus engine step PASS; core_boundary.txt and fresh_imports.json also PASS."
+    },
+    {
+      "number": 11,
+      "section": "Engine",
+      "requirement": "No `random`/`np.random.*`/`hash(` usage under `simworld/` (grep) \u2014 **[SUGGESTION]** check.",
+      "status": "PASS",
+      "observed_evidence": "contracts_audit.json: no global draws/random imports/hash calls; only two explicit seeded default_rng constructors allowed (World initialization and seed-edit command)."
+    },
+    {
+      "number": 12,
+      "section": "Editor model",
+      "requirement": "Every command has a roundtrip test (do/undo/redo) comparing `world_fingerprint` **and** `store_order`.",
+      "status": "PASS",
+      "observed_evidence": "contracts_audit.json maps all27 public concrete commands to direct roundtrip tests; runtime356 focused tests and full1834 pass; oracle compares world_fingerprint AND store_order."
+    },
+    {
+      "number": 13,
+      "section": "Editor model",
+      "requirement": "Play -> Stop restores the exact state; edits are refused while playing; undo history survives Play/Stop.",
+      "status": "PASS",
+      "observed_evidence": "model_contract_tests.txt includes session-play/snapshot/history/edit-guard tests; real-input harness29/29 also proves exact Play/Stop restore."
+    },
+    {
+      "number": 14,
+      "section": "Editor model",
+      "requirement": "Scene save -> open reproduces the fingerprint (embedded layers and `layers=\"sidecar\"` `.layers.npz`).",
+      "status": "PASS",
+      "observed_evidence": "model_contract_tests.txt includes scenes/session-files/workflow embedded and sidecar save/open tests; full suite PASS."
+    },
+    {
+      "number": 15,
+      "section": "Editor model",
+      "requirement": "Demo project opens, plays, and Stop restores (`test_demo_project.py`).",
+      "status": "PASS",
+      "observed_evidence": "model_contract_tests.txt includes test_demo_project.py; physical capture opens62entity demo and verifies Play/Stop."
+    },
+    {
+      "number": 16,
+      "section": "Editor model",
+      "requirement": "Plugin reload keeps entities; failed reload keeps old code and logs.",
+      "status": "PASS",
+      "observed_evidence": "model_contract_tests.txt includes session/plugin reload success, migration and failure rollback/log checks; full suite PASS."
+    },
+    {
+      "number": 17,
+      "section": "GUI",
+      "requirement": "`pytest tests/test_editor_gui_smoke.py` passes (or is reported as skipped with the reason).",
+      "status": "PASS",
+      "observed_evidence": "step191_gui_tests.txt =20 native scenarios PASS; same20 are included in final_tests.txt with no skips."
+    },
+    {
+      "number": 18,
+      "section": "GUI",
+      "requirement": "Harness run with real xdotool input: result file lists every check; reference **27/27 PASS**.",
+      "status": "PASS",
+      "observed_evidence": "Final fresh-environment editor-capture/final-run.txt and editor_verification.json/.txt =29/29 genuine X11 input checks PASS."
+    },
+    {
+      "number": 19,
+      "section": "GUI",
+      "requirement": "Screenshots exist and were looked at.",
+      "status": "PASS",
+      "observed_evidence": "screenshots_inspected.json: six final application framebuffers opened and visually inspected; all1600x900 PNGs with SHA256."
+    },
+    {
+      "number": 20,
+      "section": "GUI",
+      "requirement": "Everything not exercised is written down as **unverified** (typing in inspector, dialogs, menus not clicked, other layouts, hardware GL, other OS).",
+      "status": "PASS",
+      "observed_evidence": "editor-capture/editor_verification.json explicitly lists unexercised input paths; report will retain these and platform limits."
+    },
+    {
+      "number": 21,
+      "section": "Report honesty",
+      "requirement": "Every \"works\" claim in the final report is attached to a command and its output.",
+      "status": "PASS",
+      "observed_evidence": "Final report claims reviewed against referenced transcripts, JSON comparisons, manifests and actual screenshot inspection; document links checked after final plan updates."
+    },
+    {
+      "number": 22,
+      "section": "Report honesty",
+      "requirement": "Deviations from this blueprint listed.",
+      "status": "PASS",
+      "observed_evidence": "Final report explicitly records implementation/environment deviations and uses observed counts/timings rather than blueprint reference claims."
+    },
+    {
+      "number": 23,
+      "section": "Report honesty",
+      "requirement": "Known gaps from \u00a711 either fixed (with tests) or still listed.",
+      "status": "PASS",
+      "observed_evidence": "Final report retains section11 engine/editor limits, especially Brain policy cache and absolute plugin options.file, with unverified paths explicitly labeled."
+    }
+  ]
+}

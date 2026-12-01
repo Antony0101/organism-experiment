@@ -1,0 +1,172 @@
+{
+  "generated_at": "2026-12-01T10:05:22.621308+00:00",
+  "input": "Real xdotool X11 events: buttons/hotkeys held for six rendered frames; native text characters delivered between rendered frames",
+  "display": ":103",
+  "checks": [
+    {
+      "name": "startup",
+      "status": "PASS",
+      "detail": "62-entity demo, texture=(990, 628), private X display"
+    },
+    {
+      "name": "viewport click selection",
+      "status": "PASS",
+      "detail": "selection=[4294967296]"
+    },
+    {
+      "name": "entity drag",
+      "status": "PASS",
+      "detail": "one move command; position=Position(x=14.721349662957245, y=48.68295229229251)"
+    },
+    {
+      "name": "Ctrl+Z exact undo",
+      "status": "PASS",
+      "detail": "full fingerprint and component-store order restored"
+    },
+    {
+      "name": "Ctrl+Y exact redo",
+      "status": "PASS",
+      "detail": "full fingerprint and store order reproduce drag"
+    },
+    {
+      "name": "wheel zoom",
+      "status": "PASS",
+      "detail": "zoom 9.32188 -> 10.7202"
+    },
+    {
+      "name": "middle drag pan",
+      "status": "PASS",
+      "detail": "camera=(43.8769, 29.4021)"
+    },
+    {
+      "name": "F frames world",
+      "status": "PASS",
+      "detail": "camera=(48,32), zoom=9.32188"
+    },
+    {
+      "name": "terrain palette selection",
+      "status": "PASS",
+      "detail": "water selected through the palette"
+    },
+    {
+      "name": "paint stroke",
+      "status": "PASS",
+      "detail": "real held stroke changed terrain cells"
+    },
+    {
+      "name": "paint is one history step",
+      "status": "PASS",
+      "detail": "history 0 -> 1"
+    },
+    {
+      "name": "paint exact undo",
+      "status": "PASS",
+      "detail": "one Ctrl+Z restores all cells, fingerprint and store order"
+    },
+    {
+      "name": "World tab",
+      "status": "PASS",
+      "detail": "World panel summary visible after real tab click"
+    },
+    {
+      "name": "Inspector tab and widgets",
+      "status": "PASS",
+      "detail": "27 reflected field widgets constructed"
+    },
+    {
+      "name": "F2 rename dialog",
+      "status": "PASS",
+      "detail": "native F2 opened rename modal"
+    },
+    {
+      "name": "rename text and apply",
+      "status": "PASS",
+      "detail": "typed text and clicked Apply"
+    },
+    {
+      "name": "rename exact undo",
+      "status": "PASS",
+      "detail": "name indexes, fingerprint and store order restored"
+    },
+    {
+      "name": "hierarchy drag reparent",
+      "status": "PASS",
+      "detail": "entity 4294967296 dropped on entity 4294967297"
+    },
+    {
+      "name": "reparent exact undo",
+      "status": "PASS",
+      "detail": "full fingerprint and component-store order restored"
+    },
+    {
+      "name": "inspector numeric typing",
+      "status": "PASS",
+      "detail": "typed Position.x through its native input widget"
+    },
+    {
+      "name": "inspector exact undo",
+      "status": "PASS",
+      "detail": "Ctrl+Z restores typed edit with exact fingerprint and store order"
+    },
+    {
+      "name": "Delete stays inside a focused text input",
+      "status": "PASS",
+      "detail": "Delete while typing a hierarchy filter did not delete the selected entity"
+    },
+    {
+      "name": "Edit menu",
+      "status": "PASS",
+      "detail": "Edit popup opened by real click"
+    },
+    {
+      "name": "schema dialog opens",
+      "status": "PASS",
+      "detail": "Define component menu item opened schema modal"
+    },
+    {
+      "name": "Play advances ticks",
+      "status": "PASS",
+      "detail": "native Play click advanced to tick 81"
+    },
+    {
+      "name": "Stop restores exact state",
+      "status": "PASS",
+      "detail": "Stop after tick 81 restored all world data, RNG and component-store order"
+    },
+    {
+      "name": "Open dialog typing",
+      "status": "PASS",
+      "detail": "Ctrl+O and actual path typing"
+    },
+    {
+      "name": "failed Open reaches console",
+      "status": "PASS",
+      "detail": "errors 0->2; visible console rows=['[10:05:09] INFO    editor: Stop: world restored to tick 0 (discarded 108 simulated steps)', \"[10:05:21] ERROR   editor: Cannot open scene: Cannot load scene /home/caspa/projects/personal/organism_experiment/out/editor-capture/does-not-exist.scene.json: [Errno 2] No such file or directory: '/home/caspa/projects/personal/organism_experiment/out/editor-capture/does-not-exist.scene.json'\", \"[10:05:21] ERROR   editor: SceneError: Cannot load scene /home/caspa/projects/personal/organism_experiment/out/editor-capture/does-not-exist.scene.json: [Errno 2] No such file or directory: '/home/caspa/projects/personal/organism_experiment/out/editor-capture/does-not-exist.scene.json'\"]"
+    },
+    {
+      "name": "final window remains responsive",
+      "status": "PASS",
+      "detail": "window alive and failed Open did not mutate world state"
+    }
+  ],
+  "passed": 29,
+  "failed": 0,
+  "unexercised_checks": [],
+  "unexercised_paths": [
+    "Inspector widgets other than Position.x; color/vector/choice editing",
+    "New terrain/layer, Save/Save As, New/Open project and recent-file menu entries",
+    "Schema Apply/Delete and plugin reload/create menus",
+    "Prefab spawning/capture, Shift multi-selection and cycle-rejected hierarchy drops",
+    "Other window sizes, high-DPI scaling, hardware OpenGL, Windows and macOS"
+  ],
+  "screenshots": [
+    "01-startup.png",
+    "02-painted-and-undone.png",
+    "03-hierarchy-and-inspector.png",
+    "04-schema-dialog.png",
+    "05-stopped.png",
+    "06-failed-open-console.png"
+  ],
+  "error": null,
+  "ok": true
+}

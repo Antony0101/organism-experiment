@@ -1,0 +1,31 @@
+{
+  "format": "simworld-prefab",
+  "name": "scout",
+  "components": {
+    "Position": {},
+    "Energy": {
+      "value": 40.0,
+      "max": 100.0
+    },
+    "Mover": {
+      "speed": 2.0
+    },
+    "Metabolism": {
+      "basal": 0.2,
+      "diet": {
+        "nutrients": 3.0
+      }
+    },
+    "Brain": {
+      "kind": "random_walk"
+    },
+    "Appearance": {
+      "color": [
+        100,
+        200,
+        250
+      ],
+      "size": 1
+    }
+  }
+}

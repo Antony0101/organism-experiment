@@ -7,5 +7,11 @@ build/
 dist/
 out/*
 !out/bench*.txt
+!out/final_verification.md
+!out/final_checklist.json
+!out/editor-capture/
+out/editor-capture/*
+!out/editor-capture/editor_verification.json
+!out/editor-capture/editor_verification.txt
 .sim_sandbox/
 

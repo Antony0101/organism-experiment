@@ -1,0 +1,125 @@
+{
+  "environment": {
+    "machine": "Linux-5.15.167.4-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "cpu": "AMD Ryzen 5 5500U with Radeon Graphics",
+    "logical_cpus": 12,
+    "affinity_cpus": 12,
+    "python": "3.12.3",
+    "numpy": "2.5.4",
+    "simworld": "0.1.0"
+  },
+  "scenario": "demo",
+  "size": 200,
+  "entities": 1000,
+  "seed": 7,
+  "warmup": 20,
+  "steps": 20,
+  "elapsed_seconds_including_cprofile": 2.7040788369995425,
+  "system_ms_per_step": {
+    "spatial_sync": 1.2847295500250766,
+    "reproduction_timers": 0.5931167000198911,
+    "brain_system": 75.46319574994413,
+    "auto_reproduce": 4.336404799960292,
+    "action_system": 34.57152294995467,
+    "update_fields": 1.4176075998875604,
+    "basal_burn": 5.857698850149973,
+    "ageing": 0.7075648999489204,
+    "spatial_sync_late": 1.4654985499873874
+  }
+}
+         4427148 function calls (4421703 primitive calls) in 2.692 seconds
+
+   Ordered by: cumulative time
+   List reduced from 184 to 45 due to restriction <45>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        1    0.000    0.000    2.704    2.704 world.py:601(run)
+       20    0.000    0.000    2.704    0.135 world.py:588(step)
+       20    0.003    0.000    2.704    0.135 systems.py:125(run_step)
+       20    0.035    0.002    1.509    0.075 brains.py:374(brain_system)
+    24848    0.139    0.000    1.390    0.000 brains.py:138(decide)
+     4293    0.911    0.000    0.933    0.000 terrain.py:168(_lookup_grid)
+     4273    0.003    0.000    0.927    0.000 terrain.py:179(passable_grid)
+       20    0.004    0.000    0.689    0.034 actions.py:258(action_system)
+       20    0.032    0.002    0.685    0.034 actions.py:201(process)
+    24881    0.033    0.000    0.650    0.000 actions.py:176(_run_one)
+    20575    0.038    0.000    0.327    0.000 actions.py:330(_consume)
+   151590    0.040    0.000    0.285    0.000 world.py:662(is_alive)
+   151590    0.148    0.000    0.245    0.000 ecs.py:89(is_alive)
+    62515    0.055    0.000    0.234    0.000 world.py:812(try_get)
+     8546    0.007    0.000    0.192    0.000 actions.py:288(_movement_plan)
+      120    0.033    0.000    0.189    0.002 events.py:95(dispatch)
+     8546    0.054    0.000    0.183    0.000 actions.py:263(plan_move)
+    20575    0.040    0.000    0.152    0.000 layers.py:109(take)
+    19191    0.038    0.000    0.136    0.000 metabolism.py:35(eat_consumed)
+    41973    0.041    0.000    0.124    0.000 layers.py:68(get)
+       20    0.023    0.001    0.117    0.006 metabolism.py:25(basal_burn)
+   670688    0.108    0.000    0.108    0.000 {method 'get' of 'dict' objects}
+     4273    0.005    0.000    0.108    0.000 actions.py:310(_move_cost)
+     4273    0.003    0.000    0.104    0.000 actions.py:316(_move)
+    20575    0.009    0.000    0.087    0.000 actions.py:322(_resource_cell)
+       20    0.007    0.000    0.087    0.004 reproduction.py:125(auto_reproduce)
+    44105    0.011    0.000    0.081    0.000 world.py:550(add_energy)
+    20122    0.005    0.000    0.079    0.000 reproduction.py:51(_can_reproduce)
+   114055    0.043    0.000    0.076    0.000 actions.py:246(_energy_component)
+    20155    0.016    0.000    0.075    0.000 reproduction.py:33(_reproduction_reason)
+     4051    0.030    0.000    0.072    0.000 brains.py:114(decide)
+    44105    0.025    0.000    0.070    0.000 actions.py:250(_add_energy)
+    69950    0.017    0.000    0.063    0.000 world.py:545(get_energy)
+    66821    0.034    0.000    0.055    0.000 layers.py:51(_cell)
+       40    0.000    0.000    0.055    0.001 world.py:106(sync)
+       40    0.000    0.000    0.055    0.001 world.py:385(sync_spatial)
+       40    0.012    0.000    0.055    0.001 spatial.py:55(sync)
+    20615    0.009    0.000    0.055    0.000 layers.py:42(is_float)
+   407364    0.051    0.000    0.051    0.000 {built-in method builtins.isinstance}
+    20615    0.020    0.000    0.045    0.000 numerictypes.py:418(issubdtype)
+    67508    0.028    0.000    0.043    0.000 registry.py:197(component_name)
+    49762    0.017    0.000    0.043    0.000 spatial.py:32(insert)
+    19224    0.018    0.000    0.042    0.000 world.py:537(emit)
+    20575    0.013    0.000    0.036    0.000 layers.py:88(_arithmetic_cell)
+     8546    0.007    0.000    0.035    0.000 terrain.py:158(move_cost_at)
+
+
+         4427148 function calls (4421703 primitive calls) in 2.692 seconds
+
+   Ordered by: internal time
+   List reduced from 184 to 35 due to restriction <35>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+     4293    0.911    0.000    0.933    0.000 terrain.py:168(_lookup_grid)
+   151590    0.148    0.000    0.245    0.000 ecs.py:89(is_alive)
+    24848    0.139    0.000    1.390    0.000 brains.py:138(decide)
+   670688    0.108    0.000    0.108    0.000 {method 'get' of 'dict' objects}
+    62515    0.055    0.000    0.234    0.000 world.py:812(try_get)
+     8546    0.054    0.000    0.183    0.000 actions.py:263(plan_move)
+   407364    0.051    0.000    0.051    0.000 {built-in method builtins.isinstance}
+   114055    0.043    0.000    0.076    0.000 actions.py:246(_energy_component)
+    41973    0.041    0.000    0.124    0.000 layers.py:68(get)
+   151590    0.040    0.000    0.285    0.000 world.py:662(is_alive)
+    20575    0.040    0.000    0.152    0.000 layers.py:109(take)
+    19191    0.038    0.000    0.136    0.000 metabolism.py:35(eat_consumed)
+    20575    0.038    0.000    0.327    0.000 actions.py:330(_consume)
+       20    0.035    0.002    1.509    0.075 brains.py:374(brain_system)
+    66821    0.034    0.000    0.055    0.000 layers.py:51(_cell)
+    24881    0.033    0.000    0.650    0.000 actions.py:176(_run_one)
+      120    0.033    0.000    0.189    0.002 events.py:95(dispatch)
+   128144    0.033    0.000    0.033    0.000 {built-in method builtins.min}
+   107971    0.032    0.000    0.032    0.000 layers.py:47(in_bounds)
+       20    0.032    0.002    0.685    0.034 actions.py:201(process)
+     4051    0.030    0.000    0.072    0.000 brains.py:114(decide)
+    67508    0.028    0.000    0.043    0.000 registry.py:197(component_name)
+    44105    0.025    0.000    0.070    0.000 actions.py:250(_add_energy)
+    83123    0.023    0.000    0.023    0.000 {method 'item' of 'numpy.ndarray' objects}
+       20    0.023    0.001    0.117    0.006 metabolism.py:25(basal_burn)
+   151722    0.022    0.000    0.022    0.000 ecs.py:23(entity_index)
+   131528    0.021    0.000    0.021    0.000 {built-in method builtins.getattr}
+    24881    0.021    0.000    0.032    0.000 actions.py:156(submit)
+   173876    0.020    0.000    0.020    0.000 {built-in method builtins.len}
+    20615    0.020    0.000    0.045    0.000 numerictypes.py:418(issubdtype)
+   151722    0.019    0.000    0.019    0.000 ecs.py:28(entity_generation)
+    49828    0.018    0.000    0.018    0.000 spatial.py:29(_cell)
+    62548    0.018    0.000    0.033    0.000 layers.py:61(_check_bounds)
+    59184    0.018    0.000    0.018    0.000 {built-in method builtins.max}
+    19224    0.018    0.000    0.042    0.000 world.py:537(emit)
+
+
