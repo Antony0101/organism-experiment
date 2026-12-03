@@ -13,10 +13,12 @@ dependencies = ["numpy>=1.22"]
 [project.optional-dependencies]
 viewer = ["pygame>=2.0"]
 editor = ["dearpygui>=2.0"]
+desktop = ["PySide6-Essentials>=6.8,<7"]
 test = ["pytest>=7"]
 
 [project.scripts]
 simworld-editor = "simworld.editor.gui_dpg:main"
+simworld-desktop = "simworld.editor.desktop:main"
 
 [tool.setuptools]
 packages = ["simworld", "simworld.modules", "simworld.editor"]

@@ -119,7 +119,9 @@ class WorldSnapshot:
     """Detached play state, retaining code and uncopyable resources by reference.
 
     shared_resources names the resource values which could not be copied. Their
-    internal mutations cannot be rewound. Cached Brain.policy is copied as-is.
+    internal mutations cannot be rewound. Cached Brain.policy is deeply copied,
+    including its configuration stamp and custom runtime state; an uncopyable
+    policy rejects capture before Preview starts.
     The original RNG is retained so live code keeps its references; rng_state
     is the detached state restored into that generator on every rewind.
     """

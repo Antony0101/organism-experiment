@@ -176,9 +176,13 @@ class Viewport:
             return []
         left, right = max(0, left), min(self.camera.width, right)
         top, bottom = max(0, top), min(self.camera.height, bottom)
-        return sorted(entity for entity, pos in world.query(Position)
-                      if left <= self.camera.world_to_screen(pos.x, pos.y)[0] <= right
-                      and top <= self.camera.world_to_screen(pos.x, pos.y)[1] <= bottom)
+        hits = []
+        for entity, pos in world.query(Position):
+            x, y = self.camera.world_to_screen(pos.x, pos.y)
+            if (0 <= x < self.camera.width and 0 <= y < self.camera.height
+                    and left <= x <= right and top <= y <= bottom):
+                hits.append(entity)
+        return sorted(hits)
 
     def begin_drag(self, world, entity, sx, sy):
         self.end_drag()

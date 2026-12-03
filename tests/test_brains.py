@@ -35,7 +35,7 @@ def test_brain_defaults_are_independent_and_runtime_policy_is_not_serialized():
     assert component_to_dict(second) == {"kind": "random_walk", "params": {}}
 
 
-def test_custom_policy_builds_lazily_and_keeps_its_existing_cache_after_config_edits():
+def test_custom_policy_builds_lazily_and_rebuilds_after_config_edits():
     built = []
 
     @brain("test_walk")
@@ -53,7 +53,8 @@ def test_custom_policy_builds_lazily_and_keeps_its_existing_cache_after_config_e
     policy = component.get_policy()
     assert built == [2] and policy.decide(None, 0) == Move(2, 0)
     component.params["step"] = 9
-    assert component.get_policy() is policy and built == [2]
+    assert component.get_policy() is not policy and built == [2, 9]
+    assert component.get_policy().decide(None, 0) == Move(9, 0)
     assert component_to_dict(component) == {"kind": "test_walk", "params": {"step": 9}}
 
 

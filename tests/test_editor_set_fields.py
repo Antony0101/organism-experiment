@@ -45,7 +45,7 @@ def test_set_fields_invalid_multi_field_change_is_atomic(values):
     assert state(w) == before and stack.token == token
 
 
-def test_set_fields_copies_mutable_data_noop_clamping_and_keeps_brain_cache():
+def test_set_fields_copies_mutable_data_noop_clamping_and_invalidates_brain_cache():
     from simworld.editor.commands import SetField
     w, stack = build_demo(), CommandStack()
     e = w.entities()[0]
@@ -55,11 +55,11 @@ def test_set_fields_copies_mutable_data_noop_clamping_and_keeps_brain_cache():
     cmd = SetField(e, Brain, "params", values)
     values["notes"].append(2)
     stack.execute(w, cmd)
-    assert brain.params == {"notes": [1]} and brain.policy is cache
+    assert brain.params == {"notes": [1]} and brain.policy is None
     brain.params["notes"].append(3)
     stack.undo(w)
     stack.redo(w)
-    assert brain.params == {"notes": [1]} and brain.policy is cache
+    assert brain.params == {"notes": [1]} and brain.policy is None
     stack.seal()
     token = stack.token
     stack.execute(w, SetField(e, Brain, "params", deepcopy(brain.params)))

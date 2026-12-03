@@ -2,6 +2,12 @@
 
 This catalog is generated from this checkout. It includes every non-underscore top-level function/class defined in the scanned modules, their declared public methods/properties, explicit container protocols, dataclass fields, public instance attribute names and public constants. Package re-exports are mapped to their owners. Inherited methods are documented at the base class; generated dataclass equality/repr methods and private helpers are not repeated.
 
+The original generated catalog predates Editor v2; relevant core contracts below
+are updated as they change. New Qt/workspace interfaces and recovery ownership
+are described in the [desktop developer guide](../developer-guide.md#optional-native-desktop-application).
+Printed source line numbers retain their original snapshot locations; use the
+named module and method in the current source when lines have moved.
+
 A public-looking name is a discoverable interface, not an additional compatibility guarantee. The root package and editor __all__ lists define their advertised import surfaces. Signatures come from runtime inspection where possible and source AST for optional GUI modules. A missing annotation does not imply that every input type is valid. See the narrative chapters and source validation for behavior. `<sentinel>` marks an internal omitted-value marker; `<factory>` marks a dataclass default factory. Do not pass those printed markers as strings.
 
 ## simworld
@@ -449,11 +455,13 @@ Data fields:
 | `kind` | `str` | `'random_walk'` |
 | `params` | `dict` | `factory=dict` |
 | `policy` | `t.Any` | `None`; excluded from constructor |
+| `_policy_configuration` | `t.Any` | `None`; private cache stamp, excluded from constructor |
 
 Field metadata (hints are not automatic runtime validation):
 
 - `params`: min=None, max=None, tooltip='', serialize=True
 - `policy`: min=None, max=None, tooltip='', serialize=False
+- `_policy_configuration`: min=None, max=None, tooltip='', serialize=False
 
 #### Brain.get_policy
 
@@ -461,9 +469,16 @@ Field metadata (hints are not automatic runtime validation):
 Brain.get_policy(self) -> 'Policy'
 ```
 
-Return the cached policy, constructing it once with make_policy(kind, **params) when policy is None. Unknown kinds raise UnknownBrainError; incompatible constructor arguments are wrapped in ConfigError. Changing kind/params after construction does not automatically invalidate the cache.
+Return the policy for the current configuration, constructing it lazily with
+`make_policy(kind, **params)`. Changed kind/params, including nested parameter
+edits, invalidate the previous cache; equal configuration preserves its runtime
+state. An explicitly installed policy is accepted for the current configuration
+on first use or after explicit replacement. Unknown kinds raise
+`UnknownBrainError`; incompatible constructor arguments are wrapped in
+`ConfigError`. Construction and invalidation do not draw
+from the world's RNG.
 
-Source: `simworld/brains.py:76`.
+Source: `simworld/brains.py:77`.
 
 #### Brain.of
 
@@ -473,7 +488,7 @@ Brain.of(kind, **params)
 
 Return a Brain from a kind string plus copied params, a deep-copied configured Policy instance, or a callable adapted through the callable brain. Extra params with a Policy instance or unsupported inputs raise ConfigError. Named functions remain serializable; an unregistered callable can run but fails the callable serialization check. String-kind lookup is deferred until policy construction.
 
-Source: `simworld/brains.py:91`.
+Source: `simworld/brains.py:99`.
 
 ### RandomWalk
 
@@ -964,6 +979,11 @@ Public re-exports:
 | `Brush` | `simworld.editor.commands_world.Brush` |
 | `brush_cells` | `simworld.editor.commands_world.brush_cells` |
 | `PaintLayer` | `simworld.editor.commands_world.PaintLayer` |
+| `PaintCells` | `simworld.editor.commands_world.PaintCells` |
+| `translation_preview` | `simworld.editor.commands_authoring.translation_preview` |
+| `TranslateEntities` | `simworld.editor.commands_authoring.TranslateEntities` |
+| `SpawnPrefabBatch` | `simworld.editor.commands_authoring.SpawnPrefabBatch` |
+| `ApplyGeneratedTerrain` | `simworld.editor.commands_authoring.ApplyGeneratedTerrain` |
 | `FillLayerRegion` | `simworld.editor.commands_world.FillLayerRegion` |
 | `DefineLayer` | `simworld.editor.commands_world.DefineLayer` |
 | `SetLayerProperty` | `simworld.editor.commands_world.SetLayerProperty` |
@@ -1405,7 +1425,10 @@ SetFields(entity, comp, values, *, clamp=False)
 
 Validate edits at construction; retain the oldest values across merges.
 
-Editing Brain.kind/params deliberately does not rebuild its cached policy.
+Changed Brain.kind/params invalidate the cached policy without running it.
+Undo/redo restore detached configuration and captured policy state. Merged edits
+retain the oldest before-state and latest after-state; equal configuration and
+unrelated edits preserve valid caches.
 
 Bases: `Command`. Inherited interfaces are documented with their defining base.
 
@@ -1619,6 +1642,21 @@ PaintLayer.do(self, world)
 Apply this command through the command stack so history and validation are coordinated.
 
 Source: `simworld/editor/commands_world.py:144`.
+
+### PaintCells
+
+```python-signature
+PaintCells(layer, cells, brush, *, label="Paint cells")
+```
+
+One atomic sparse edit over detached, row-sorted, unique `(x, y)` cells. Each
+coordinate is an integer (booleans/fractions are rejected) and must be in bounds.
+Duplicate input cells apply Add once. Numeric/vector/terrain/erase validation
+finishes before any write; no-op results add no history entry. Execute through
+`EditorSession.execute` or `CommandStack.execute`. `do(world)` retains prepared
+old/new elements for exact `undo(world)` and redo. Exports from `simworld.editor`.
+
+Source: [commands_world.py](../../simworld/editor/commands_world.py).
 
 ### FillLayerRegion
 
@@ -2057,6 +2095,102 @@ SpawnPrefab.do(self, world)
 Apply this command through the command stack so history and validation are coordinated.
 
 Source: `simworld/editor/commands_world.py:554`.
+
+## simworld.editor.painting_tools
+
+These helpers read world metadata/arrays without GUI imports, edits, entity
+allocation, clock advancement or RNG draws. Geometry uses `(x, y)` world
+coordinates and clips to the active grid. Values follow layer command rules.
+
+| Public interface | Result and contract |
+| --- | --- |
+| `PaintPreview(cells, bounds, description)` | Frozen data; unique row-ordered cell tuple, half-open bounds or None, readable explanation |
+| `brush_preview(world, layer_name, point, brush)` | Exact circle/square `brush_cells` footprint, including the containing-cell rule |
+| `rectangle_preview(world, layer_name, start, end, brush)` | Filled normalized rectangle containing both floored endpoints; brush radius/shape do not expand it |
+| `line_preview(world, layer_name, start, end, brush)` | Direction-independent union of clipped brush dabs; endpoint inclusion, at most half-cell spacing and no fixed dab cap; Add once per unique cell when committed |
+| `SampledCell(layer, cell, value, description)` | Frozen container; value is a detached Python scalar/list without array aliases |
+| `sample_cell(world, layer_name, point)` | Supported real numeric cell; finite scalar/vector values, exact integer precision and readable known/unknown terrain feedback |
+
+Malformed coordinates, missing layers, unsupported dtypes, invalid broadcast
+values and nonfinite/overflowing results raise `ValidationError`. Sampling an
+out-of-grid point also fails. Shape previews validate every affected value
+without writing; pass their cells to `PaintCells` to commit separately.
+
+Source: [painting_tools.py](../../simworld/editor/painting_tools.py).
+
+## simworld.editor.commands_authoring
+
+These later Editor v2 additions are maintained alongside the older generated
+catalog. Execute commands through `EditorSession.execute` or `CommandStack`.
+
+| Public interface | Result and contract |
+| --- | --- |
+| `translation_preview(world, entities, delta, *, origins=None)` | Detached `(entity, x, y)` targets in first-occurrence ID order; validates live ordinary mutable Positions and optional captured origins; applies one shared bounded delta |
+| `TranslateEntities(entities, delta, *, origins=None)` | Atomic group move; exact numeric values/types, instances, store order and spatial membership survive Undo; redo uses prepared coordinates; no merging |
+| `SpawnPrefabBatch(prefab, positions, *, names=None)` | Preflight 1–100 inside-world positions and optional unique names, prepare distinct components before allocation, preserve RNG, one exact Undo/Redo; `entities` contains allocated full IDs |
+| `ApplyGeneratedTerrain(preview)` | Copy candidate bytes, validate dimensions/definitions/IDs and target scalar int16 terrain layer/limits; replace in place or reversibly create missing terrain; preserve entities/unrelated data and invalidate property/path caches; exact captured-byte Undo/Redo |
+
+Source: [commands_authoring.py](../../simworld/editor/commands_authoring.py).
+
+## simworld.editor.placement_tools
+
+| Public interface | Result and contract |
+| --- | --- |
+| `placement_point(world, point, *, snap=False)` | Validated finite world pair; optionally its containing cell center; outside points reject before snapping |
+| `snapped_translation_delta(world, entities, delta, *, origins=None, primary=None)` | Shared delta landing the primary on a feasible cell center while preserving group offsets; last distinct ID is the default primary |
+| `PrefabPreview(prefab, position, color, size, components, description)` | Frozen placement metadata; no live component references |
+| `prefab_preview(world, prefab, point, *, snap=False)` | Metadata-only ghost, with stored/static appearance defaults; generated appearance defaults require explicit values; executes no constructors/factories/RNG draws |
+| `prefab_batch_positions(world, point, count=1, spacing=(1., 0.), *, snap=False)` | Validate all 1–100 positions without allocation; snap anchor once, preserve signed/fractional/zero spacing and reject any outside member |
+
+Source: [placement_tools.py](../../simworld/editor/placement_tools.py).
+
+## simworld.editor.entity_creation
+
+| Public interface | Result and contract |
+| --- | --- |
+| `CreationField(component, info, required, factory)` | Detached field description for the guided creator |
+| `CreationSpec(components, name, position)` | Detached validated input; defaults omitted until explicit creation |
+| `creation_fields(component_names)` | Describe registered init/serialized editable fields without constructors/factories |
+| `creator_components(preset)` | Component names for Marker, Organism or Advanced presets |
+| `creation_spec(world, component_names, values=None, *, name=None, position=None)` | Validate explicit overrides, required fields, unique optional name and inside-world position before allocating |
+| `create_from_spec(session, spec)` | Edit-only one-command creation; prepare constructors once, validate generated fields, preserve simulation RNG; Undo/Redo reuse captured templates |
+
+Source: [entity_creation.py](../../simworld/editor/entity_creation.py).
+The optional native [EntityCreatorDialog](../../simworld/editor/gui_entity_creator.py)
+uses these helpers. Cancel and form browsing allocate nothing.
+
+## simworld.editor.terrain_tools
+
+| Public interface | Result and contract |
+| --- | --- |
+| `TerrainPreview(width, height, seed, recipe, parameters, data, terrain_signature)` | Frozen candidate container; `terrain_preview` supplies an immutable parameter mapping and detached, irreversibly read-only int16 `(height, width)` array |
+| `terrain_signature(world)` | Hash all supported terrain definition metadata by value without creating or reading a grid |
+| `terrain_preview(world, *, recipe="noise", seed=0, base, feature, scale=40., octaves=4, count=8, radius=(2., 5.))` | Run existing worldgen in a separate seeded world; copy definitions, never entities/plugins/live RNG; return a deterministic candidate without an edit |
+
+Noise assigns base through normalized noise 0.55 and feature above it. Blobs fill
+base then overlay feature ellipses. Both require registered terrain choices.
+Seed is a nonnegative integer; scale is `(0, 4096]`, octaves 1–8, count 0–1000,
+and radii must be finite, positive and ordered. Invalid input raises
+`ValidationError` without modifying the live world. Parameters include controls
+for both recipes; changing an unused control does not change that recipe's data.
+`ApplyGeneratedTerrain` copies and validates candidate data even when the caller
+constructs the container with a mutable external array or parameter mapping.
+
+Source: [terrain_tools.py](../../simworld/editor/terrain_tools.py).
+
+## simworld.editor.editor_actions
+
+`ActionSpec(id, label, shortcut='', help='')` and
+`ActionState(enabled, reason='')` are frozen metadata. `ACTION_CATALOG` is the
+shared tuple used by native menus, tool selection and action search.
+`action_state(spec, session, *, busy=False)` returns current availability and a
+readable blocking reason; it does not invoke the command.
+`search_actions(query, catalog=ACTION_CATALOG)` returns specs matching every
+case-insensitive query token in id/label/shortcut/help. Importing these definitions
+does not load Qt. Native `DesktopApp.invoke_action(id)` rechecks the state before
+execution; shortcut metadata alone installs no global text-field shortcuts.
+
+Source: [editor_actions.py](../../simworld/editor/editor_actions.py).
 
 ## simworld.editor.errors
 
@@ -3801,7 +3935,7 @@ Source: `simworld/editor/project.py:270`.
 ProjectManager.save_scene(self, world, name, store, *, layers='embedded', editor=None)
 ```
 
-Save schema files, write the named editor scene using embedded or sidecar layers, and set/save main_scene if none is configured; return the scene Path. Schema, scene or project failures propagate. These several file writes are not one atomic transaction, and the method does not manage an EditorSession's clean-history token.
+Commit the scene, embedded/NPZ layers, owned schema updates and first main_scene metadata through the root-locked recovery journal; return the scene Path. Loading recovers any interrupted transaction before exposing the files. Failures propagate; only a completed commit publishes the new in-memory project metadata. This manager does not own an EditorSession's clean-history token. See the [save protocol](../../plans/editor-v2/save-protocol.md).
 
 Source: `simworld/editor/project.py:282`.
 
@@ -3863,7 +3997,7 @@ Source location: `simworld/editor/scenes.py:135`.
 ### save_scene
 
 ```python-signature
-save_scene(world, path, schemas=None, *, name=None, editor=None, layers='embedded')
+save_scene(world, path, schemas=None, *, name=None, editor=None, layers='embedded', project=None)
 ```
 
 Source location: `simworld/editor/scenes.py:186`.
@@ -4246,7 +4380,7 @@ Subscribe to topic strings to refresh a view after a command or restoration.
 
 Source location: `simworld/editor/session.py:36`.
 
-Public instance attributes discovered in source assignments: `schemas`, `world`, `history`, `log`, `viewport`, `recent`, `project`, `scene_path`, `scene_name`, `mode`, `speed`, `selection`, `active_layer`, `brush`, `tool`, `active_prefab`, `layers_mode`. This is not a type-complete attribute schema. Ownership and editability follow the class contract; direct mutation may bypass services.
+Public instance attributes include `schemas`, `world`, `history`, `log`, `viewport`, `recent`, `project`, `scene_path`, `scene_name`, `document_id`, `recovery_origin`, `mode`, `speed`, `selection`, `active_layer`, `brush`, `tool`, `active_prefab`, `layers_mode`, `save_outcome` and `last_successful_save`. The last successful save is `None` or a receipt containing a Path under `path` and aware UTC datetime under `saved_at`. Only a successful manual save changes it; adoption resets it. This is not a type-complete attribute schema. Ownership and editability follow the class contract; direct mutation may bypass services.
 
 #### EditorSession.subscribe
 
@@ -4254,7 +4388,7 @@ Public instance attributes discovered in source assignments: `schemas`, `world`,
 EditorSession.subscribe(self, fn)
 ```
 
-Register a callable receiving session topic strings such as world, selection, scene or mode, and return a callable that unsubscribes it. Noncallables raise TypeError; notifications are synchronous and subscriber exceptions are not isolated.
+Register a callable receiving session topic strings such as world, selection, scene, save or mode, and return a callable that unsubscribes it. Noncallables raise TypeError; notifications are synchronous. Subscriber exceptions are logged and isolated after committed model operations so a view failure cannot misreport a successful adoption as failed.
 
 Source: `simworld/editor/session.py:74`.
 
@@ -4273,6 +4407,37 @@ Property (read access).
 Return the scene name, followed by an asterisk when dirty and the project name when a project is open. Reading the property does not change session state.
 
 Source: `simworld/editor/session.py:92`.
+
+#### EditorSession.restore_recovery
+
+```python-signature
+EditorSession.restore_recovery(self, store, document_id, *, allow_plugins=False)
+```
+
+Validate the store's current capture and prepare an isolated candidate before
+adoption. Success replaces the document, clears history and marks recovered data
+dirty; manual files are not overwritten. Missing/corrupt data or rejected code
+prerequisites preserve the live world, mode, history and registrations. Trusted
+Python prerequisites require `allow_plugins=True` and exact captured file hashes
+and directory contents. This headless method does not prompt; the GUI supplies
+explicit consent and unsaved/draft decisions. External Python effects cannot be
+rolled back. See the [recovery contract](../../plans/editor-v2/recovery-format.md).
+
+#### EditorSession.save_feedback
+
+Property (read access). Describe the latest save attempt together with clean or
+dirty state. The independent `last_successful_save` receipt remains available
+after canceled/failed attempts and is not updated by recovery captures.
+
+#### EditorSession.report_save
+
+```python-signature
+EditorSession.report_save(self, state, message, path=None)
+```
+
+Publish transient save-attempt feedback and a `save` topic. This does not commit
+files, alter source identity, update the successful-save receipt or mark the
+document clean. Application code normally calls `save_scene` for actual saving.
 
 #### EditorSession.select
 
@@ -4421,9 +4586,13 @@ Source: `simworld/editor/session.py:249`.
 EditorSession.set_field(self, entity, component, field, value, *, clamp=False)
 ```
 
-Validate and execute an undoable edit of one reflected component field in Edit mode, returning the SetField command. Values are already parsed Python data; clamp=True permits bound clamping, while Brain.kind or params edits deliberately leave any cached Brain.policy intact.
+Validate and execute an undoable edit of one reflected component field in Edit
+mode, returning the `SetField` command. Values are already parsed Python data;
+`clamp=True` permits bound clamping. Changed `Brain.kind` or `Brain.params`
+invalidate its policy cache; history preserves detached policy state for
+undo/redo. Unrelated edits and equal configuration preserve valid caches.
 
-Source: `simworld/editor/session.py:253`.
+Source: `simworld/editor/session.py:263`.
 
 #### EditorSession.add_component
 
@@ -4544,6 +4713,17 @@ EditorSession.set_tool(self, tool)
 Choose select, paint or spawn, finish any pending stroke/drag, seal history merging and emit tool; return None. Unknown tool names raise ValidationError; selecting a tool is allowed during playback, although mutating tool gestures remain Edit-only.
 
 Source: `simworld/editor/session.py:307`.
+
+#### EditorSession.set_active_prefab
+
+```python-signature
+EditorSession.set_active_prefab(self, name)
+```
+
+Validate an existing registered prefab, finish a pointer gesture, select that
+template and switch to the existing spawn tool. This changes tool preferences;
+it allocates no entity and adds no history entry. Unknown names fail before
+changing the current template. Source: [session.py](../../simworld/editor/session.py).
 
 #### EditorSession.set_active_layer
 
@@ -4721,7 +4901,7 @@ Source: `simworld/editor/session.py:576`.
 EditorSession.open_scene(self, path)
 ```
 
-Stop playback, load and adopt a scene, reset editor/history state, update recent files and return the loaded world. Project-local scenes use that project's loading path, outside scenes detach it, and supported file/metadata failures are logged and raised as SceneError; callers provide any unsaved-change confirmation.
+Prepare and validate a detached scene before adopting it, reset editor/history state on success, update recent files and return the loaded world. Invalid input preserves the current world, Preview/Paused mode, Stop snapshot, history and all four registration maps. Project-local scenes use that project's loading path; outside scenes detach it. Supported file/metadata failures are logged and raised as SceneError; callers provide unsaved-change confirmation. Trusted plugin code may execute during preparation; external effects are outside rollback.
 
 Source: `simworld/editor/session.py:592`.
 
@@ -4731,7 +4911,7 @@ Source: `simworld/editor/session.py:592`.
 EditorSession.save_scene(self, path=None, *, layers=None)
 ```
 
-Save in Edit mode to the supplied resolved path or existing scene_path and return the saved Path, using embedded or sidecar layers. A first save needs a path and saving is forbidden inside a history transaction; only a successful save updates identity/storage mode, recent files and the clean history token, while supported failures are logged and raised as SceneError.
+Save in Edit mode to the supplied resolved path or existing scene_path and return the saved Path, using embedded or sidecar layers. A first save needs a path and saving is forbidden inside a history transaction. Only a completed durable save updates identity/storage mode, recent files, the clean history token and last_successful_save. Successful Save As outside the project detaches project association; failures preserve it and are logged and raised as SceneError. Recovery cleanup failures do not turn a completed save into a failed save.
 
 Source: `simworld/editor/session.py:613`.
 
@@ -4751,7 +4931,7 @@ Source: `simworld/editor/session.py:649`.
 EditorSession.open_project(self, folder)
 ```
 
-Stop playback, open a project and its configured main scene or a new default world, adopt the project and return its ProjectManager. It clears scene/history state on success, logs supported failures and restores component registrations on failure; the caller supplies any unsaved-change confirmation and trusted-project decision.
+Prepare a detached project and its configured main scene or a new default world, adopt only after complete validation, and return its ProjectManager. It clears scene/history state on success. Supported failures preserve the current world, mode, Stop snapshot, history and all four registry maps and are logged. The caller supplies unsaved-change confirmation and the trusted-project decision; external Python effects are outside rollback.
 
 Source: `simworld/editor/session.py:659`.
 
@@ -4847,7 +5027,10 @@ WorldSnapshot(stores: 'dict', alloc: 'dict', names: 'dict', entity_names: 'dict'
 Detached play state, retaining code and uncopyable resources by reference.
 
 shared_resources names the resource values which could not be copied. Their
-internal mutations cannot be rewound. Cached Brain.policy is copied as-is.
+internal mutations cannot be rewound. Cached Brain.policy is deeply copied with
+its configuration stamp and private runtime state. An uncopyable policy rejects
+snapshot capture before Preview begins; a custom `__deepcopy__` must detach
+mutable state.
 The original RNG is retained so live code keeps its references; rng_state
 is the detached state restored into that generator on every rewind.
 

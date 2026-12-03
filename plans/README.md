@@ -17,10 +17,11 @@ limits and unverified paths remain in the [final report](../out/final_verificati
 
 ## Start here
 
-For proposed follow-up work, see the [Editor v2 roadmap](editor-v2/README.md):
-100 unstarted EV2 steps for independent Entities, Components, Systems and World
-desktop windows, shared editing workflows and reliable saving. It is separate
-from the completed 194-step record below.
+Follow-up implementation is tracked in the [Editor v2 roadmap](editor-v2/README.md):
+EV2-001–063 are complete (63/100; 37 remaining), with the starting environment and fresh checks in
+its [progress log](editor-v2/progress.md). The roadmap adds independent Entities,
+Components, Systems and World desktop windows, shared workflows and reliable
+saving. It is separate from the completed 194-step record below.
 
 Read the [final verification report](../out/final_verification.md) and [progress log](progress.md) for the completed implementation, observed evidence and known limitations. Future changes need their own agreed scope and checks. Every step depends on its predecessor, and every phase depends on the preceding phase's exit gate. This deliberately favors a single reviewable sequence over parallel work.
 

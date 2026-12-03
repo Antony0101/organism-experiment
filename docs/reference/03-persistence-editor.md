@@ -103,7 +103,7 @@ File names ending in `.gz` select gzip; otherwise world files are compact UTF-8
 JSON. The serializer creates parent folders. Malformed format/version tags,
 allocator accounting, dead entity references and duplicate component rows are
 rejected. File and encoding errors are wrapped in `SerializationError`. A plain
-world save writes its target directly; the staged scene writer described below
+world save writes its target directly; the journaled scene writer described below
 has stronger replacement behavior.
 
 ## Configuration recipes
@@ -248,18 +248,40 @@ source execution through its metadata, unlike a plain world load with no explici
 plugin directories. Failed scene restoration restores the backed-up component
 registry and schema mappings for the handled validation and load errors.
 
+New scene envelopes omit redundant plugin `modules[].options.file` values.
+`save_scene` records plugin directories relative to the destination scene, so a
+project moved with its plugin directory loads from its new location. Legacy
+scenes containing absolute file metadata remain accepted, but those file values
+never choose executable source. Explicit directory arguments and
+`editor.plugin_dirs` are authoritative. The separate engine `World.to_dict()`
+format still records runtime source paths; neither format bundles Python files
+or repairs missing external dependencies.
+
 `save_scene(world, path, schemas=None, *, name=None, editor=None,
-layers="embedded") -> Path` supports compressed embedded arrays or a neighboring
+layers="embedded", project=None) -> Path` supports compressed embedded arrays or a neighboring
 `.layers.npz` sidecar. Gzip is selected by a final `.gz` suffix. Sidecars are read
 with `allow_pickle=False`; the JSON references their filename and array keys.
 Keep scene and sidecar together when moving them.
 
-The writer prepares temporary files, replaces the sidecar, then commits the scene
-with `os.replace`. If the scene replacement fails it attempts to restore the old
-sidecar; a failed rollback reports a retained recovery-copy path. This is staged
-replacement with handled-failure recovery, not a database transaction covering
-all project files or every possible crash. Switching to embedded storage removes
-an obsolete sidecar on a best-effort basis.
+The writer uses a recoverable root-local journal. A standalone scene locks its
+directory; a project scene save shares the project-root lock across scene/NPZ,
+schema writes/deletions and affected metadata. Every member is serialized before
+destinations change. Immutable before/after images and their hashes are flushed
+before publishing a prepared manifest; a committed manifest is published only
+after all replacements/deletions complete. Session path and clean state are
+updated after that confirmed commit.
+
+Readers recover under the same OS lock. A prepared transaction restores all
+before-images; a committed transaction verifies/completes all after-images.
+Recovery can resume after its own interruption. Missing/corrupt required images
+block loading and retain evidence. Embedded resaves remove only recognized,
+exclusively owned obsolete sidecars; shared or unrelated archives remain.
+Cleanup failure after commit produces a diagnostic without changing the save to
+failure. Explicit prefab-file saves, Python source and direct metadata/schema
+writes are separate operations. See the
+[save protocol](../../plans/editor-v2/save-protocol.md) for lock semantics,
+fault-injection coverage and platform/filesystem limits. Process interruption is
+tested; physical power loss and untested network filesystems are not certified.
 
 ```python
 from pathlib import Path
@@ -297,6 +319,54 @@ from simulation state. It supports `add`, `remove`, `existing` and `load`. Its
 default file is under `$XDG_CONFIG_HOME/simworld-editor` or `~/.config`; read/write
 failures are best-effort. Pass a temporary path in tests to avoid modifying user
 configuration.
+
+## Recovery copies and interrupted editing
+
+`capture_recovery(session)` in `simworld.editor.recovery` captures detached scene
+and NPZ bytes plus a versioned coverage manifest. Each adopted document has a
+fresh UUID, stable across Save As; captured generations have separate UUIDs and
+timestamps. Capture is Edit-only and rejects active gestures/transactions. It
+does not execute plugins, save manual files or change history/dirty state.
+
+`RecoveryStore(root).write(capture)` flushes a new immutable generation before
+atomically publishing its current pointer. `current(document_id)` validates
+identity, hashes, array keys/shapes/dtypes and bundle-local scene references.
+Interrupted publication leaves a complete previous or new current generation.
+This bundle protocol is separate from the manual-save journal.
+
+Coverage lists omitted opaque resources, JSON-normalized resources and
+nonserialized fields. Runtime policy state, undo history, drafts, queues,
+executable Python and external effects are not bundled. Plugin file hashes are
+prerequisites, not proof that loaded code matched disk at capture time.
+
+The native desktop polls `AutosaveScheduler` from its existing timer after two
+quiet seconds following completed authoring. Preview/Paused, transactions,
+gestures, modal decisions and active controller operations defer capture.
+Autosave preserves manual paths, files, history, dirty tokens and recents. Failed
+writes show diagnostics and retry after fifteen seconds. Writes are synchronous;
+large-scene responsiveness is not certified. The default root is `recovery/`
+beside Qt settings; `DesktopApp(recovery_root=...)` overrides it.
+
+Startup and File → Recovery captures show valid captures and diagnostics for
+partial/corrupt entries without executing Python. Keep for later preserves them;
+Dismiss hides only the selected generation and keeps its bytes. Restore builds
+and validates a detached candidate before adoption. Failure preserves the
+current document, registrations, history, mode and Preview snapshot. Success
+uses a fresh document identity and marks recovered data dirty; it never silently
+overwrites the manual scene. Python prerequisites require explicit approval,
+matching hashes and exact captured directory contents. Registration rollback
+cannot undo arbitrary external Python effects.
+
+Retention normally bounds valid completed generations to five per document and
+thirty days, while always preserving the valid current generation. Untitled and
+old current work therefore survives. Corrupt pointers prevent pruning that
+document; unknown, corrupt, symlink and interrupted staging entries are retained
+with diagnostics. A confirmed successful manual save dismisses its recovery and
+prunes older generations while keeping the only usable copy. Failed/canceled
+saves do not trigger cleanup. A recovered source is dismissed only if its exact
+generation remains current. Cleanup errors do not turn a committed save into a
+reported failure. The [recovery format](../../plans/editor-v2/recovery-format.md)
+defines the full coverage and ownership rules.
 
 ## Headless editor ownership
 
@@ -389,8 +459,11 @@ Entity commands cover creation/deletion/duplication, naming, parenting and
 component edits. World commands cover paint/fill, layer and terrain definitions,
 supported settings/resources, system controls and prefabs. `SetFields` edits a
 dictionary atomically and `SetField` edits one value. They support ordinary mutable
-dataclasses; custom setters and descriptor setters are rejected. Current Brain
-field edits do not automatically discard an already cached `Brain.policy`.
+dataclasses; custom setters and descriptor setters are rejected. Changed
+`Brain.kind` or `Brain.params` invalidate a cached `Brain.policy` immediately,
+without running the new policy. Undo restores the previous configuration and its
+captured runtime state; redo restores the edited configuration and policy state
+captured at Undo. Equal configuration and unrelated edits preserve valid caches.
 
 `coerce_value(FieldInfo, value, *, clamp=False, label=None)` returns detached,
 validated Python data. Numeric strings must be parsed by the front end first.
@@ -462,13 +535,15 @@ return the number of completed steps.
 original generator, preserves component-store order, restores terrain/layer data
 and clears pending action/event/deferred-command queues. Captured layer objects
 are restored, and compatible arrays are updated in place. Runtime code and
-profiling remain live. Policy objects are copied as-is, rather than rebuilt.
+profiling remain live. Supported policy objects and their configuration stamps
+are deeply copied, preserving private state instead of rebuilding valid caches.
 
 Resources that cannot be deep-copied are retained by reference and listed in
 `shared_resources`; their internal mutations cannot be rewound. External effects,
 source edits and arbitrary native state also remain outside Stop. Deep copying
-other required state, including an uncopyable policy object, can fail snapshot
-capture. Stop is reversible simulation preview within these boundaries, not
+other required state, including an uncopyable policy object, fails snapshot
+capture before Preview begins. A custom policy's `__deepcopy__` must detach its
+mutable state. Stop is reversible simulation preview within these boundaries, not
 process-wide time travel.
 
 `world_fingerprint(world)` is a comparison description of supported data, while
@@ -519,7 +594,7 @@ than lifetime errors. `subscribe` returns an unsubscribe function. Logs include
 human timestamps and sequence numbers; they are diagnostics, not deterministic
 simulation events.
 
-## Current graphical front end and proposed work
+## Optional graphical front ends
 
 Install the `editor` extra to obtain Dear PyGui, then launch either command:
 
@@ -529,7 +604,7 @@ python -m simworld.editor examples/projects/demo_project
 simworld-editor examples/projects/demo_project
 ```
 
-The current application opens one Dear PyGui desktop viewport with internal
+The Dear PyGui application opens one desktop viewport with internal
 hierarchy, inspector, world, palette, viewport and console areas. It supports
 scene/project workflows, command history, simulation controls, schema editing
 and plugin reload. The native hierarchy display is bounded to 400 rows. File-menu
@@ -537,8 +612,128 @@ Quit has a dirty-state confirmation flow; the window-manager close path does not
 provide the same guarantee. Headless APIs can expose operations beyond the
 physical controls presently available in the GUI.
 
-The separate Entities, Components, Systems, World and Simulation desktop windows
-discussed for Editor v2 are a proposal. They are not current runtime interfaces,
-and PySide6 is not a current dependency. A new front end should reuse the session,
-commands, validation and panel models where appropriate, while addressing their
-documented limitations deliberately rather than assuming the proposal is shipped.
+The optional Qt frontend provides independent Entities, Components, Systems,
+World and Simulation desktop windows sharing one session/controller and one
+simulation timer. Install and launch it separately:
+
+```text
+python -m pip install -e '.[desktop]'
+python -m simworld.editor.desktop examples/projects/demo_project
+simworld-desktop examples/projects/demo_project
+```
+
+It supports instance and user-schema editing, system/world forms, shared history,
+Play/Pause/Step/Stop, save review and recovery. Native main close, Quit and scene
+replacement share draft/unsaved-work decisions; auxiliary close resolves local
+drafts before hiding its window. Read-only source viewing and explicit plugin
+reload are separate from Python source editing. The `desktop` extra supplies
+PySide6-Essentials; importing headless editor models does not require Qt. Choose
+one frontend per process rather than running both event loops together.
+
+Welcome provides recent projects, standalone world creation and a moving-agent
+example. File → New scene uses the same dimensions/seed/template wizard within
+the current project. File/folder pickers have explicit typed-path fallbacks under
+File → Enter a path. Failed/canceled opening preserves the current world,
+Preview snapshot and drafts. Save-before-Open refreshes any candidate whose
+inputs just changed; trusted Python setup can run again in this overlapping
+workflow, and external Python effects are not reversible.
+
+File → Project browser lists scenes, prefabs, schemas and plugins without
+executing code. Available scenes open through the shared replacement policy;
+other entries show source locations and purpose. Refresh preserves selection
+and authored work, including pending form text. Missing selected files remain
+readable diagnostics. Compact source status distinguishes project, standalone
+and unsaved scenes. `EditorSession.last_successful_save` is a transient receipt
+with `path` and an aware UTC `saved_at`; failures, Cancel and recovery captures
+do not replace it. Adoption resets it. Save As outside the project detaches
+association after successful commit. Full paths remain available in tooltips.
+The [workspace developer guide](../developer-guide.md#welcome-document-identity-and-project-navigation)
+explains preparation, adoption, portability and these interfaces in detail.
+
+**Ctrl+Shift+P** searches the shared action catalog. Disabled commands retain a
+reason, and invoking a command checks availability again. Each auxiliary window
+has section splitters and a View menu; the last visible section stays reachable.
+Window → Workspace presets offers Build, Inspect and Code. An omitted window
+with pending drafts stays open. QSettings stores geometry, section sizes and
+visibility independently of scenes; Reset workspace restores the default layout.
+
+The contextual tool bar beside the viewport provides Select (Q), Paint (B),
+Place prefab (P), Sample cell (I), Paint rectangle (R) and Paint line (L). Tool
+keys apply with viewport focus. Apply brush validates the layer/value/mode and
+applicable shape/radius before changing preferences. Hover draws a detached brush
+footprint. Sampling copies a supported scalar/vector cell value into a Set brush,
+keeps radius/shape and returns to Paint, without changing history or world data.
+
+Rectangle and line previews stay detached until normal release, including the
+actual release endpoint. Each committed shape is one `PaintCells` operation with
+exact sparse Undo/Redo; Add applies once per unique cell. Both floored endpoint
+cells belong to a rectangle, and rectangle geometry ignores brush radius/shape.
+Lines clip before interpolation, include endpoint dabs and use at most half-cell
+spacing with no fixed dab cap. Preview bounds exclude their upper edges. Escape,
+focus/hide/resize, wheel zoom, tool/layer/brush changes, dialogs and leaving Edit
+cancel unfinished shapes. Existing freehand strokes retain completed painting.
+Native sampling/shape choices are transient frontend modes; saved session tools
+remain the existing select/paint/spawn values.
+
+`painting_tools.brush_preview`, `rectangle_preview` and `line_preview` expose
+affected cells, bounds and feedback without GUI imports or world/RNG changes.
+`sample_cell` returns a detached Python value and readable layer/type details.
+`PaintCells(layer, cells, brush, *, label='Paint cells')` is exported by
+`simworld.editor`; it requires strict integer pairs, deduplicates before Add and
+validates every coordinate/value before writing. Use it through the session or
+command stack, rather than editing arrays directly. See the
+[authoring guide](../developer-guide.md#viewport-authoring-tools) for an example.
+
+**Select fill region (G)** retains a clipped cell rectangle without painting;
+**Fill selected region** then applies the brush value/mode as one edit. **Box
+select entities (M)** draws a marquee over visible entity centers, with Shift
+adding to the shared selection. Point/box selection remains available during
+Preview. A native Q-drag previews translating the positioned selection together;
+release executes one `TranslateEntities` while Escape, focus loss and resize
+cancel without moving live components. One bounded delta preserves group offsets.
+
+**Snap to cell centers** is an explicit native preference, off by default. It
+snaps placement anchors and the primary entity in a group without rounding away
+the other entities' offsets. Invalid outside placements remain rejected.
+**Edit → Create entity** opens Marker/Organism presets or Advanced registered
+component selection. The form reads metadata without invoking constructors or
+default factories; required fields and explicit optional overrides validate
+before creating one undoable entity. Cancel allocates nothing. Organism adds
+data components; enabled world modules/systems provide simulation behavior.
+
+Place prefab draws a metadata-only ghost with its template name and coordinates.
+It reads static appearance defaults without allocating an entity or drawing RNG;
+a generated appearance needs explicit template values to be previewed accurately.
+See `placement_tools.prefab_preview` and the native authoring guide for details.
+Count/spacing place 1–100 instances as one `SpawnPrefabBatch`. Every target
+validates before allocation; only the anchor snaps, retaining exact signed or
+fractional spacing. Preparation/placement preserve live RNG; Undo restores
+allocator/store order, and redo reuses captured templates without factories.
+
+**Generate terrain** in World or Edit opens explicit seeded Noise bands/Feature
+blobs controls. Preview runs worldgen in a detached world with copied definitions,
+returning immutable `TerrainPreview` bytes; equal controls/seed reproduce them.
+It does not create a live layer, run entity code or draw live RNG. Changing a
+control discards the candidate. Apply checks world/document/dimension/definition
+freshness and executes one `ApplyGeneratedTerrain`. Existing terrain array and
+Layer identity/metadata survive; entities and unrelated layers remain intact.
+Undo restores the old grid or removes a newly created layer, with property/path
+cache invalidation. Redo applies captured bytes without regenerating.
+
+All native windows show the current Edit/Preview/Paused state. **Restore Edit
+state** discards simulated changes and returns to the captured authored world.
+The [workspace phase gate](../../plans/editor-v2/workspace-phase-verification.json)
+and dated [044–053 authoring batch](../../plans/editor-v2/authoring-batch-verification.json)
+record their checks separately from the older reliability snapshot below. The
+[EV2-063 authoring phase gate](../../plans/editor-v2/authoring-phase-verification.json)
+passes 2,640 tests without skips, with 50 native Qt workflow groups overall,
+including 17 new region/group/creator/prefab/generation groups. It retains source
+hashes, inspected captures and explicit single-screen X11 platform limits.
+
+The EV2-037 reliability snapshot passed 1,965 tests without skips and 18 real X11
+workflow checks, including Brain decisions/Undo/Redo, repeated stateful Stop,
+failed saves and interrupted-writer recovery through native controls. Its
+[verification record](../../plans/editor-v2/reliability-verification.json)
+retains the tested source hashes and platform limits. This is a dated result,
+not evidence for later workspace features. Physical dual-monitor, mixed-DPI,
+Wayland, Windows and macOS behavior remain unverified by that gate.

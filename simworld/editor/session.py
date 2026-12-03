@@ -5,9 +5,11 @@ from __future__ import annotations
 from contextlib import contextmanager
 from copy import deepcopy
 from dataclasses import asdict
+from datetime import datetime, timezone
 from math import ceil, floor, hypot, isfinite
 from pathlib import Path
 import traceback
+from uuid import uuid4
 
 from ..errors import SimWorldError
 from ..components import Position
@@ -53,6 +55,9 @@ class EditorSession:
         self.project = project
         self.scene_path = None
         self.scene_name = "untitled"
+        self.document_id = uuid4().hex
+        self.recovery_origin = None
+        self._reload_serial = 0
         self.mode = EDIT
         self.speed = 1
         self.selection = []
@@ -61,6 +66,8 @@ class EditorSession:
         self.tool = "select"
         self.active_prefab = None
         self.layers_mode = "embedded"
+        self.save_outcome = {"state": "idle", "path": None, "message": "No save yet."}
+        self.last_successful_save = None
         self._snapshot = None
         self._misc_dirty = False
         self._clean_token = self.history.token
@@ -82,7 +89,16 @@ class EditorSession:
 
     def _emit(self, topic):
         for fn in tuple(self._listeners):
-            fn(topic)
+            try:
+                fn(topic)
+            except Exception as error:
+                self.log.error(f"Editor view notification failed after {topic}: {error}")
+
+    def restore_recovery(self, store, document_id, *, allow_plugins=False):
+        from .recovery import prepare_recovery
+        self.history._outside_transaction()
+        prepared = prepare_recovery(store.current(document_id), self, allow_plugins=allow_plugins)
+        return prepared.adopt(self, recovered=True)
 
     @property
     def dirty(self):
@@ -91,6 +107,15 @@ class EditorSession:
     @property
     def title(self):
         return self.scene_name + ("*" if self.dirty else "") + (f" - {self.project.name}" if self.project else "")
+
+    @property
+    def save_feedback(self):
+        return f"{self.save_outcome['message']} | {'Unsaved changes' if self.dirty else 'Clean'}"
+
+    def report_save(self, state, message, path=None):
+        """Shared save feedback; UI cancellation never changes document identity."""
+        self.save_outcome = {"state": state, "path": path, "message": message}
+        self._emit("save")
 
     def _require_edit(self, what):
         if self.mode != EDIT:
@@ -330,6 +355,13 @@ class EditorSession:
         self.brush.mode = "set"
         self.set_active_layer("terrain", terrain.id)
 
+    def set_active_prefab(self, name):
+        if name not in self.world.prefabs:
+            raise ValidationError(f'Unknown prefab {name!r}.')
+        self.pointer_up()
+        self.active_prefab = name
+        self.set_tool('spawn')
+
     def begin_stroke(self):
         self._require_edit("paint")
         if self.active_layer not in self.world.layers:
@@ -565,6 +597,12 @@ class EditorSession:
         self._accumulator = 0.0
         self.mode = EDIT
         self.scene_path, self.scene_name = path, name
+        self.document_id = uuid4().hex
+        self.recovery_origin = None
+        self._reload_serial = 0
+        self.save_outcome = {"state": "idle", "path": path,
+                             "message": f"Opened {path.name}" if path is not None else "No save yet."}
+        self.last_successful_save = None
         self._clean_token, self._misc_dirty = self.history.token, False
         for topic in ("scene", "world", "selection", "mode", "tool"):
             self._emit(topic)
@@ -590,24 +628,17 @@ class EditorSession:
         return self.world
 
     def open_scene(self, path):
-        from .scenes import load_scene
+        from .documents import prepare_scene
         self.history._outside_transaction()
-        self.stop()
-        registry = dict(COMPONENTS.items())
         try:
-            path = Path(path).resolve()
-            schemas = SchemaStore()
-            project = self.project if self.project is not None and path.is_relative_to(self.project.root) else None
-            world, meta = (load_scene(path, schemas) if project is None else project.load_scene(path, schemas))
-            self._adopt(world, meta, path=path, name=self._scene_name(path), schemas=schemas, project=project)
+            prepared = prepare_scene(self, path)
+            prepared.adopt(self)
         except (SimWorldError, OSError, ValueError) as exc:
-            COMPONENTS._items.clear()
-            COMPONENTS._items.update(registry)
             self.log.error(f"Cannot open scene: {exc}")
             if isinstance(exc, SceneError):
                 raise
             raise SceneError(f"Cannot open scene: {exc}") from exc
-        self.recent.add(path)
+        self.recent.add(prepared.path)
         return self.world
 
     def save_scene(self, path=None, *, layers=None):
@@ -615,6 +646,7 @@ class EditorSession:
         self._require_edit("save scenes")
         self.history._outside_transaction()
         self.pointer_up()
+        self.report_save("saving", "Saving scene…", path)
         try:
             path = self.scene_path if path is None else Path(path).resolve()
             if path is None:
@@ -623,26 +655,22 @@ class EditorSession:
             meta = self.editor_meta()
             meta["layers_mode"] = layers
             inside_project = self.project is not None and path.is_relative_to(self.project.root)
-            if inside_project:
-                self.project.save_schemas(self.schemas)
-            save_scene(self.world, path, self.schemas, name=self._scene_name(path), editor=meta, layers=layers)
-            if inside_project and path.parent == self.project.scenes_dir.resolve() and not self.project.meta.get("main_scene"):
-                old_meta = deepcopy(self.project.meta)
-                try:
-                    self.project.meta["main_scene"] = path.relative_to(self.project.root).as_posix()
-                    self.project.save_meta()
-                except Exception:
-                    self.project.meta = old_meta
-                    raise
+            save_scene(self.world, path, self.schemas, name=self._scene_name(path), editor=meta, layers=layers,
+                       project=self.project if inside_project else None)
         except (SimWorldError, OSError, ValueError) as exc:
+            self.report_save("failed", f"Save failed: {exc}. Any retained save journal must recover before loading.", path)
             self.log.error(f"Cannot save scene: {exc}")
             if isinstance(exc, SceneError):
                 raise
             raise SceneError(f"Cannot save scene: {exc}") from exc
         self.scene_path, self.scene_name, self.layers_mode = path, self._scene_name(path), layers
+        if self.project is not None and not inside_project:
+            self.project = None
         self.history.seal()
         self._clean_token, self._misc_dirty = self.history.token, False
+        self.last_successful_save = {"path": path, "saved_at": datetime.now(timezone.utc)}
         self.recent.add(path)
+        self.report_save("saved", f"Saved {path.name}", path)
         self._emit("scene")
         return path
 
@@ -657,27 +685,19 @@ class EditorSession:
         return project
 
     def open_project(self, folder):
-        from .project import ProjectManager
+        from .documents import prepare_project
         self.history._outside_transaction()
-        self.stop()
-        registry = dict(COMPONENTS.items())
         try:
-            project = ProjectManager.open(folder)
-            schemas = SchemaStore()
-            path = project.main_scene_path()
-            world, meta = (project.new_scene_world(schemas, 64, 64, 0), {}) if path is None else project.load_scene(path, schemas)
-            self._adopt(world, meta, schemas=schemas, project=project, path=path,
-                        name="untitled" if path is None else self._scene_name(path))
+            prepared = prepare_project(self, folder)
+            prepared.adopt(self)
         except (SimWorldError, OSError, ValueError) as exc:
-            COMPONENTS._items.clear()
-            COMPONENTS._items.update(registry)
             self.log.error(f"Cannot open project: {exc}")
             if isinstance(exc, SimWorldError):
                 raise
             raise ProjectError(f"Cannot open project: {exc}") from exc
-        if path is not None:
-            self.recent.add(path)
-        return project
+        if prepared.path is not None:
+            self.recent.add(prepared.path)
+        return prepared.project
 
     def save_prefab_to_project(self, name):
         self._require_edit("save project prefabs")
@@ -715,6 +735,7 @@ class EditorSession:
             self.history.clear()
             self.log.warning("Plugin component classes changed; incompatible undo history cleared.")
         self._misc_dirty = True
+        self._reload_serial += 1
         self.log.info(f"Reloaded plugin {name!r}")
         self._after_change()
         return result

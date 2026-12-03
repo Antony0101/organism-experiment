@@ -1,9 +1,11 @@
 # Developer reference PDF
 
 Open [simworld-developer-reference.pdf](../simworld-developer-reference.pdf) for
-the current implementation's concepts, worked examples and public API catalog.
-This documentation describes implemented behavior; the independent desktop
-editor in `plans/editor-v2/` remains a proposal.
+the dated implementation snapshot identified in its cover and verification
+record. Its concepts, worked examples and API catalog predate subsequent Editor
+v2 work. The Markdown chapters include later contract updates; the
+[desktop developer guide](../developer-guide.md#optional-native-desktop-application)
+documents the implemented independent desktop windows and current workflows.
 
 ## Contents and source
 

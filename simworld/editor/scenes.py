@@ -10,6 +10,8 @@ import os
 import shutil
 import tempfile
 import zlib
+from io import BytesIO
+from uuid import uuid4
 from zipfile import BadZipFile
 from os import PathLike
 from pathlib import Path
@@ -23,6 +25,7 @@ from ..registry import COMPONENTS, FieldInfo
 from .errors import SceneError
 from .fields import coerce_value
 from .schema import SchemaStore
+from .save_transaction import read_guard, commit
 
 SCENE_FORMAT = "simworld-scene"
 SCENE_VERSION = 1
@@ -50,6 +53,12 @@ def scene_to_dict(world, schemas=None, *, name="", editor=None):
         data = {"format": SCENE_FORMAT, "scene_version": SCENE_VERSION, "name": name,
                 "editor": metadata, "schemas": [] if schemas is None else schemas.to_list(),
                 "world": world_to_dict(world)}
+        # Scene-relative plugin directories are authoritative. Runtime file paths
+        # are redundant and become stale when a project is moved. Legacy scenes
+        # remain accepted; world_from_dict never executes their saved file paths.
+        for module in data['world']['modules']:
+            if module['name'].startswith('plugin:'):
+                module['options'].pop('file', None)
         json.dumps(data, allow_nan=False)
         return data
     except (SimWorldError, TypeError, ValueError, AttributeError) as exc:
@@ -135,12 +144,13 @@ def scene_from_dict(data, schemas=None, *, plugins=(), base=None):
 def load_scene(path, schemas=None, *, plugins=()):
     path = Path(path)
     try:
-        opener = gzip.open if path.suffix == ".gz" else open
-        with opener(path, "rt", encoding="utf-8") as stream:
-            data = json.load(stream)
+        with read_guard(path):
+            opener = gzip.open if path.suffix == ".gz" else open
+            with opener(path, "rt", encoding="utf-8") as stream:
+                data = json.load(stream)
+            return scene_from_dict(data, schemas, plugins=plugins, base=path.parent)
     except (OSError, UnicodeError, ValueError, EOFError, zlib.error) as exc:
         raise SceneError(f"Cannot load scene {path}: {exc}") from exc
-    return scene_from_dict(data, schemas, plugins=plugins, base=path.parent)
 
 
 def _scene_stem(path):
@@ -170,7 +180,7 @@ def _resolve_arrays(world_data, folder):
             layer["array"] = _encode_array(archives[path][ref["key"]])
 
 
-def _scene_payload(world, path, schemas, name, editor, layers):
+def _scene_payload(world, path, schemas, name, editor, layers, *, sidecar=None):
     if layers not in ("embedded", "sidecar"):
         raise SceneError("Layer mode must be embedded or sidecar.")
     data = scene_to_dict(world, schemas, name=_scene_stem(path) if name is None else name, editor=editor)
@@ -179,74 +189,88 @@ def _scene_payload(world, path, schemas, name, editor, layers):
         for i, layer in enumerate(data["world"]["layers"]):
             key = f"layer{i}"
             arrays[key] = _decode_array(layer["array"])
-            layer["array"] = {"sidecar": _sidecar_path(path).name, "key": key}
+            layer["array"] = {"sidecar": (sidecar or _sidecar_path(path)).name, "key": key}
     return data, arrays
 
 
-def save_scene(world, path, schemas=None, *, name=None, editor=None, layers="embedded"):
-    path = Path(path)
-    staged, backup, sidecar_written, preserve_backup = [], None, False, False
-    sidecar = _sidecar_path(path)
+def _sidecar_refs(path):
+    """Inspect serialized references without registering schemas/executing code."""
     try:
-        metadata = deepcopy({} if editor is None else editor)
-        if not isinstance(metadata, dict):
-            raise SceneError("Editor metadata must be a dictionary.")
-        plugin_dirs = world.plugin_dirs or metadata.get("plugin_dirs", [])
-        if not isinstance(plugin_dirs, list) or any(not isinstance(p, (str, PathLike)) for p in plugin_dirs):
-            raise SceneError("Plugin directories must be a list of paths.")
-        metadata["plugin_dirs"] = list(dict.fromkeys(os.path.relpath(Path(p).resolve(), path.parent.resolve()) for p in plugin_dirs))
-        data, arrays = _scene_payload(world, path, schemas, name, metadata, layers)
-        text = json.dumps(data, ensure_ascii=False, allow_nan=False, indent=2) + "\n"
-        payload = text.encode("utf-8")
-        if path.suffix == ".gz":
-            payload = gzip.compress(payload)
-        path.parent.mkdir(parents=True, exist_ok=True)
-        def temporary():
-            with tempfile.NamedTemporaryFile(dir=path.parent, prefix=f".{path.name}.", suffix=".tmp", delete=False) as stream:
-                candidate = Path(stream.name)
-            staged.append(candidate)
-            return candidate
-        scene_temp = temporary()
-        scene_temp.write_bytes(payload)
-        if layers == "sidecar":
-            array_temp = temporary()
-            with array_temp.open("wb") as stream:
+        payload = path.read_bytes()
+        data = json.loads(gzip.decompress(payload) if path.suffix == ".gz" else payload)
+        if data.get("format") != SCENE_FORMAT:
+            return set()
+        return {layer["array"]["sidecar"] for layer in data["world"]["layers"]
+                if isinstance(layer.get("array"), dict) and "sidecar" in layer["array"]}
+    except (OSError, ValueError, TypeError, KeyError, AttributeError, EOFError):
+        return set()
+
+
+def _other_sidecar_refs(path):
+    refs = set()
+    if path.parent.exists():
+        for sibling in path.parent.iterdir():
+            if sibling != path and sibling.is_file() and sibling.suffix in (".json", ".gz"):
+                refs.update(_sidecar_refs(sibling))
+    return refs
+
+
+def save_scene(world, path, schemas=None, *, name=None, editor=None, layers="embedded", project=None):
+    """Save scene/arrays and optional project members as one recoverable commit."""
+    path = Path(path).resolve()
+    try:
+        with read_guard(path) as root:
+            if project is not None and (root != project.root or not path.is_relative_to(project.root)):
+                raise SceneError("Project save destination must be inside its project root.")
+            metadata = deepcopy({} if editor is None else editor)
+            if not isinstance(metadata, dict):
+                raise SceneError("Editor metadata must be a dictionary.")
+            plugin_dirs = world.plugin_dirs or metadata.get("plugin_dirs", [])
+            if not isinstance(plugin_dirs, list) or any(not isinstance(p, (str, PathLike)) for p in plugin_dirs):
+                raise SceneError("Plugin directories must be a list of paths.")
+            metadata["plugin_dirs"] = list(dict.fromkeys(os.path.relpath(Path(p).resolve(), path.parent) for p in plugin_dirs))
+            own_refs, other_refs = _sidecar_refs(path), _other_sidecar_refs(path)
+            sidecar = _sidecar_path(path)
+            if sidecar.name in other_refs or (sidecar.exists() and sidecar.name not in own_refs):
+                # Gzip/plain siblings can share a legacy stem. Never overwrite
+                # an archive belonging to a different scene/unrecognized file.
+                sidecar = path.with_name(_scene_stem(path) + "." + uuid4().hex + ".layers.npz")
+            data, arrays = _scene_payload(world, path, schemas, name, metadata, layers, sidecar=sidecar)
+            payload = (json.dumps(data, ensure_ascii=False, allow_nan=False, indent=2) + "\n").encode("utf-8")
+            if path.suffix == ".gz":
+                payload = gzip.compress(payload)
+            changes = {}
+            if layers == "sidecar":
+                stream = BytesIO()
                 np.savez_compressed(stream, **arrays)
-            if sidecar.exists():
-                backup = temporary()
-                shutil.copyfile(sidecar, backup)
-            os.replace(array_temp, sidecar)
-            sidecar_written = True
-        try:
-            os.replace(scene_temp, path)
-        except BaseException:
-            if sidecar_written:
-                try:
-                    if backup is not None:
-                        os.replace(backup, sidecar)
-                    else:
-                        sidecar.unlink(missing_ok=True)
-                except OSError as rollback_error:
-                    preserve_backup = backup is not None
-                    raise SceneError(f"Scene commit failed; sidecar recovery copy retained at {backup}: {rollback_error}") from rollback_error
-            raise
-        if layers == "embedded":
-            try:
-                sidecar.unlink(missing_ok=True)
-            except OSError:
-                pass  # The committed embedded scene is valid; an orphan is harmless.
+                changes[sidecar] = stream.getvalue()
+            changes[path] = payload
+            # Remove only recognized archives exclusively referenced by this
+            # scene; unrelated/shared NPZ files are never swept by basename.
+            prefix = _scene_stem(path)
+            for reference in own_refs - other_refs:
+                owned = reference == prefix + ".layers.npz" or (
+                    reference.startswith(prefix + ".") and reference.endswith(".layers.npz")
+                    and len(reference[len(prefix)+1:-len(".layers.npz")]) == 32
+                    and all(c in "0123456789abcdef" for c in reference[len(prefix)+1:-len(".layers.npz")]))
+                if owned and Path(reference).name == reference and (layers == "embedded" or reference != sidecar.name):
+                    changes[path.parent / reference] = None
+            next_meta = None
+            if project is not None:
+                if schemas is not None:
+                    changes.update(schemas.save_payloads(project.schemas_dir))
+                next_meta = deepcopy(project.meta)
+                if path.parent == project.scenes_dir.resolve() and not next_meta.get("main_scene"):
+                    next_meta["main_scene"] = path.relative_to(project.root).as_posix()
+                type(project)(project.root, next_meta)  # Validate without publishing metadata.
+                changes[project.root / "project.json"] = (json.dumps(next_meta, ensure_ascii=False, allow_nan=False, indent=2) + "\n").encode("utf-8")
+            commit(root, changes)
+            if next_meta is not None:
+                project.meta = next_meta
     except (SimWorldError, OSError, TypeError, ValueError, UnicodeError) as exc:
         if isinstance(exc, SceneError):
             raise
         raise SceneError(f"Cannot save scene {path}: {exc}") from exc
-    finally:
-        for candidate in staged:
-            if preserve_backup and candidate == backup:
-                continue
-            try:
-                candidate.unlink(missing_ok=True)
-            except OSError:
-                pass
     return path
 
 

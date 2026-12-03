@@ -1,0 +1,99 @@
+{
+  "result": "PASS",
+  "checks": {
+    "five_native_handles_independent_move_one_session": "PASS",
+    "physical_viewport_shared_full_id_selection": "PASS",
+    "physical_instance_edit_cross_window_undo": "PASS",
+    "physical_text_focus_guards_and_window_switch": "PASS",
+    "physical_capture_outside_release_escape_exact_undo": "PASS",
+    "physical_user_type_draft_apply": "PASS",
+    "physical_uncommitted_schema_cell_close_cancel": "PASS",
+    "physical_system_world_forms": "PASS",
+    "wm_auxiliary_close_reopen_same_document": "PASS",
+    "physical_terrain_palette_brush_paint_undo": "PASS",
+    "physical_modes_one_timer_restore_and_wm_close_cancel": "PASS",
+    "failed_save_preserves_dirty_and_scene_reopen_system_overrides": "PASS"
+  },
+  "input": "xdotool X11 pointer/keyboard and WM_DELETE_WINDOW ClientMessage",
+  "Qt": "6.12.1",
+  "physical_dual_monitor": "NOT RUN",
+  "mixed_dpi": "NOT RUN",
+  "Wayland_Windows_macOS": "NOT RUN",
+  "platform": "xcb",
+  "screens": [
+    {
+      "geometry": [
+        0,
+        0,
+        1800,
+        1000
+      ],
+      "DPR": 1.0
+    }
+  ],
+  "handles": {
+    "Simulation": 2097159,
+    "Entities": 2097174,
+    "Components": 2097176,
+    "Systems": 2097186,
+    "World": 2097228
+  },
+  "last_click": {
+    "target": "QToolButton",
+    "under": "QToolButton",
+    "under_window": "Simworld \u2014 Simulation \u2014 untitled*",
+    "point": [
+      300,
+      33
+    ],
+    "x11": "X=300\nY=33\nSCREEN=0\nWINDOW=2097159"
+  },
+  "last_toolbar": {
+    "name": "stop",
+    "enabled": true,
+    "point": [
+      300,
+      33
+    ]
+  },
+  "date": "2026-12-02 (Asia/Kolkata)",
+  "milestone": "EV2-001\u2013023; 23/100 roadmap steps complete",
+  "baseline_commit": "de0ec2c68255c357b5d1bd15fbb029bc85c34a30",
+  "environment": {
+    "Python": "3.12.3",
+    "NumPy": "2.5.4",
+    "pytest": "9.2.0",
+    "DearPyGui": "2.3.1",
+    "PySide6_Essentials": "6.12.1"
+  },
+  "full_regression": {
+    "command": ".venv/bin/python -m pytest tests --override-ini=addopts= -q --basetemp=out/editor-v2/final-pytest",
+    "display": "Authenticated private Xvfb X11, TCP; xdotool-only client tool PATH",
+    "passed": 1864,
+    "skipped": 0,
+    "seconds": 54.8
+  },
+  "reproduce_native": "xvfb-run -a -s \"-screen 0 1800x1000x24\" .venv/bin/python tests/desktop_native_runner.py out/editor-v2/native-gate",
+  "supporting_tests": [
+    "tests/test_desktop_model.py",
+    "tests/test_desktop_controller.py",
+    "tests/test_desktop_qt.py",
+    "tests/test_desktop_native.py"
+  ],
+  "coverage_limits": [
+    "X11 injection is OS input evidence on one virtual screen, not physical keyboard or monitor hardware testing.",
+    "Stale-draft/full-ID reuse, schema loss/prefab rejection and atomic batch errors are supporting model/widget tests, not all external-input scenarios.",
+    "Reproduction command requires Qt desktop extra, Xvfb, xauth, xdotool and Qt X11 system libraries. A real X11 DISPLAY can run the runner directly."
+  ],
+  "source_sha256": {
+    "simworld/editor/desktop.py": "b13dc58112b0c08fe82654b5c4098eebe2f4911cb3e0a725b2d65140ff90ae78",
+    "simworld/editor/desktop_model.py": "7d9c60a88e6dc8441b41e237e7ea9346f8d5e2ae12c708c9bd4affa338075783",
+    "simworld/editor/gui_qt.py": "dbfb5bb8355398c70cde2510867b651276f3ea3ed3971c71c10187ca3fff563e",
+    "tests/desktop_native_runner.py": "eef4422ba17bac4d791fa8778c2ab29c94f23decda11dcb6e742ac865de11dc6",
+    "tests/test_desktop_native.py": "782ff21e43931d0fdbacc2defc30e714efbedea477b434459c02aa1a6aa14312",
+    "tests/test_desktop_qt.py": "a946a4f4ef0fb0b52358f986f6466665b3ca78cea5e0d01fc7d8bde36a9d9299",
+    "tests/test_desktop_controller.py": "5c244c1220899d35b8f3729465c04dcd11e4c74dc33e107b42f9c4b1b3bc7ab5",
+    "tests/test_desktop_model.py": "9f0469a12c5d1777fa42e71207105da433f37c9e495e08ea477e979dcfbe087f",
+    "pyproject.toml": "fef0299495228142c1e173c9cb67ddeed08ed08160918fda9f175de71b8942e3"
+  }
+}

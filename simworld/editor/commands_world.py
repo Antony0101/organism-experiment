@@ -14,7 +14,7 @@ from .commands import Command, CreateEntity, _alive
 from .errors import EditorError, ValidationError
 from .fields import coerce_value
 
-__all__ = ["Brush", "brush_cells", "PaintLayer", "FillLayerRegion", "DefineLayer", "SetLayerProperty"]
+__all__ = ["Brush", "brush_cells", "PaintLayer", "PaintCells", "FillLayerRegion", "DefineLayer", "SetLayerProperty"]
 __all__ += ["DefineTerrain", "EditTerrain"]
 __all__ += ["SetWorldSetting", "SetResourceValue"]
 __all__ += ["SetModuleEnabled", "SetSystemEnabled", "SetSystemOrder"]
@@ -146,6 +146,48 @@ class PaintLayer(_LayerEdit):
             layer = _layer(world, self.layer)
             cells = brush_cells(self.brush.shape, self.x, self.y, self.brush.radius, layer.width, layer.height)
             self._prepare(world, cells, self.brush.value, self.brush.mode)
+            self._prepared = True
+        self.noop = not len(self.idx)
+        if not self.noop:
+            self._write(world, self.new)
+
+
+class PaintCells(_LayerEdit):
+    """Paint a detached, unique cell set as one atomic sparse history entry.
+
+    Coordinates are strict integer pairs. They must already be clipped to the
+    layer: invalid coordinates reject the entire command before any write. Each
+    cell is visited once, including in Add mode, regardless of duplicate input.
+    """
+
+    def __init__(self, layer, cells, brush, *, label="Paint cells"):
+        self.layer, self.label = layer, label
+        if not isinstance(brush, Brush):
+            raise ValidationError("Painting cells requires a Brush.")
+        self.brush = Brush(**vars(brush))
+        try:
+            detached = deepcopy(list(cells))
+            unique = set()
+            for pair in detached:
+                if isinstance(pair, (str, bytes)):
+                    raise TypeError("cell must be an integer coordinate pair")
+                pair = tuple(pair)
+                if len(pair) != 2 or any(isinstance(value, bool) or not isinstance(value, Integral)
+                                         for value in pair):
+                    raise TypeError("cell must be an integer coordinate pair")
+                unique.add(tuple(int(value) for value in pair))
+        except (TypeError, ValueError, OverflowError) as error:
+            raise ValidationError("Paint cells must be integer coordinate pairs (booleans are not coordinates).") from error
+        self.cells = tuple(sorted(unique, key=lambda cell: (cell[1], cell[0])))
+        self._prepared = False
+
+    def do(self, world):
+        if not self._prepared:
+            layer = _layer(world, self.layer)
+            for cell in self.cells:
+                if not layer.in_bounds(*cell):
+                    raise ValidationError(f"Paint cell {cell} is outside layer {self.layer!r}.")
+            self._prepare(world, self.cells, self.brush.value, self.brush.mode)
             self._prepared = True
         self.noop = not len(self.idx)
         if not self.noop:

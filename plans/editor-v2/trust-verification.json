@@ -1,0 +1,109 @@
+{
+  "batch": "EV2-024\u2013033",
+  "date": "2026-12-02",
+  "result": "PASS",
+  "versions": {
+    "python": "3.12.3",
+    "numpy": "2.5.4",
+    "PySide6": "6.12.1"
+  },
+  "full_suite": {
+    "command": "python3 /tmp/simworld-virtual-display.py .venv/bin/python -m pytest tests --override-ini=addopts= -q --basetemp=out/editor-v2/trust-batch-pytest",
+    "passed": 1925,
+    "skipped": 0,
+    "failed": 0,
+    "seconds": 75.94
+  },
+  "native": {
+    "result": "PASS",
+    "checks": {
+      "five_native_handles_independent_move_one_session": "PASS",
+      "physical_viewport_shared_full_id_selection": "PASS",
+      "physical_instance_edit_cross_window_undo": "PASS",
+      "physical_text_focus_guards_and_window_switch": "PASS",
+      "physical_capture_outside_release_escape_exact_undo": "PASS",
+      "physical_user_type_draft_apply": "PASS",
+      "physical_uncommitted_schema_cell_close_cancel": "PASS",
+      "physical_system_world_forms": "PASS",
+      "wm_auxiliary_close_reopen_same_document": "PASS",
+      "physical_terrain_palette_brush_paint_undo": "PASS",
+      "physical_modes_one_timer_restore_and_wm_close_cancel": "PASS",
+      "wm_each_editor_draft_cancel_before_hide": "PASS",
+      "wm_repeated_closes_one_decision_final_editor_lifetime": "PASS",
+      "failed_save_preserves_dirty_and_scene_reopen_system_overrides": "PASS"
+    },
+    "input": "xdotool X11 pointer/keyboard and WM_DELETE_WINDOW ClientMessage",
+    "Qt": "6.12.1",
+    "physical_dual_monitor": "NOT RUN",
+    "mixed_dpi": "NOT RUN",
+    "Wayland_Windows_macOS": "NOT RUN",
+    "platform": "xcb",
+    "screens": [
+      {
+        "geometry": [
+          0,
+          0,
+          1800,
+          1000
+        ],
+        "DPR": 1.0
+      }
+    ],
+    "handles": {
+      "Simulation": 2097159,
+      "Entities": 2097174,
+      "Components": 2097176,
+      "Systems": 2097186,
+      "World": 2097228
+    },
+    "last_click": {
+      "target": "QPushButton",
+      "under": "QPushButton",
+      "under_window": "Unsaved authored scene",
+      "point": [
+        616,
+        366
+      ],
+      "x11": "X=616\nY=366\nSCREEN=0\nWINDOW=2097303"
+    },
+    "last_toolbar": {
+      "name": "stop",
+      "enabled": true,
+      "point": [
+        300,
+        33
+      ]
+    }
+  },
+  "native_evidence": "out/editor-v2/trust-batch-pytest/test_real_five_window_desktop_0/result.json",
+  "native_screenshot": "../../docs/artifacts/editor-v2-trust-main.png",
+  "non_native_checks": [
+    "Policy decision and detached undo/redo/Play/Stop behavior",
+    "Scene/project save fault injection and writer-process exit",
+    "Interrupted rollback, active writer locking and corrupt journal refusal",
+    "Bundle write faults and real process exits at all five publication boundaries",
+    "Debounce/Preview/Paused/Stop/gesture/transaction/modal/backoff/history invariants using fake clock and Qt timer integration"
+  ],
+  "limits": [
+    "EV2-034\u2013037 recovery discovery, restore, retention and reliability phase gate remain incomplete.",
+    "Recovery storage/scheduler checks are headless/widget evidence, not native input recovery restoration.",
+    "Physical multi-monitor, mixed-DPI, Wayland, Windows and macOS NOT RUN.",
+    "Physical power loss and network filesystem durability NOT RUN.",
+    "Recovery writes are synchronous; large-scene responsiveness not certified.",
+    "Python code, runtime policy state, unsupported resources, drafts and history are not bundled."
+  ],
+  "source_sha256": {
+    "simworld/brains.py": "1a91eaae1bce476f8244cdb2fa0b2bd2c01d52645c3701347669fb6491e9c43a",
+    "simworld/editor/commands.py": "d8bc5d8621e349fd06e8f68c5d1e450fd6c4262ed6b4b85a751e844d465ec464",
+    "simworld/editor/state.py": "3d9bb33670c58b42b7af4ab5ab9b0c9733a1b0486aa39c718334205a245d3443",
+    "simworld/editor/session.py": "c9dc6955c2b76c74117953fe831e46976fcd2d0aa566f0df8e774e53ce260cfc",
+    "simworld/editor/project.py": "ebfe6232bd63839971927ca5e92e540002cf50f2361d50e29c76998dbf1194a2",
+    "simworld/editor/scenes.py": "6f5334057505ac0369c33a01c7cbe2d22657cf4cfaecc098a993653fd52df628",
+    "simworld/editor/schema.py": "240c55e02bfcdd0500652adfe3303c092545b1c18f595afbead25256cd5cb1c2",
+    "simworld/editor/save_transaction.py": "aee14008858cae2b9469c085d642273f447554427787ffcacc6991f319c8c716",
+    "simworld/editor/recovery.py": "683b551e3859d529c24bbf685b9a2717ff80f73273cd2bafe926efc034346321",
+    "simworld/editor/desktop.py": "b13dc58112b0c08fe82654b5c4098eebe2f4911cb3e0a725b2d65140ff90ae78",
+    "simworld/editor/gui_qt.py": "6b89fa01ceb200105840bcb3edaeca5863fc2bbcdbaf52bca2cdf3954cd457b2",
+    "tests/desktop_native_runner.py": "94dbfc7a53c26125aad9f278ad13db38620ee3282765547a324e6c7437cb6f8d"
+  }
+}

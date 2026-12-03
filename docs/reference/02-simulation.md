@@ -336,12 +336,21 @@ visits live entities in store insertion order and submits each decision.
 
 `Brain(kind="random_walk", params={...})` contains serializable configuration
 and a nonserialized `policy` runtime cache. Each default params dictionary is
-independent. `get_policy()` lazily calls `make_policy(kind, **params)` only
-when its cache is `None`. **Changing kind or params does not invalidate an
-existing policy.** Set `configuration.policy = None` for an intentional
-rebuild, or replace the component. Rebuilding discards state such as navigation
-retry timers and delegated policy memory; it is not a neutral read operation.
-Saving and reloading preserves configuration, not the cached policy state.
+independent. `get_policy()` compares the current configuration with a detached
+copy of the configuration used by the cached policy. Changed kind or params,
+including nested parameter edits, invalidate the cache; it then lazily calls
+`make_policy(kind, **params)`. Equal configuration and unrelated field edits
+preserve valid runtime state. Construction and invalidation do not consume the
+world's random generator; decisions can consume it.
+
+A configuration change starts a fresh policy, discarding navigation retry timers
+and delegated policy memory from the previous configuration. Editor undo restores
+the previous configuration and its captured policy state; redo restores the
+edited configuration and state captured at Undo. Play/Stop deep-copies supported
+policies, including custom private state, and rejects uncopyable policies before
+Preview starts. Saving and reloading preserves configuration, not cached policy
+state. See the [policy cache contract](../../plans/editor-v2/policy-cache-contract.md)
+for concrete stateful-policy examples and restoration limits.
 
 `Brain.of("kind", **params)` deep-copies configuration.
 `Brain.of(policy_instance)` deep-copies both its recorded parameters and the
@@ -709,7 +718,8 @@ When extending these services, check the boundary that matters to the change:
 - Use the actual `take`/`add` return value for resource accounting.
 - Synchronize direct Position edits before indexed spatial queries.
 - Use terrain APIs or explicit path invalidation after raw terrain edits.
-- Rebuild a Brain cache intentionally, preserving state when that is required.
+- Change Brain configuration through editor commands when its runtime state must
+  be recoverable through undo/redo.
 - Load the modules that supply desired dynamics; metadata alone is inert.
 - Keep runtime policy state and persistent configuration distinct.
 - Test both rejection and success, plus state/RNG ordering when stochastic.

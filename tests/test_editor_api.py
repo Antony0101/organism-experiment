@@ -6,8 +6,10 @@ import sys
 
 def test_editor_exports_all_implemented_public_names_and_no_future_workflows():
     import simworld.editor as editor
-    from simworld.editor import commands, commands_world, errors, fields, hierarchy, log, schema, state, viewport, inspector, session
-    modules = (commands, commands_world, errors, fields, hierarchy, log, schema, state, viewport, inspector, session)
+    from simworld.editor import (commands, commands_world, commands_authoring, errors,
+                                fields, hierarchy, log, schema, state, viewport, inspector, session)
+    modules = (commands, commands_world, commands_authoring, errors, fields, hierarchy,
+               log, schema, state, viewport, inspector, session)
     expected = {name for module in modules
                 for name in module.__all__}
     assert set(editor.__all__) == expected

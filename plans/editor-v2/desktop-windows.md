@@ -1,6 +1,9 @@
 # Native desktop editor windows
 
-**Proposed design; implementation has not started.** This document refines the
+**EV2-001–063 delivered; later workflows below remain design targets.**
+The [progress log](progress.md) and [native gate](native-verification.json) record
+the first usable frontend and its untested monitor/platform configurations.
+This document refines the
 [Editor v2 roadmap](README.md) around the requested workflow: keep the simulation
 viewport on one monitor and edit entities, components, systems and the world in
 independent desktop windows on other monitors.

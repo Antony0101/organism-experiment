@@ -1,14 +1,48 @@
 # Editor v2: independent desktop editors
 
-**Status: proposed, no implementation started.** Revised 1 December 2026 to
+**Status: EV2-001–063 complete (63/100); next is EV2-064, organized Entities instance editing.** See the
+[progress log](progress.md) for fresh evidence and display limitations.
+The roadmap was revised 1 December 2026 to
 incorporate the user's requirement for **independent desktop windows**, including
 placement on different monitors. This supersedes the earlier panel-first draft.
 
 The [completed 194-step plan](../README.md) remains the implementation history.
-This separate proposal has **100 small, sequential steps, EV2-001–EV2-100, across
-seven phases**. All v2 steps are unstarted; their numbering changed during this
+This follow-up roadmap has **100 small, sequential steps, EV2-001–EV2-100, across
+seven phases**. EV2-064–100 are unstarted; numbering changed during the initial
 proposal revision. Read the [desktop window design](desktop-windows.md) for the
 detailed interactions and ownership rules.
+
+The [shared workflow contract](workflow-contract.md) fixes the window, draft,
+history, mode and close behavior for the native implementation. The current user
+batch is EV2-054–063, implemented and verified separately in sequence.
+
+Launch with `.venv/bin/python -m simworld.editor.desktop`; open the four editors
+from **Window**. Installation and controls are in the [project README](../../README.md#independent-desktop-editor-windows).
+The foundation [verification snapshot](native-verification.json) records 12 X11 workflow
+checks and the full 1,864-test suite with no skips. See the [window captures](../../docs/artifacts/editor-v2-native.png).
+Physical dual-monitor/mixed-DPI and Wayland/Windows/macOS remain NOT RUN.
+
+The reliability milestone is complete: [policy cache correctness](policy-cache-contract.md),
+[recoverable multi-file saves](save-protocol.md), native close barriers and
+[edit recovery](recovery-format.md) include startup discovery, explicit
+Restore/Dismiss/Keep and conservative retention. The dated
+[reliability gate](reliability-verification.json) reports **1,965 passed, zero
+skips**, including **18 native workflow checks**. Workspace steps 038–043 add
+Welcome/Recent projects, a validated creation wizard, portable scene plugin
+references, toolkit and typed-path pickers, compact shared identity and a project
+browser. The dated [038–043 batch record](workspace-verification.json) preserves
+those checks. The [workspace phase gate](workspace-phase-verification.json)
+passed **2,097 tests, zero skips**, including eight real picker/create/save/move/
+open workflow groups alongside eighteen reliability groups. Shared action search,
+section splitters, persisted layouts, Build/Inspect/Code presets and explicit
+mode explanations are implemented. Authoring steps 049–063 add contextual tools,
+brush/prefab ghosts, sampling, rectangle/line/region tools, box selection,
+group moves/snapping, guided creation, prefab batches and seeded terrain
+preview/Apply. The dated [044–053 record](authoring-batch-verification.json)
+retains its painting evidence. The [EV2-063 phase gate](authoring-phase-verification.json)
+passed **2,640 tests, zero skips, in 200.77s**, including **50 native Qt groups**
+(17 new direct-authoring groups). Six inspected captures and current source
+hashes are recorded separately from earlier snapshots. There are 37 steps left.
 
 ## The requested experience
 
@@ -31,30 +65,29 @@ missing displays and platform placement restrictions.
 Each editor is a genuine top-level desktop window. Internal Dear PyGui windows,
 tabs, screenshots or separate application copies do not satisfy this requirement.
 
-## Frontend recommendation
+## Frontend decision
 
-Prototype **PySide6 / Qt Widgets** first. Qt documents top-level windows and
-cancelable close events, which fit the requested workflow. These are feasibility
-inputs, not claims that this repository already implements the native editor.
+The [host decision](host-decision.md) selects **PySide6 / Qt Widgets** after the
+native prototype and implementation gate. Qt top-level windows and cancelable
+close events underpin the implemented native workflow.
 [Qt main windows](https://doc.qt.io/qtforpython-6/PySide6/QtWidgets/QMainWindow.html),
 [Qt close events](https://doc.qt.io/qtforpython-6/PySide6/QtGui/QCloseEvent.html).
 
-The current app creates one Dear PyGui context and one OS viewport. Dear PyGui
+The retained DPG app creates one Dear PyGui context and one OS viewport. Dear PyGui
 distinguishes that viewport from its internal windows; adding four `dpg.window`
 containers alone would not deliver the requested desktop layout.
 [Dear PyGui viewport documentation](https://dearpygui.readthedocs.io/en/latest/documentation/viewport.html).
 
-Reuse the engine, `EditorSession`, validated commands, history, schemas, scene
-formats and existing viewport renderer. Introduce an optional native frontend,
-not a second simulation implementation. Use one GUI owner thread and one bounded
-simulation-advance timer across all windows. Qt's GUI classes belong on its main
+The native frontend reuses the engine, `EditorSession`, validated commands,
+history, schemas, scene formats and existing viewport renderer. One GUI owner
+thread and one bounded simulation-advance timer serve all windows.
+Qt's GUI classes belong on its main
 thread. [Qt threading documentation](https://doc.qt.io/qt-6/threads-qobject.html).
 
-Prove native handles, RGB presentation, text/focus, close/cancel and available
-monitor/DPI configurations before choosing dependencies or expanding widgets.
-Keep the existing DPG launcher usable during transition. A failed prototype
-requires a revised host decision, not a silent substitution of internal panels.
-No toolkit has been installed or runtime code changed by this planning task.
+Native handles, RGBA presentation, X11 keyboard/pointer input and close/cancel
+passed the foundation gate. Monitor/platform limits are recorded separately.
+The DPG launcher remains available during transition; core installation remains
+NumPy-only, with Qt supplied by the optional `desktop` extra.
 
 ## Delivery priorities
 
@@ -152,5 +185,5 @@ requirement, so a frontend migration is a planned decision rather than excluded.
 - [Viewport/rendering services](../../simworld/editor/viewport.py).
 - [Snapshot and runtime-cache behavior](../../simworld/editor/state.py).
 
-This revision changes planning documents only. No native frontend, v2 feature or
-engine fix has been implemented, and no original completed step is reopened.
+The baseline step records existing behavior and tooling; native frontend code
+has not yet been implemented. No original completed step is reopened.

@@ -14,4 +14,8 @@ out/editor-capture/*
 !out/editor-capture/editor_verification.json
 !out/editor-capture/editor_verification.txt
 .sim_sandbox/
+.simworld-save.lock
+.simworld-save-journal/
+.simworld-save-complete-*/
+.simworld-write-*.tmp
 

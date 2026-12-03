@@ -164,8 +164,13 @@ assert world.get(entity, Position) == Position(4.5, 1.5)
 assert world.get(entity, Brain).get_policy().state == "arrived"
 ```
 
-The policy cache is runtime state. Changing Brain.kind or params does not rebuild
-an existing policy; assign policy = None when an explicit rebuild is intended.
+The policy cache is runtime state. Changing `Brain.kind` or `Brain.params`
+invalidates it, and the next decision constructs a policy for the new
+configuration. Direct and nested parameter edits are checked by `get_policy()`;
+editor field commands invalidate immediately. Equal configuration and unrelated
+field edits preserve a valid cache, including navigation retry state. Undo/redo
+restore captured configuration and policy state. Disk saves preserve only the
+configuration; reopening starts a fresh navigation policy.
 
 ## Independent correctness evidence
 

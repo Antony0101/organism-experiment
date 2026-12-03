@@ -226,17 +226,19 @@ class SchemaStore:
         return self
 
     def load_dir(self, folder):
+        from .save_transaction import read_guard
         try:
-            items = [json.loads(path.read_text(encoding="utf-8")) for path in sorted(Path(folder).glob("*.json"))]
+            with read_guard(folder, directory=True):
+                items = [json.loads(path.read_text(encoding="utf-8")) for path in sorted(Path(folder).glob("*.json"))]
+                return self.load_list(items)
         except (OSError, ValueError) as exc:
             raise SchemaError(f"Cannot load schema directory: {exc}") from exc
-        return self.load_list(items)
 
-    def save_dir(self, folder):
-        folder = Path(folder)
-        folder.mkdir(parents=True, exist_ok=True)
-        for schema in self.schemas.values():
-            (folder / f"{schema.name}.json").write_text(schema.to_json() + "\n", encoding="utf-8")
+    def save_payloads(self, folder):
+        """Prepare schema writes/deletions without changing any destination."""
+        folder = Path(folder).resolve()
+        changes = {folder / f"{schema.name}.json": (schema.to_json() + "\n").encode("utf-8")
+                   for schema in self.schemas.values()}
         for path in folder.glob("*.json"):
             if path.stem not in self.schemas:
                 try:
@@ -244,7 +246,13 @@ class SchemaStore:
                 except (OSError, ValueError):
                     continue
                 if isinstance(data, dict) and data.get("format") == SCHEMA_FORMAT and data.get("name") == path.stem:
-                    path.unlink()
+                    changes[path] = None
+        return changes
+
+    def save_dir(self, folder):
+        from .save_transaction import read_guard, commit
+        with read_guard(folder, directory=True) as root:
+            commit(root, self.save_payloads(folder))
 
 
 def _migrate(comp, info):

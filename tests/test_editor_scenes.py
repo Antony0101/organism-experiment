@@ -179,6 +179,7 @@ def test_failed_scene_replace_preserves_previous_scene_and_sidecar(tmp_path, mon
     sidecar = tmp_path / "main.layers.npz"
     before_scene, before_npz = path.read_bytes(), sidecar.read_bytes()
     world.layers["heat"].fill(9)
+    world.resources['changed'] = True  # Force JSON replacement as well as NPZ.
     real_replace = scenes.os.replace
     def fail_final_scene(source, target):
         if scenes.Path(target) == path:

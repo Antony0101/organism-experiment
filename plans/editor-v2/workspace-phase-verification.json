@@ -1,0 +1,288 @@
+{
+  "milestone": "EV2-048 workspace acceptance",
+  "date": "2026-12-02",
+  "result": "PASS",
+  "full_suite": {
+    "passed": 2097,
+    "failed": 0,
+    "skipped": 0,
+    "seconds": 150.41,
+    "command": "python3 /tmp/simworld-virtual-display.py .venv/bin/python -m pytest tests --override-ini=addopts= -q --basetemp=out/editor-v2/workspace-phase048-final"
+  },
+  "workspace_native": {
+    "result": "PASS",
+    "checks": {
+      "physical_project_folder_picker": "PASS",
+      "physical_world_wizard_preserves_project": "PASS",
+      "physical_save_as_picker_shared_five_window_identity": "PASS",
+      "physical_moved_project_reopen_without_original_path": "PASS",
+      "physical_plugin_execution_and_shared_mode_restore": "PASS",
+      "physical_reload_executes_moved_plugin_source": "PASS",
+      "physical_picker_replacement_cancel_preserves_raw_draft_and_document": "PASS",
+      "physical_scene_picker_cancel_preserves_document": "PASS"
+    },
+    "input": "xdotool X11 pointer and keyboard; actual unmodified QFileDialog",
+    "Qt": "6.12.1",
+    "fixture_setup": [
+      "ProjectManager.create(empty project folder)",
+      "write trusted project plugin",
+      "rename project directory",
+      "edit moved plugin source"
+    ],
+    "physical_dual_monitor": "NOT RUN",
+    "mixed_dpi": "NOT RUN",
+    "other_operating_systems": "NOT RUN",
+    "platform": "xcb",
+    "screens": [
+      {
+        "width": 1800,
+        "height": 1000,
+        "DPR": 1.0
+      }
+    ],
+    "last_modal": {
+      "class": "QFileDialog",
+      "title": "Open scene or world",
+      "step": 0
+    },
+    "pickers": [
+      {
+        "caption": "Open project folder containing project.json",
+        "path": "/home/caspa/projects/personal/organism_experiment/out/editor-v2/workspace-phase048-final/test_real_project_workspace_wo0/original-project",
+        "mode": "Directory",
+        "filters": [
+          "All Files (*)"
+        ]
+      },
+      {
+        "caption": "Save authored scene as",
+        "path": "/home/caspa/projects/personal/organism_experiment/out/editor-v2/workspace-phase048-final/test_real_project_workspace_wo0/original-project/scenes/workspace.scene.json",
+        "mode": "AnyFile",
+        "filters": [
+          "Scene (*.scene.json *.scene.json.gz)",
+          "JSON world (*.json *.json.gz)"
+        ]
+      },
+      {
+        "caption": "Open project folder containing project.json",
+        "path": "/home/caspa/projects/personal/organism_experiment/out/editor-v2/workspace-phase048-final/test_real_project_workspace_wo0/moved-project",
+        "mode": "Directory",
+        "filters": [
+          "All Files (*)"
+        ]
+      },
+      {
+        "caption": "Open scene or world",
+        "path": "/home/caspa/projects/personal/organism_experiment/out/editor-v2/workspace-phase048-final/test_real_project_workspace_wo0/moved-project/scenes/workspace.scene.json",
+        "mode": "ExistingFile",
+        "filters": [
+          "Scene/world (*.json *.json.gz)",
+          "All files (*)"
+        ]
+      }
+    ],
+    "identity_states": [
+      {
+        "scene": "/home/caspa/projects/personal/organism_experiment/out/editor-v2/workspace-phase048-final/test_real_project_workspace_wo0/original-project/scenes/workspace.scene.json",
+        "project": "/home/caspa/projects/personal/organism_experiment/out/editor-v2/workspace-phase048-final/test_real_project_workspace_wo0/original-project",
+        "mode": "edit",
+        "titles": {
+          "Simulation": "Simworld \u2014 Simulation \u2014 workspace - Native workspace \u2014 Edit",
+          "Entities": "Simworld \u2014 Entities \u2014 workspace - Native workspace \u2014 Edit",
+          "Components": "Simworld \u2014 Components \u2014 workspace - Native workspace \u2014 Edit",
+          "Systems": "Simworld \u2014 Systems \u2014 workspace - Native workspace \u2014 Edit",
+          "World": "Simworld \u2014 World \u2014 workspace - Native workspace \u2014 Edit"
+        }
+      },
+      {
+        "scene": "/home/caspa/projects/personal/organism_experiment/out/editor-v2/workspace-phase048-final/test_real_project_workspace_wo0/moved-project/scenes/workspace.scene.json",
+        "project": "/home/caspa/projects/personal/organism_experiment/out/editor-v2/workspace-phase048-final/test_real_project_workspace_wo0/moved-project",
+        "mode": "edit",
+        "titles": {
+          "Simulation": "Simworld \u2014 Simulation \u2014 workspace - Native workspace \u2014 Edit",
+          "Entities": "Simworld \u2014 Entities \u2014 workspace - Native workspace \u2014 Edit",
+          "Components": "Simworld \u2014 Components \u2014 workspace - Native workspace \u2014 Edit",
+          "Systems": "Simworld \u2014 Systems \u2014 workspace - Native workspace \u2014 Edit",
+          "World": "Simworld \u2014 World \u2014 workspace - Native workspace \u2014 Edit"
+        }
+      },
+      {
+        "scene": "/home/caspa/projects/personal/organism_experiment/out/editor-v2/workspace-phase048-final/test_real_project_workspace_wo0/moved-project/scenes/workspace.scene.json",
+        "project": "/home/caspa/projects/personal/organism_experiment/out/editor-v2/workspace-phase048-final/test_real_project_workspace_wo0/moved-project",
+        "mode": "paused",
+        "titles": {
+          "Simulation": "Simworld \u2014 Simulation \u2014 workspace - Native workspace \u2014 Paused preview",
+          "Entities": "Simworld \u2014 Entities \u2014 workspace - Native workspace \u2014 Paused preview",
+          "Components": "Simworld \u2014 Components \u2014 workspace - Native workspace \u2014 Paused preview",
+          "Systems": "Simworld \u2014 Systems \u2014 workspace - Native workspace \u2014 Paused preview",
+          "World": "Simworld \u2014 World \u2014 workspace - Native workspace \u2014 Paused preview"
+        }
+      },
+      {
+        "scene": "/home/caspa/projects/personal/organism_experiment/out/editor-v2/workspace-phase048-final/test_real_project_workspace_wo0/moved-project/scenes/workspace.scene.json",
+        "project": "/home/caspa/projects/personal/organism_experiment/out/editor-v2/workspace-phase048-final/test_real_project_workspace_wo0/moved-project",
+        "mode": "edit",
+        "titles": {
+          "Simulation": "Simworld \u2014 Simulation \u2014 workspace - Native workspace \u2014 Edit",
+          "Entities": "Simworld \u2014 Entities \u2014 workspace - Native workspace \u2014 Edit",
+          "Components": "Simworld \u2014 Components \u2014 workspace - Native workspace \u2014 Edit",
+          "Systems": "Simworld \u2014 Systems \u2014 workspace - Native workspace \u2014 Edit",
+          "World": "Simworld \u2014 World \u2014 workspace - Native workspace \u2014 Edit"
+        }
+      },
+      {
+        "scene": "/home/caspa/projects/personal/organism_experiment/out/editor-v2/workspace-phase048-final/test_real_project_workspace_wo0/moved-project/scenes/workspace.scene.json",
+        "project": "/home/caspa/projects/personal/organism_experiment/out/editor-v2/workspace-phase048-final/test_real_project_workspace_wo0/moved-project",
+        "mode": "edit",
+        "titles": {
+          "Simulation": "Simworld \u2014 Simulation \u2014 workspace* - Native workspace \u2014 Edit",
+          "Entities": "Simworld \u2014 Entities \u2014 workspace* - Native workspace \u2014 Edit",
+          "Components": "Simworld \u2014 Components \u2014 workspace* - Native workspace \u2014 Edit",
+          "Systems": "Simworld \u2014 Systems \u2014 workspace* - Native workspace \u2014 Edit",
+          "World": "Simworld \u2014 World \u2014 workspace* - Native workspace \u2014 Edit"
+        }
+      },
+      {
+        "scene": "/home/caspa/projects/personal/organism_experiment/out/editor-v2/workspace-phase048-final/test_real_project_workspace_wo0/moved-project/scenes/workspace.scene.json",
+        "project": "/home/caspa/projects/personal/organism_experiment/out/editor-v2/workspace-phase048-final/test_real_project_workspace_wo0/moved-project",
+        "mode": "edit",
+        "titles": {
+          "Simulation": "Simworld \u2014 Simulation \u2014 workspace* - Native workspace \u2014 Edit",
+          "Entities": "Simworld \u2014 Entities \u2014 workspace* - Native workspace \u2014 Edit",
+          "Components": "Simworld \u2014 Components \u2014 workspace* - Native workspace \u2014 Edit",
+          "Systems": "Simworld \u2014 Systems \u2014 workspace* - Native workspace \u2014 Edit",
+          "World": "Simworld \u2014 World \u2014 workspace* - Native workspace \u2014 Edit"
+        }
+      }
+    ]
+  },
+  "reliability_native": {
+    "result": "PASS",
+    "checks": {
+      "five_native_handles_independent_move_one_session": "PASS",
+      "physical_viewport_shared_full_id_selection": "PASS",
+      "physical_instance_edit_cross_window_undo": "PASS",
+      "physical_text_focus_guards_and_window_switch": "PASS",
+      "physical_capture_outside_release_escape_exact_undo": "PASS",
+      "physical_user_type_draft_apply": "PASS",
+      "physical_uncommitted_schema_cell_close_cancel": "PASS",
+      "physical_system_world_forms": "PASS",
+      "wm_auxiliary_close_reopen_same_document": "PASS",
+      "physical_terrain_palette_brush_paint_undo": "PASS",
+      "physical_modes_one_timer_restore_and_wm_close_cancel": "PASS",
+      "wm_each_editor_draft_cancel_before_hide": "PASS",
+      "wm_repeated_closes_one_decision_final_editor_lifetime": "PASS",
+      "failed_save_preserves_dirty_and_scene_reopen_system_overrides": "PASS",
+      "physical_brain_configuration_decision_undo_redo": "PASS",
+      "physical_repeated_step_stop_stateful_policy_rng_order": "PASS",
+      "physical_failed_save_preserves_authored_scene": "PASS",
+      "physical_interrupted_recovery_keep_dismiss_restore_shared_identity": "PASS"
+    },
+    "input": "xdotool X11 pointer/keyboard and WM_DELETE_WINDOW ClientMessage",
+    "Qt": "6.12.1",
+    "physical_dual_monitor": "NOT RUN",
+    "mixed_dpi": "NOT RUN",
+    "Wayland_Windows_macOS": "NOT RUN",
+    "platform": "xcb",
+    "screens": [
+      {
+        "geometry": [
+          0,
+          0,
+          1800,
+          1000
+        ],
+        "DPR": 1.0
+      }
+    ],
+    "handles": {
+      "Simulation": 4194311,
+      "Entities": 4194326,
+      "Components": 4194328,
+      "Systems": 4194338,
+      "World": 4194380
+    },
+    "last_click": {
+      "target": "QPushButton",
+      "under": "QPushButton",
+      "under_window": "Unsaved authored scene",
+      "point": [
+        530,
+        366
+      ],
+      "x11": "X=530\nY=366\nSCREEN=0\nWINDOW=4194513"
+    },
+    "last_toolbar": {
+      "name": "stop",
+      "enabled": true,
+      "point": [
+        311,
+        64
+      ]
+    },
+    "interrupted_writer": {
+      "exit_code": 73,
+      "boundary": "member.layers.npz",
+      "restored_version": 11
+    }
+  },
+  "source_sha256": {
+    "docs/artifacts/editor-v2-phase048-entities.png": "9fa0d073cb00843073655305632712afc0f760b06e172e482e87e7090d8dd359",
+    "docs/artifacts/editor-v2-phase048-picker-2.png": "a8ee2ab9e785e4419394095cae9c0b1f231d31616287eacad68589e9319fb12e",
+    "docs/artifacts/editor-v2-phase048-simulation.png": "6ce80bc99018a9428bb5bfd033757f4feb86dc90c923c39850ca83148b615ace",
+    "simworld/editor/__init__.py": "648dca721577e9fd2d5e6d52cdadee4e661d92370db956b17ff7cb8934ffc9da",
+    "simworld/editor/__main__.py": "c06e077b8e25e7acff96e92ad405c3de307ae6f60ed81befc29c8615e9cd823f",
+    "simworld/editor/commands.py": "d8bc5d8621e349fd06e8f68c5d1e450fd6c4262ed6b4b85a751e844d465ec464",
+    "simworld/editor/commands_world.py": "85d8fd5f78e733daff169f1bf58ddfd0e65305fdbb086c66c18793e6e1aba1b2",
+    "simworld/editor/desktop.py": "b13dc58112b0c08fe82654b5c4098eebe2f4911cb3e0a725b2d65140ff90ae78",
+    "simworld/editor/desktop_model.py": "88a609b8d2e95b59f9b450c966b9b2617cd5c8494a9c5ff8235947cabfdabcb4",
+    "simworld/editor/documents.py": "89ec664e0ca89c014d71a50beac9f3b9a505ef3e2eb1fcefd521745e62cd007e",
+    "simworld/editor/editor_actions.py": "1571c58c43c4093c6dab7b9ff6890e222fe14dc8594ff2f83ffc90e75b6773c9",
+    "simworld/editor/errors.py": "bb2cbd78b254de010ea026298d906176c6a6d8893c4b8b5ccfcb8c6270550316",
+    "simworld/editor/fields.py": "2356052f8fae859ffafdd00974db93cbdb4cc2c450b9225d7cfefcdfbb4eaee5",
+    "simworld/editor/gui_action_search.py": "5b33a12c3c6505ebed4b2d570294b4abfa79f9e3a5903ba2c940fbd52f460de3",
+    "simworld/editor/gui_dpg.py": "0f654ce0c167a447eeab671dd2c109ff2fc7005395885b7db0faf9b226ed4139",
+    "simworld/editor/gui_model.py": "d53d2f169f1e0d821a917b99ab1c2a384b810cdd8438db5518ab8d0f2e708e93",
+    "simworld/editor/gui_panels.py": "f3e503d153e5ae1f4a5224398d49558be88f86dd1f9ed991754a621c57cbb8c2",
+    "simworld/editor/gui_project_browser.py": "5261195b27117c49ca92ff4d5db872ebd71b9bbd71899f66569b1ed8492ddaed",
+    "simworld/editor/gui_qt.py": "f7224a63a5c5d88ec21e241919c197785c02bf64577005c4d650d3230a1e1a8c",
+    "simworld/editor/gui_recovery.py": "e2efa54bd631dc7b61301eacbb56eb2186f6e4c2142e57937ca00f9e53116b65",
+    "simworld/editor/gui_workspace.py": "cf67aade40056d85b3d6279eb32bc1045def38ab8fc105b6cdc696be57de219b",
+    "simworld/editor/hierarchy.py": "e05c10daf4b0463b0db136416c85b653cdcabf08557be2cbf477abc19bca3815",
+    "simworld/editor/inspector.py": "64b24564558acb02c27bfe96ff6214b88c239404f5609162cfe9bc01eebc7e5f",
+    "simworld/editor/log.py": "421fd9fabbc8aef4af81a790066e547090b5aea98b319f3d6217f75a6fcea9d4",
+    "simworld/editor/project.py": "ebfe6232bd63839971927ca5e92e540002cf50f2361d50e29c76998dbf1194a2",
+    "simworld/editor/project_browser.py": "204282d2177f3102b53bd87c0f4b20c70f4411bc69661c22ac6943a2b9b89d4e",
+    "simworld/editor/recovery.py": "f9cacb9a0e9fbb7134083d112751bf69d2b5a40408575d96d4ae49ecb8d1b38a",
+    "simworld/editor/recovery_retention.py": "83b47b15ebabfa59ca12aafdf66028999fdf2bc84e6010fe2ff55031fcf6f114",
+    "simworld/editor/save_transaction.py": "aee14008858cae2b9469c085d642273f447554427787ffcacc6991f319c8c716",
+    "simworld/editor/scenes.py": "3fa431d4d3415ef8956f90e327593a07477ecbe65f76ecd171d2f04fd85ea627",
+    "simworld/editor/schema.py": "240c55e02bfcdd0500652adfe3303c092545b1c18f595afbead25256cd5cb1c2",
+    "simworld/editor/session.py": "ba5260f99bf8401bbf4b585c7b1ab0580f7a3035594b67f83d7839006cd75ae1",
+    "simworld/editor/state.py": "3d9bb33670c58b42b7af4ab5ab9b0c9733a1b0486aa39c718334205a245d3443",
+    "simworld/editor/viewport.py": "dfa2fe0c756102008ac15bfa61ffda8e9dba26505aaf5ffb4cd7f415d5a8ceba",
+    "tests/desktop_native_runner.py": "f24dda12c78e36d0ddd58a707e72c499170d1c9ab50fdc08e46156e14c946a20",
+    "tests/test_desktop_controller.py": "5c244c1220899d35b8f3729465c04dcd11e4c74dc33e107b42f9c4b1b3bc7ab5",
+    "tests/test_desktop_file_workflows.py": "df4e55ef29fc01bc63c712d3016052b9f1593c2b9834bc7fcfee1db01b1077c6",
+    "tests/test_desktop_layouts.py": "1ef71cdf60cde07421b6850d06e767fdbc9008291b93845d2b664af09b6b2d45",
+    "tests/test_desktop_model.py": "9f0469a12c5d1777fa42e71207105da433f37c9e495e08ea477e979dcfbe087f",
+    "tests/test_desktop_modes.py": "e15807c2445f5601aea1892e13be1e1c22df6266bdd98cc2f7c499fdf776616d",
+    "tests/test_desktop_native.py": "610462571d6b57b5d31915dc79ad836119d74e8c532fc6d95457230a6c234201",
+    "tests/test_desktop_qt.py": "9b040d1962d271fc152ebdb757957433378af1f6228bc957cc1b4f55f251940d",
+    "tests/test_desktop_welcome.py": "6f6ee99362822d7d14769e72edda43d70b9691b7efdc9a5160e1c29cae6bc43d",
+    "tests/test_editor_actions.py": "197736f6309a220f33da0b6a4a1115e26fb5dae5a870780244d5c0d5b7e17c16",
+    "tests/test_workspace_native.py": "2e79011f1d7ac505f6a0039f5c00aa8682c09c9ba44db6e4942d31594b234fd0",
+    "tests/test_workspace_presets.py": "6dab94d4ec2bdaae371f4596448c63c1c8efd147fef21ca62db035877fd72f13",
+    "tests/workspace_native_runner.py": "04a86e609ea8d3507c44671c921274fd182f1c18a9ef7cd3fc11eb8ec9806f99"
+  },
+  "attempts": [
+    "Real picker attempt1 found stale disabled menu actions after modal Save; fixed availability refresh on modal exit.",
+    "Added regression for error feedback erased by that refresh; preserved last_error after refresh.",
+    "Pre-fix whole-suite snapshot:2093 passed in138.28s; final gate includes subsequent fixes and four new regression cases."
+  ],
+  "limits": [
+    "Project folder creation is a headless fixture; actual GUI creates worlds inside an opened project, not project folders.",
+    "Physical multi-monitor/mixed-DPI, Wayland, Windows and macOS NOT RUN.",
+    "Qt source setup may execute during validation and again after overlapping Save/Open; external effects are outside rollback."
+  ]
+}

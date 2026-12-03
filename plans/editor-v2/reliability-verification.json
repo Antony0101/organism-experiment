@@ -1,0 +1,110 @@
+{
+  "milestone": "EV2-037 reliability",
+  "date": "2026-12-02",
+  "result": "PASS",
+  "versions": {
+    "python": "3.12.3",
+    "numpy": "2.5.4",
+    "PySide6": "6.12.1"
+  },
+  "full_suite": {
+    "passed": 1965,
+    "skipped": 0,
+    "failed": 0,
+    "seconds": 92.66,
+    "command": "python3 /tmp/simworld-virtual-display.py .venv/bin/python -m pytest tests --override-ini=addopts= -q --basetemp=out/editor-v2/reliability-pytest"
+  },
+  "native": {
+    "result": "PASS",
+    "checks": {
+      "five_native_handles_independent_move_one_session": "PASS",
+      "physical_viewport_shared_full_id_selection": "PASS",
+      "physical_instance_edit_cross_window_undo": "PASS",
+      "physical_text_focus_guards_and_window_switch": "PASS",
+      "physical_capture_outside_release_escape_exact_undo": "PASS",
+      "physical_user_type_draft_apply": "PASS",
+      "physical_uncommitted_schema_cell_close_cancel": "PASS",
+      "physical_system_world_forms": "PASS",
+      "wm_auxiliary_close_reopen_same_document": "PASS",
+      "physical_terrain_palette_brush_paint_undo": "PASS",
+      "physical_modes_one_timer_restore_and_wm_close_cancel": "PASS",
+      "wm_each_editor_draft_cancel_before_hide": "PASS",
+      "wm_repeated_closes_one_decision_final_editor_lifetime": "PASS",
+      "failed_save_preserves_dirty_and_scene_reopen_system_overrides": "PASS",
+      "physical_brain_configuration_decision_undo_redo": "PASS",
+      "physical_repeated_step_stop_stateful_policy_rng_order": "PASS",
+      "physical_failed_save_preserves_authored_scene": "PASS",
+      "physical_interrupted_recovery_keep_dismiss_restore_shared_identity": "PASS"
+    },
+    "input": "xdotool X11 pointer/keyboard and WM_DELETE_WINDOW ClientMessage",
+    "Qt": "6.12.1",
+    "physical_dual_monitor": "NOT RUN",
+    "mixed_dpi": "NOT RUN",
+    "Wayland_Windows_macOS": "NOT RUN",
+    "platform": "xcb",
+    "screens": [
+      {
+        "geometry": [
+          0,
+          0,
+          1800,
+          1000
+        ],
+        "DPR": 1.0
+      }
+    ],
+    "handles": {
+      "Simulation": 2097159,
+      "Entities": 2097174,
+      "Components": 2097176,
+      "Systems": 2097186,
+      "World": 2097228
+    },
+    "last_click": {
+      "target": "QPushButton",
+      "under": "QPushButton",
+      "under_window": "Unsaved authored scene",
+      "point": [
+        1430,
+        366
+      ],
+      "x11": "X=1430\nY=366\nSCREEN=0\nWINDOW=2097353"
+    },
+    "last_toolbar": {
+      "name": "stop",
+      "enabled": true,
+      "point": [
+        300,
+        33
+      ]
+    },
+    "interrupted_writer": {
+      "exit_code": 73,
+      "boundary": "member.layers.npz",
+      "restored_version": 11
+    }
+  },
+  "source_sha256": {
+    "simworld/editor/documents.py": "f342381c0ea265ee3af0c2a0214b6d5107584121127e5441ff2627ae584687f9",
+    "simworld/editor/recovery.py": "2c053792082ac35c7a4fdef2a940966b6cd41c2a63ca8080734e1cb4f71fa409",
+    "simworld/editor/recovery_retention.py": "83b47b15ebabfa59ca12aafdf66028999fdf2bc84e6010fe2ff55031fcf6f114",
+    "simworld/editor/gui_recovery.py": "416303b677eb32515ff4efee7e8f45152dd025abfe24d8ccb20cac0f677734c5",
+    "simworld/editor/session.py": "d4c15c1f53e91d1fc5aee1c4ccaa05710b4bd7081b97febf3e22b4fefd91cf7a",
+    "simworld/editor/gui_qt.py": "81c8ad286df384db2e1362f66c1284813a8956daf643671705251c370e83d2a5",
+    "simworld/brains.py": "1a91eaae1bce476f8244cdb2fa0b2bd2c01d52645c3701347669fb6491e9c43a",
+    "tests/desktop_native_runner.py": "f24dda12c78e36d0ddd58a707e72c499170d1c9ab50fdc08e46156e14c946a20",
+    "tests/test_desktop_native.py": "610462571d6b57b5d31915dc79ad836119d74e8c532fc6d95457230a6c234201"
+  },
+  "attempts": [
+    "First run retained text focus before scene Undo; corrected physical tree selection.",
+    "Second run reached17checks; fixed modal-input test timing by polling for the actual decision.",
+    "Final standalone18checksPASS; complete suite independently passed native gate."
+  ],
+  "limits": [
+    "Physical multi-monitor/mixed-DPI, Wayland/Windows/macOS NOT RUN.",
+    "Physical power loss/network filesystem guarantees NOT RUN.",
+    "External Python side effects and unsupported runtime/resource state remain outside recovery guarantees.",
+    "Large scenes use synchronous recovery writes.",
+    "Catalog columns and long status text need compact layout follow-up in workspace work."
+  ]
+}

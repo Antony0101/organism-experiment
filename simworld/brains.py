@@ -72,10 +72,18 @@ class Brain:
     kind: str = "random_walk"
     params: dict = prop(default_factory=dict)
     policy: t.Any = prop(None, serialize=False, init=False)
+    _policy_configuration: t.Any = prop(None, serialize=False, init=False)
 
     def get_policy(self) -> Policy:
+        configuration = (self.kind, self.params)
+        if self.policy is not None:
+            stamp = self._policy_configuration
+            previous = stamp[1] if stamp is not None and stamp[0] is self.policy else configuration
+            if not _same_configuration(previous, configuration):
+                self.policy = None
         if self.policy is None:
             self.policy = make_policy(self.kind, **self.params)
+        self._policy_configuration = (self.policy, _configuration_copy(configuration))
         return self.policy
 
     def _check_serializable(self):
@@ -96,11 +104,42 @@ class Brain:
                 raise ConfigError("A Policy instance is already configured; pass a kind to override parameters.")
             result = cls(kind.name, deepcopy(kind.params))
             result.policy = deepcopy(kind)
+            result._policy_configuration = (result.policy, _configuration_copy((result.kind, result.params)))
             return result
         if callable(kind):
             registered = next((name for name, fn in BRAIN_FUNCTIONS.items() if fn is kind), None)
             return cls("callable", {**deepcopy(params), "fn": registered if registered is not None else kind})
         raise ConfigError("Brain.of expects a policy kind, Policy instance or decision function.")
+
+
+def _same_configuration(a, b):
+    """Compare detached parameters without ambiguous ndarray truth values."""
+    if isinstance(a, dict) and isinstance(b, dict):
+        return a.keys() == b.keys() and all(_same_configuration(a[k], b[k]) for k in a)
+    if isinstance(a, (list, tuple)) and isinstance(b, (list, tuple)):
+        return type(a) is type(b) and len(a) == len(b) and all(map(_same_configuration, a, b))
+    if isinstance(a, np.ndarray) or isinstance(b, np.ndarray):
+        return np.array_equal(a, b)
+    return type(a) is type(b) and bool(a == b)
+
+
+def _configuration_copy(value):
+    """Detach editable containers; retain opaque runtime parameter identities.
+
+    Callable objects can own locks or other uncopyable runtime state. Ordinary
+    decisions must not deep-copy those objects; Preview still checks deepcopy
+    support when capturing the complete world. Opaque internals are not editable
+    configuration: replace the object to change that parameter.
+    """
+    if isinstance(value, dict):
+        return {k: _configuration_copy(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [_configuration_copy(v) for v in value]
+    if isinstance(value, tuple):
+        return tuple(_configuration_copy(v) for v in value)
+    if isinstance(value, np.ndarray):
+        return value.copy()
+    return value
 
 
 @brain("random_walk")

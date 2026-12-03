@@ -14,6 +14,7 @@ from .errors import ProjectError
 from .scenes import SCENE_SUFFIX
 from ..errors import SimWorldError
 from ..world import World
+from .save_transaction import read_guard
 
 PROJECT_FORMAT = "simworld-project"
 PROJECT_VERSION = 1
@@ -115,7 +116,8 @@ class ProjectManager:
     def open(cls, root):
         root = Path(root).resolve()
         try:
-            meta = json.loads((root / PROJECT_FILE).read_text(encoding="utf-8"))
+            with read_guard(root, directory=True):
+                meta = json.loads((root / PROJECT_FILE).read_text(encoding="utf-8"))
         except (OSError, ValueError, UnicodeError) as exc:
             raise ProjectError(f"Cannot open project {root}: {exc}") from exc
         return cls(root, meta)
@@ -174,11 +176,12 @@ class ProjectManager:
     def read_prefab(self, name):
         path = self._prefab_path(name)
         try:
-            data = json.loads(path.read_text(encoding="utf-8"))
-            if (not isinstance(data, dict) or data.get("format") != PREFAB_FORMAT
-                    or data.get("name") != name or "components" not in data):
-                raise ProjectError(f"Malformed prefab file {path}.")
-            return _validated_prefab(name, data["components"])
+            with read_guard(self.root, directory=True):
+                data = json.loads(path.read_text(encoding="utf-8"))
+                if (not isinstance(data, dict) or data.get("format") != PREFAB_FORMAT
+                        or data.get("name") != name or "components" not in data):
+                    raise ProjectError(f"Malformed prefab file {path}.")
+                return _validated_prefab(name, data["components"])
         except (OSError, ValueError, UnicodeError) as exc:
             raise ProjectError(f"Cannot read prefab {path}: {exc}") from exc
 
@@ -196,10 +199,11 @@ class ProjectManager:
 
     def load_prefabs(self, world):
         # Validate the entire batch before publishing any project template.
-        specs = {name: self.read_prefab(name) for name in self.prefab_names()}
-        additions = {name: spec for name, spec in specs.items() if name not in world._prefabs}
-        world._prefabs.update(deepcopy(additions))
-        return list(additions)
+        with read_guard(self.root, directory=True):
+            specs = {name: self.read_prefab(name) for name in self.prefab_names()}
+            additions = {name: spec for name, spec in specs.items() if name not in world._prefabs}
+            world._prefabs.update(deepcopy(additions))
+            return list(additions)
 
     def load_schemas(self, store):
         return store.load_dir(self.schemas_dir)
@@ -261,31 +265,29 @@ class ProjectManager:
 
     def new_scene_world(self, store, w, h, seed=1):
         from .scenes import new_world
-        self.load_schemas(store)
-        world = new_world(w, h, seed=seed)
-        self.load_plugins(world)
-        self.load_prefabs(world)
-        return world
+        with read_guard(self.root, directory=True):
+            self.load_schemas(store)
+            world = new_world(w, h, seed=seed)
+            self.load_plugins(world)
+            self.load_prefabs(world)
+            return world
 
     def load_scene(self, name_or_path, store):
         from .scenes import load_scene
-        self.load_schemas(store)
-        path = Path(name_or_path)
-        if not path.is_absolute():
-            path = (self.root / path if path.parent != Path(".")
-                    else self.scene_path(str(name_or_path)))
-        world, meta = load_scene(path, store, plugins=self.plugin_dirs())
-        self.load_prefabs(world)
-        self.note_plugins_loaded(world)
-        return world, meta
+        with read_guard(self.root, directory=True):
+            self.load_schemas(store)
+            path = Path(name_or_path)
+            if not path.is_absolute():
+                path = (self.root / path if path.parent != Path(".")
+                        else self.scene_path(str(name_or_path)))
+            world, meta = load_scene(path, store, plugins=self.plugin_dirs())
+            self.load_prefabs(world)
+            self.note_plugins_loaded(world)
+            return world, meta
 
     def save_scene(self, world, name, store, *, layers="embedded", editor=None):
         from .scenes import save_scene
         path = self.scene_path(name)
-        self.save_schemas(store)
         save_scene(world, path, store, name=Path(name).name.removesuffix(".gz").removesuffix(SCENE_SUFFIX),
-                   layers=layers, editor=editor)
-        if not self.meta.get("main_scene"):
-            self.meta["main_scene"] = path.relative_to(self.root).as_posix()
-            self.save_meta()
+                   layers=layers, editor=editor, project=self)
         return path

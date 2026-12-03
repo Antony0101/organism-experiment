@@ -439,7 +439,7 @@ class RemoveComponent(Command):
 class SetFields(Command):
     """Validate edits at construction; retain the oldest values across merges.
 
-    Editing Brain.kind/params deliberately does not rebuild its cached policy.
+    Brain configuration changes invalidate the policy without running it.
     """
 
     label = "Edit component fields"
@@ -482,24 +482,46 @@ class SetFields(Command):
             raise
         if self.name == "Position":
             world.spatial.insert(self.entity, comp.x, comp.y)
+        if self.name == "Brain" and any(key in ("kind", "params") for key in prepared):
+            comp.policy = None
+            comp._policy_configuration = None
 
     def do(self, world):
         comp = world.get(self.entity, self.name)
         old = deepcopy({key: getattr(comp, key) for key in self.new})
-        if old == self.new:
+        if self.name == "Brain":
+            from ..brains import _same_configuration
+            equal = _same_configuration(old, self.new)
+        else:
+            equal = old == self.new
+        if equal:
             self.noop = True
             return
+        policy_edit = self.name == "Brain" and bool(self.new.keys() & {"kind", "params"})
+        old_policy = deepcopy((comp.policy, comp._policy_configuration)) if policy_edit else None
+        new_policy = deepcopy(self.new_policy) if policy_edit and self._captured else None
         self._apply(world, self.new)
+        if policy_edit and self._captured and new_policy is not None:
+            comp.policy, comp._policy_configuration = new_policy
         if not self._captured:
             self.old, self._captured = old, True
+            self.old_policy, self.new_policy = old_policy, None
 
     def undo(self, world):
+        comp = world.get(self.entity, self.name)
+        policy_edit = self.name == "Brain" and bool(self.new.keys() & {"kind", "params"})
+        policy = deepcopy((comp.policy, comp._policy_configuration)) if policy_edit else None
+        restored = deepcopy(self.old_policy) if policy_edit else None
         self._apply(world, self.old)
+        if policy_edit:
+            self.new_policy = policy
+            comp.policy, comp._policy_configuration = restored
 
     def merge(self, newer):
         if not isinstance(newer, SetFields) or self.merge_key != newer.merge_key:
             return False
         self.new = deepcopy(newer.new)
+        self.new_policy = deepcopy(newer.new_policy)
         return True
 
 

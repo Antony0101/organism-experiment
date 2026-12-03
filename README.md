@@ -6,9 +6,19 @@ NumPy grids represent terrain and fields such as food or heat. The engine can
 render a world as text or save a PNG without opening a window.
 
 The project is being built incrementally from [BLUEPRINT.md](BLUEPRINT.md). It
-includes a headless scene editor and an optional Dear PyGui application.
+includes a headless scene editor, an optional Dear PyGui application and a new
+optional Qt frontend with independent desktop editor windows.
 
 ## Project status
+
+The **Editor v2 native desktop milestone (EV2-001–023)** is complete. Open
+independent Entities, Components, Systems and World windows through the
+[Qt desktop frontend](#independent-desktop-editor-windows). **EV2-001–063 of 100**
+are complete, including policy correctness, recoverable saves, startup recovery,
+guided world creation, portable scenes, workspace presets and direct painting
+previews, region/box selection, group moves/snapping, guided entity creation,
+prefab batches and seeded terrain preview/Apply. The remaining 37
+Editor v2 steps are separate follow-up work.
 
 **Steps 001–194 of 194 are complete. The Phase 0–10 gates have passed.** The current
 engine supports entities, components, scheduling, deferred
@@ -56,6 +66,12 @@ its unexercised paths are recorded in the generated results. Definition helpers 
 package root; see the [plugin guide](docs/plugin-guide.md). Worlds default to
 `modules=()`; opt into extensions with constructor modules or `world.use(...)`.
 
+The [native desktop editor](#independent-desktop-editor-windows) shares the engine
+and editing session across Simulation, Entities, Components, Systems and World
+windows. Its implementation and current verification are tracked separately in
+the [Editor v2 progress log](plans/editor-v2/progress.md); the original 194-step
+results above do not establish the new frontend's acceptance.
+
 ## Contents
 
 - [Installation](#installation)
@@ -71,6 +87,7 @@ package root; see the [plugin guide](docs/plugin-guide.md). Worlds default to
 - [Save and restore a world](#save-and-restore-a-world)
 - [Build a world from a recipe](#build-a-world-from-a-recipe)
 - [Optional live viewer](#optional-live-viewer)
+- [Independent desktop editor windows](#independent-desktop-editor-windows)
 - [Optional editor window](#optional-editor-window)
 - [Measure performance](#measure-performance)
 - [Available features](#available-features)
@@ -557,7 +574,177 @@ sets the display limit, and --frames limits a smoke run (zero means until closed
 The viewer is an optional example; the editor has separate workflows.
 Core imports, headless PNG output and viewer --help work without pygame.
 
+## Independent desktop editor windows
+
+Install the optional Qt Widgets dependency and launch from the repository root:
+
+```bash
+.venv/bin/python -m pip install -e '.[desktop]'
+.venv/bin/python -m simworld.editor.desktop examples/projects/demo_project
+```
+
+The installed console command launches the same frontend:
+
+```bash
+.venv/bin/simworld-desktop examples/projects/demo_project
+```
+
+Both accept an optional project directory or scene/world file. For example, pass
+`examples/projects/demo_project/scenes/main.scene.json` to open that scene, or
+omit the target for a new session. Use `--help` for launcher arguments. This
+frontend needs a graphical desktop and Qt's platform libraries; it does not
+require Dear PyGui. The existing `python -m simworld.editor` and
+`simworld-editor` commands still launch the Dear PyGui frontend below.
+
+On Ubuntu with X11, the verification environment also needed these system
+libraries. Install them if they are absent; pip supplies Qt itself:
+
+```bash
+sudo apt-get install libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-render-util0 libxcb-shape0 libxcb-xkb1 libxkbcommon-x11-0
+```
+
+Use **Window → Entities / Components / Systems / World** to open four independent
+OS windows alongside Simulation. Each can move and resize separately. They share
+one world, entity selection, Undo/Redo history and simulation clock; reopening a
+window raises the same editor. Window → Reset workspace retrieves misplaced
+windows and restores section layouts. Geometry restoration is best effort under
+the window manager.
+
+**Ctrl+Shift+P** searches editor actions, shortcuts and help from any editor.
+Unavailable actions explain why. Each editing window has resizable sections and
+a View menu; hiding a section keeps its drafts. **Window → Workspace presets**
+offers Build, Inspect and Code window sets. Presets keep any window with pending
+drafts visible and never apply or discard those drafts. Layout preferences are
+saved separately from scenes.
+
+Choose a tool beside the viewport, or focus the viewport and press **Q** (Select),
+**M** (Box select), **B** (freehand Paint), **P** (Place prefab), **I** (Sample cell),
+**R** (Paint rectangle), **L** (Paint line) or **G** (Select fill region). The nearby controls show the relevant layer,
+value, mode, radius and shape. Enter a number or JSON vector and click **Apply
+brush**. Hovering previews a freehand footprint without painting. Sample cell
+copies a scalar/vector value into the brush and returns to Paint.
+
+For a rectangle or line, press inside the world, drag to preview, and release to
+commit **one Undo**. Rectangle endpoints include both floored cells; radius and
+shape apply to freehand/line brushes. Lines interpolate between endpoints even
+after a fast drag, applying Add once per cell. **Escape**, focus loss, hiding or
+resizing the canvas, switching tools or opening a dialog cancels an unfinished
+rectangle/line. Existing freehand strokes keep their already-painted cells when
+ended. Authoring is disabled in Preview/Paused; **Restore Edit state** returns to
+the captured authored world and discards simulated changes.
+
+Box selection supports Shift to add entities. With Select, dragging a selected
+entity previews moving the whole selection together; release creates one Undo.
+**Snap to cell centers** is an explicit preference for selection/placement and
+preserves group offsets. G-drag selects a persistent cell region, and **Fill
+selected region** applies its value/mode as one edit.
+
+**Entities → Create** or **Edit → Create entity** opens a guided form with Marker,
+Organism and Advanced component presets, optional name, coordinates and field
+overrides. Browsing/Cancel creates nothing; confirmed creation is one Undo.
+Organism components need the corresponding world modules to run their behavior.
+
+Place prefab shows a detached ghost before clicking. **Count** places 1–100
+instances with explicit x/y spacing; snapping affects the anchor and preserves
+the spacing. Every instance must fit. One click creates one Undo, including the
+whole batch. Hovering runs no constructors/factories and draws no simulation RNG.
+
+**World → Generate terrain** previews Noise bands or Feature blobs using an
+explicit seed and existing terrain definitions. Choose **Preview terrain**, then
+**Apply generated terrain** to replace terrain as one Undo. Editing the controls
+requires a fresh preview. Entities and other layers stay intact; Close discards
+the candidate. The generation seed is separate from the simulation seed.
+
+| Window | Current editing controls |
+| --- | --- |
+| Simulation | World viewport, selection/dragging, pan/zoom, paint/spawn tool routing, Play/Pause/Step/Stop and shared Undo/Redo; scene File actions |
+| Entities | Search full entity IDs/names; create, duplicate, rename, parent and delete; add/remove component instances and edit their serialized fields |
+| Components | Inspect type fields/defaults/constraints/ownership/usages and Python source; draft, apply or delete supported user data schemas |
+| Systems | Inspect effective ordering, stage/frequency and module gates; edit enabled/order/module-enabled settings; view Python source and explicitly reload a plugin |
+| World | Edit supported settings and JSON resources, layer/terrain definitions and properties; preview/apply seeded terrain; choose paint layers/terrain, brushes and numeric overlays |
+
+Field text is a draft: **Enter** or **Apply** commits it; **Discard** reloads the
+current value. Switching windows preserves pending edits. A stale target or base
+value produces a conflict rather than overwriting newer data. File → Save All
+review lists pending drafts across windows before saving the authored scene.
+Closing an auxiliary editor resolves its drafts; closing Simulation or choosing
+Quit checks all drafts and unsaved scene data. Cancel keeps the editor open.
+
+Launching without a target offers **Welcome** after any recovery review. Choose
+**Create world** for dimensions, seed and an empty or moving-agent template,
+**Try example** for runnable agents, or **Open project** / **Recent projects**.
+File → New scene uses the same creation form and retains the current project.
+Open scene, Open project and Save As use file/folder pickers; **File → Enter a
+path** provides an explicit typed fallback, including `~/` paths.
+
+**File → Project browser** lists scenes, prefabs, schemas and plugins by type.
+Open selected scene uses the shared Save/Discard/Cancel and draft review.
+Other entries show their paths and purpose; browsing Python never executes it.
+Refresh preserves the selected file and current work. The compact status shows
+project/scene identity, dirty state and the last successful manual save; hover
+for full paths. Failed saves, Cancel and autosave do not replace that timestamp.
+Save As outside the current project becomes a standalone scene after success.
+
+Scenes use relative plugin directories and omit redundant absolute plugin-file
+metadata. Move the project with its plugin directory to retain those links.
+Older scenes still load; saved plugin file paths are never executed. Opening
+scenes/projects executes their trusted Python prerequisites. If Save changes the
+inputs being opened, the editor validates again against the completed save;
+plugin setup may run during both preparations. External Python effects cannot
+be rolled back.
+
+Preview and Paused prevent scene authoring. Use **Stop / Restore** before saving:
+it restores the pre-play edit state and discards simulated changes. The current
+snapshot preserves supported cached policies and their runtime state; uncopyable
+general resources retain their documented rewind limitations. Brain kind/params
+edits now invalidate stale behavior lazily, and undo/redo preserves captured
+policy state. Scene files save configuration rather than running policy caches;
+see the [policy-cache contract](plans/editor-v2/policy-cache-contract.md).
+
+System stage/frequency and Python source remain read-only here; source viewing
+does not execute code, while Reload explicitly activates trusted saved Python.
+Schema changes involving prefabs, populated field removal, invalid carried
+values or unsupported entity-reference defaults are rejected before mutation.
+Scene/project saves now journal all affected scene, layer, schema and metadata
+files and recover an interrupted commit before loading. Edit-only recovery
+captures run after two quiet seconds and never mark the scene clean or overwrite
+manual saves. Status reports pending, available or failed recovery. Bundles live
+in `recovery/` beside the Qt settings file. Startup and **File → Recovery
+captures** offer Restore, Keep for later and Dismiss. Restore validates a detached
+candidate before replacement and marks recovered data dirty. It requires matching
+Python prerequisites and explicit approval before executing them. Retention keeps
+the latest valid capture, including untitled work; successful manual saves clean
+up only their matching recovery history. Recovery
+captures omit running policy state and require external Python definitions;
+[format and coverage details](plans/editor-v2/recovery-format.md) describe the limits.
+The foundation verification snapshot passed 12 X11 workflow checks; its full suite passed 1,864
+tests with no skips. The [verification record](plans/editor-v2/native-verification.json)
+and [window captures](docs/artifacts/editor-v2-native.png) preserve the evidence.
+The EV2-024–033 batch passed **1,925 tests with no skips**, including **14 native
+workflow checks**; its [separate verification record](plans/editor-v2/trust-verification.json)
+preserves that batch's source hashes and coverage limits. The EV2-037
+[reliability gate](plans/editor-v2/reliability-verification.json) passed **1,965
+tests and 18 native checks**. The EV2-034–043
+[verification record](plans/editor-v2/workspace-verification.json) records the
+earlier workspace batch. The EV2-048
+[workspace phase gate](plans/editor-v2/workspace-phase-verification.json) passed
+**2,097 tests without skips**, including real create/picker/save/move/reopen
+workflows. The [EV2-044–053 batch record](plans/editor-v2/authoring-batch-verification.json)
+preserves that dated suite and seven supplemental native painting checks. The
+[EV2-063 authoring phase gate](plans/editor-v2/authoring-phase-verification.json)
+passed **2,640 tests without skips**, including **50 native Qt workflow groups**
+overall and 17 new direct-authoring groups. See the inspected
+[group movement](docs/artifacts/editor-v2-group-translation-preview.png),
+[prefab batch](docs/artifacts/editor-v2-prefab-batch-ghost.png) and
+[terrain generation](docs/artifacts/editor-v2-generation-noise.png) captures.
+Physical dual-monitor,
+mixed-DPI and other-platform behavior are not established by single-screen or
+offscreen checks. See the [desktop developer documentation](docs/developer-guide.md#optional-native-desktop-application)
+for lifecycle and scope details.
+
 ## Optional editor window
+
+This section describes the existing Dear PyGui frontend and its recorded checks.
 
 Install the optional dependency, then launch from the repository root on a
 desktop with a working display and OpenGL context:
@@ -645,8 +832,11 @@ The final fresh-environment suite passed **1,834 tests with no skips**, and its
 real-input capture passed **29/29 checks**. Fresh core-only and all-extras editable
 installs passed. See the [final verification report](out/final_verification.md)
 for exact commands, performance comparisons, retained artifacts and known limits.
-The Brain policy-cache gap and absolute plugin options.file path remain listed
-there; the completed plan does not remove those documented limitations.
+That report is the original 194-step snapshot: it records the then-existing
+Brain cache gap and absolute plugin options.file path. The later
+[policy-cache contract](plans/editor-v2/policy-cache-contract.md) fixes stale
+behavior after Brain configuration edits and defines runtime-state restoration;
+the old report's test counts and limits are historical evidence, not a new run.
 
 ## Measure performance
 
@@ -685,6 +875,7 @@ and local measurement evidence.
 | Editor view models | Camera transforms, entity picking/drag commands, RGBA terrain/entity/overlay rendering and detached inspector command rows |
 | Editor sessions | History/dirty tokens, selection, entity/world/schema edits, continuous strokes, pointer routing, reversible play, bounded advancement, scene/project I/O and plugin reload |
 | Editor window | Optional Dear PyGui lifecycle/layout, fitted viewport and throttled refresh; simulation/history, hierarchy, brush/layer/overlay, inspector/world/prefab, scene/project/schema dialogs, plugin/help menus, pointer/keyboard tools, filtered console/status and launch commands |
+| Independent desktop editors | Optional Qt frontend with five OS windows sharing one session/history/clock; instance/type/system/world forms, detached drafts, scene save review and per-window layout preferences; native verification tracked separately |
 
 The package root exports the stable engine API: World/settings/configuration,
 components and decorators, actions and policies, Layer/Terrain/SpatialHash,
@@ -735,7 +926,7 @@ in tests/conftest.py with the blueprint's terrain definitions.
 ```text
 simworld/         Engine implementation and public API
   modules/        Extension loading and all six built-in simulation modules
-  editor/         Headless commands, models and sessions; optional Dear PyGui window
+  editor/         Headless commands, models and sessions; optional Dear PyGui and Qt frontends
 tests/            Fixtures, behavior checks and executable README examples
 examples/         Ecosystem/toxin/config demos, editor demo project, JSON recipe and optional pygame viewer
 benchmarks/       Repeatable demo, walkers and fields timing CLI
@@ -746,7 +937,7 @@ pyproject.toml    Package metadata, dependencies, extras and pytest configuratio
 ```
 
 The core runtime uses stdlib and NumPy. It must remain independent of the editor,
-Dear PyGui and pygame. Packaging declares `test`, `editor` and `viewer` extras;
+Dear PyGui, PySide6 and pygame. Packaging declares `test`, `editor`, `desktop` and `viewer` extras;
 the recorded environment contains the test dependencies and pygame 2.6.1 for
 the optional viewer check. Dear PyGui 2.3.1 was installed separately for the
 Linux real-window and physical-input checks. Cross-platform GUI support remains
