@@ -4881,8 +4881,14 @@ Widget captures show observed native outcomes; they are not photographs of
 physical monitors.
 
 **NOT RUN:** physical dual monitors, physical mixed-DPI/per-monitor transitions,
-Orca or other screen-reader acceptance, Wayland, Windows and macOS. The current
-host lacks a usable Wayland compositor socket and Orca installation.
+Orca or other screen-reader acceptance, full Wayland workflows, Windows and
+macOS. At that gate, the configured runtime did not expose a usable Wayland socket, and Orca was
+not installed. A later [WSLg startup follow-up](../plans/editor-v2/wslg-startup-verification.json)
+found the compositor socket under `/mnt/wslg/runtime-dir/wayland-0` rather than
+the selected user runtime directory. Explicitly selecting that socket verified
+five-window startup, rendering and disposal; it does not establish full Wayland
+native-input, physical-monitor or screen-reader acceptance. The
+[desktop guide](desktop-guide.md#linux-display-startup) gives the tested command.
 One-screen movement/recovery, contrast checks and emulated scaling cannot
 establish those unavailable configurations. The [batch verification record](../plans/editor-v2/authoring-scale-batch-verification.json)
 links the retained evidence and the fresh combined regression results.

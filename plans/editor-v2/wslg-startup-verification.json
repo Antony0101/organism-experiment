@@ -1,0 +1,68 @@
+{
+  "result": "PASS",
+  "platform": "wayland",
+  "Qt": "6.12.1",
+  "visible_native_windows": 5,
+  "world_tick": 0,
+  "supported_state_unchanged": true,
+  "scope": "WSLg startup/render and Qt API window visibility only; no native-input, multi-monitor or general Wayland certification",
+  "subscriptions_disposed": true,
+  "recorded_utc": "2026-12-07T08:19:13.891637+00:00",
+  "trigger": "User launch aborted because the configured runtime directory lacked wayland-0 and xcb shared libraries were missing.",
+  "environment_observed": {
+    "DISPLAY": ":0",
+    "WAYLAND_DISPLAY": "wayland-0",
+    "XDG_RUNTIME_DIR": "/run/user/1000/",
+    "default_wayland_socket_exists": false,
+    "wslg_wayland_socket": "/mnt/wslg/runtime-dir/wayland-0",
+    "wslg_wayland_socket_exists": true
+  },
+  "missing_xcb_libraries": [
+    "libxkbcommon-x11.so.0",
+    "libxcb-cursor.so.0",
+    "libxcb-icccm.so.4",
+    "libxcb-util.so.1",
+    "libxcb-image.so.0",
+    "libxcb-keysyms.so.1",
+    "libxcb-render-util.so.0",
+    "libxcb-shape.so.0",
+    "libxcb-xkb.so.1"
+  ],
+  "workaround": "QT_QPA_PLATFORM=wayland WAYLAND_DISPLAY=/mnt/wslg/runtime-dir/wayland-0 .venv/bin/python -m simworld.editor.desktop",
+  "probe": {
+    "command": "timeout 25s env QT_QPA_PLATFORM=wayland WAYLAND_DISPLAY=/mnt/wslg/runtime-dir/wayland-0 PYTHONPATH=. .venv/bin/python /tmp/simworld-wslg-startup.py",
+    "source": "from pathlib import Path\nimport json,tempfile,traceback\nfrom PySide6.QtCore import QTimer,QSettings,qVersion\nfrom simworld import World,Position,Appearance\nfrom simworld.editor import EditorSession,world_fingerprint,store_order\nfrom simworld.editor.gui_qt import DesktopApp,ROLES\noutput=Path('out/editor-v2/wslg-startup').resolve()\nwith tempfile.TemporaryDirectory(prefix='simworld-wslg-startup-') as folder:\n world=World(12,8,seed=7);world.spawn(Position(3,4),Appearance((50,170,240),2),name='Display startup check')\n session=EditorSession(world)\n before=world_fingerprint(world),store_order(world)\n app=DesktopApp(session,settings=QSettings(str(Path(folder)/'desktop.ini'),QSettings.IniFormat),recovery_root=Path(folder)/'recovery')\n for role in ROLES[1:]:app.open_window(role)\n observed={}\n def inspect():\n  try:\n   assert app.qt.platformName().startswith('wayland'),app.qt.platformName()\n   assert all(window.isVisible() and window.windowHandle() is not None for window in app.windows.values())\n   assert len({id(window.windowHandle()) for window in app.windows.values()})==5\n   assert (world_fingerprint(world),store_order(world))==before\n   assert world.tick==0\n   assert app.main.grab().save(str(output/'simulation.png'))\n   observed.update({'result':'PASS','platform':app.qt.platformName(),'Qt':qVersion(),'visible_native_windows':len(app.windows),'world_tick':world.tick,'supported_state_unchanged':True,'scope':'WSLg startup/render and Qt API window visibility only; no native-input, multi-monitor or general Wayland certification'})\n  except BaseException:\n   observed.update({'result':'FAIL','error':traceback.format_exc()})\n  finally:app.qt.quit()\n QTimer.singleShot(1500,inspect)\n assert app.run()==0\n assert app._closed and not session._listeners and not app.controller._listeners\n observed['subscriptions_disposed']=True\n (output/'result.json').write_text(json.dumps(observed,indent=2)+'\\n')\n print(json.dumps(observed))\n assert observed.get('result')=='PASS',observed\n",
+    "source_sha256": "ba2018021a04d7229a8378360801090c501e8b39f2a57ee1a5943a7aafc4bb54",
+    "log": "out/editor-v2/wslg-startup/probe.log",
+    "log_sha256": "ff7dad3e831d0218c8316b2818aeff8c263fd26379dd2efae204c84f80e37760"
+  },
+  "image": {
+    "path": "docs/artifacts/editor-v2-wslg-startup.png",
+    "sha256": "4580763c09f842bf983091a415965fd52581113dbff18ded57679394339f0098",
+    "visually_reviewed": true,
+    "capture": "Application QWidget content only, not a desktop screenshot."
+  },
+  "application_changes": false,
+  "tested_code_config_unchanged_files": 333,
+  "documentation_updates": {
+    "README.md": "114629a549d965ab65b376877d5610b45d49f9a82f664000439b1f93917a3f69",
+    "docs/desktop-guide.md": "469534b4acaffc224e19aba1e940e1d4f60e73d72a6df406a30d8e4b155967d5",
+    "docs/developer-guide.md": "0435fe134a49785cb3862a32054b3d0a11525fab0390dd449f2c1c632ac321e8"
+  },
+  "scope_notes": [
+    "Follow-up diagnosis after the dated EV2-100 handoff; previous gate/source archives are retained unchanged.",
+    "Process-only environment flags. No shell profile edits, runtime symlinks, system package installation or permission changes.",
+    "Actual WSLg Wayland startup/render/disposal only. Full Wayland real-input regression, physical multi-monitor and assistive-technology acceptance remain NOT RUN."
+  ],
+  "documentation_checks": {
+    "readme_tests_passed": 14,
+    "failed": 0,
+    "skipped": 0,
+    "seconds": 0.91,
+    "log": "out/editor-v2/wslg-startup/readme-tests.log",
+    "log_sha256": "618c358f1c1b30f19456feeaa6e7bf1d3a92d3654539b95923f677d14b9259c0",
+    "local_links_checked": 323,
+    "missing_links": 0,
+    "whitespace_check": "git diff --check passed"
+  }
+}

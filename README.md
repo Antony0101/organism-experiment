@@ -594,6 +594,18 @@ Install the optional Qt Widgets dependency and launch from the repository root:
 .venv/bin/python -m simworld.editor.desktop examples/projects/demo_project
 ```
 
+The repository's Bash launcher uses `.venv` and automatically selects the WSLg
+Wayland socket when available:
+
+```bash
+./run_editor.sh
+./run_editor.sh examples/projects/demo_project
+```
+
+No environment activation is needed. Relative target paths use the repository
+root, even when the script is invoked from elsewhere. An explicit
+`QT_QPA_PLATFORM` setting is preserved.
+
 The installed console command launches the same frontend:
 
 ```bash
@@ -611,8 +623,22 @@ On Ubuntu with X11, the verification environment also needed these system
 libraries. Install them if they are absent; pip supplies Qt itself:
 
 ```bash
-sudo apt-get install libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-render-util0 libxcb-shape0 libxcb-xkb1 libxkbcommon-x11-0
+sudo apt-get install libxcb-cursor0 libxcb-icccm4 libxcb-util1 libxcb-image0 libxcb-keysyms1 libxcb-render-util0 libxcb-shape0 libxcb-xkb1 libxkbcommon-x11-0
 ```
+
+On WSLg, if `Failed to create wl_display` appears while the socket exists at
+`/mnt/wslg/runtime-dir/wayland-0`, the following process-only command was verified
+to open all five windows on Qt 6.12.1:
+
+```bash
+QT_QPA_PLATFORM=wayland WAYLAND_DISPLAY=/mnt/wslg/runtime-dir/wayland-0 \
+  .venv/bin/python -m simworld.editor.desktop
+```
+
+This bypasses a missing socket under the current runtime directory. See
+[Linux display startup](docs/desktop-guide.md#linux-display-startup) for the
+X11 alternative and the bounded WSLg startup evidence; full Wayland workflow
+validation remains separate from that smoke check.
 
 Use **Window → Entities / Components / Systems / World** to open four independent
 OS windows alongside Simulation. Each can move and resize separately. They share

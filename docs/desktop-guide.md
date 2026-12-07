@@ -22,6 +22,18 @@ simworld-desktop examples/projects/demo_project
 python -m simworld.editor.desktop examples/projects/demo_project
 ```
 
+For a checkout with `.venv`, use the [Bash launcher](../run_editor.sh):
+
+```bash
+./run_editor.sh
+./run_editor.sh examples/projects/demo_project
+```
+
+It uses the checkout's Python environment and resolves relative target paths
+from the repository root. When the WSLg Wayland socket is available and no
+`QT_QPA_PLATFORM` is set, it applies the display settings described below to the
+editor process. Explicit Qt platform choices are preserved.
+
 Use a graphical desktop session for these commands. **Window** opens or raises
 Entities, Components, Systems and World. Each is an independent desktop window;
 opening another role keeps the same simulation. Closing an auxiliary window
@@ -32,6 +44,42 @@ the available screen area. Build, Inspect and Code presets choose window sets.
 `simworld-editor` and `python -m simworld.editor` launch the retained Dear PyGui
 frontend, installed with `.[editor]`. That frontend uses panels inside one OS
 viewport. Use `simworld-desktop` for independent windows.
+
+## Linux display startup
+
+On Ubuntu/X11, pip installs Qt but the native X11 libraries must also be
+available. If startup reports a missing `xcb` plugin dependency, install:
+
+```bash
+sudo apt-get install libxcb-cursor0 libxcb-icccm4 libxcb-util1 libxcb-image0 libxcb-keysyms1 libxcb-render-util0 libxcb-shape0 libxcb-xkb1 libxkbcommon-x11-0
+```
+
+With a working `DISPLAY`, select X11 explicitly using:
+
+```bash
+QT_QPA_PLATFORM=xcb .venv/bin/python -m simworld.editor.desktop
+```
+
+For WSLg, `Failed to create wl_display` can mean that `WAYLAND_DISPLAY=wayland-0`
+is resolved under an `XDG_RUNTIME_DIR` that lacks that socket. When the socket
+exists at `/mnt/wslg/runtime-dir/wayland-0`, point this process directly to it:
+
+```bash
+QT_QPA_PLATFORM=wayland WAYLAND_DISPLAY=/mnt/wslg/runtime-dir/wayland-0 \
+  .venv/bin/python -m simworld.editor.desktop
+```
+
+Append a project/scene path to open it. These variables affect this command only;
+the workaround does not change your shell profile, global runtime directory or
+system packages. A WSLg follow-up probe verified five-window startup, rendering,
+unchanged model state and clean disposal on Qt 6.12.1. See the
+[startup evidence](../plans/editor-v2/wslg-startup-verification.json).
+That probe does not replace the release gate's deferred full Wayland/native-input
+or physical-monitor validation. The
+[WSL source](https://github.com/microsoft/WSL/blob/master/src/linux/init/init.cpp)
+also documents the runtime socket links; the
+[Qt Linux requirements](https://doc.qt.io/qt-6/linux-requirements.html) list the
+X11 dependencies.
 
 ## Choose the window for the job
 
@@ -169,8 +217,10 @@ horizontal/vertical scrolling; narrow headers/status text can truncate.
 
 Available release checks used one virtual Linux X11 screen, including uniform
 emulated scale 1.5. Qt accessibility metadata and AT-SPI export were observed.
-Physical mixed/dual monitors, screen-reader interaction, Wayland, Windows and
-macOS remain **NOT RUN**. These observations are not accessibility certification.
+Physical mixed/dual monitors, screen-reader interaction, full Wayland workflow
+acceptance, Windows and macOS remain **NOT RUN**. The later WSLg startup probe
+above establishes its limited startup/render/disposal scope only. These
+observations are not accessibility certification.
 The [performance decision](../plans/editor-v2/performance-decision.md) records
 1k/3k/10k inspection costs; 10k is a stress fixture, not a realtime promise.
 
