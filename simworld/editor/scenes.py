@@ -22,6 +22,7 @@ from .. import BUILTIN_MODULES, World
 from ..errors import SimWorldError
 from ..serialization import FORMAT, world_to_dict, world_from_dict, _encode_array, _decode_array
 from ..registry import COMPONENTS, FieldInfo
+from ..system_overrides import collect_system_overrides, prepare_system_overrides
 from .errors import SceneError
 from .fields import coerce_value
 from .schema import SchemaStore
@@ -49,7 +50,10 @@ def scene_to_dict(world, schemas=None, *, name="", editor=None):
         if not isinstance(name, str) or (editor is not None and not isinstance(editor, dict)):
             raise SceneError("Scene name must be text and editor metadata must be a dictionary.")
         metadata = deepcopy({} if editor is None else editor)
-        metadata["system_order"] = {sd.name: sd.order for sd in world._systems.values() if sd.order != sd.base_order}
+        schedule = collect_system_overrides(world)
+        metadata["system_schedule"] = schedule
+        metadata["system_order"] = {key: record["values"]["order"] for key, record in schedule["systems"].items()
+                                    if "order" in record["values"]}
         data = {"format": SCENE_FORMAT, "scene_version": SCENE_VERSION, "name": name,
                 "editor": metadata, "schemas": [] if schemas is None else schemas.to_list(),
                 "world": world_to_dict(world)}
@@ -124,11 +128,22 @@ def scene_from_dict(data, schemas=None, *, plugins=(), base=None):
         store.load_list(data["schemas"])
         _resolve_arrays(data["world"], folder)
         world = world_from_dict(data["world"], plugins=dirs)
-        for name, order in orders.items():
-            if name not in world._systems:
-                raise SceneError(f"Saved system order refers to unknown system {name!r}.")
-            world._systems[name].order = order
-        world.scheduler._sorted = None
+        if "system_schedule" in metadata:
+            assignments = prepare_system_overrides(world, metadata["system_schedule"])
+            expected_orders = {definition.name: values["order"] for definition, values in assignments if "order" in values}
+            if "system_order" in metadata and orders != expected_orders:
+                raise SceneError("editor.system_order conflicts with editor.system_schedule; review the duplicated overrides.")
+        else:
+            assignments = []
+            for name, order in orders.items():
+                if name not in world._systems:
+                    raise SceneError(f"Saved system order refers to unknown system {name!r}.")
+                assignments.append((world._systems[name], {"order": order}))
+        for definition, values in assignments:
+            for property, value in values.items():
+                setattr(definition, property, value)
+        if assignments:
+            world.scheduler._sorted = None
         return world, metadata
     except (SimWorldError, OSError, KeyError, TypeError, ValueError, IndexError, AttributeError,
             OverflowError, BadZipFile, EOFError, zlib.error) as exc:

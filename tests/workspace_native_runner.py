@@ -23,13 +23,14 @@ def main():
     os.environ['QT_QPA_PLATFORM'] = 'xcb'
     import PySide6
     from PySide6.QtCore import QSettings, QTimer, Qt
-    from PySide6.QtWidgets import QApplication, QFileDialog, QLineEdit, QMessageBox
+    from PySide6.QtWidgets import QApplication, QFileDialog, QLineEdit, QMessageBox, QScrollArea
     from PySide6.QtTest import QTest
     from simworld import World, Position
     from simworld.editor import EditorSession, world_fingerprint, store_order
     from simworld.editor.project import ProjectManager
     from simworld.editor.gui_qt import DesktopApp, ROLES
     from simworld.editor.gui_workspace import NewWorldDialog
+    from simworld.editor.gui_source_activation import SourceActivationDialog
 
     output = Path(sys.argv[1]).resolve()
     output.mkdir(parents=True, exist_ok=True)
@@ -77,7 +78,34 @@ def main():
     def click(widget):
         focus(widget.window())
         assert widget.isVisible() and widget.isEnabled(), type(widget).__name__
-        point_click(widget.mapToGlobal(widget.rect().center()))
+        # Native editor bodies can now overflow into retained scroll areas.
+        # Scroll their actual bars rather than clicking clipped coordinates.
+        areas = []
+        parent = widget.parentWidget()
+        while parent is not None:
+            if isinstance(parent, QScrollArea):
+                areas.append(parent)
+            parent = parent.parentWidget()
+        for area in reversed(areas):
+            for _ in range(60):
+                point = widget.mapTo(area.viewport(), widget.rect().center())
+                bounds = area.viewport().rect().adjusted(2, 2, -2, -2)
+                if bounds.contains(point):
+                    break
+                vertical = point.y() < bounds.top() or point.y() > bounds.bottom()
+                bar = area.verticalScrollBar() if vertical else area.horizontalScrollBar()
+                assert bar.isVisible() and bar.maximum() > bar.minimum(), ('Unreachable native target', widget.objectName())
+                backwards = point.y() < bounds.top() if vertical else point.x() < bounds.left()
+                tool('mousemove', bar.mapToGlobal(bar.rect().center()).x(), bar.mapToGlobal(bar.rect().center()).y())
+                tool('click', '--repeat', 2, '--delay', 10, 4 if backwards else 5)
+                settle()
+            assert area.viewport().rect().contains(widget.mapTo(area.viewport(), widget.rect().center())), (
+                'Native scrolling did not reveal target', widget.objectName())
+        point = widget.mapToGlobal(widget.rect().center())
+        under = QApplication.widgetAt(point)
+        assert under is widget or (under is not None and widget.isAncestorOf(under)), (
+            'Native target is clipped or covered', type(widget).__name__, widget.objectName(), type(under).__name__)
+        point_click(point)
 
     def type_into(widget, value, *, enter=False):
         click(widget)
@@ -232,7 +260,8 @@ def main():
             report['checks']['physical_plugin_execution_and_shared_mode_restore'] = 'PASS'
 
             (moved / 'plugins' / 'workspace_probe.py').write_text(plugin_text(29))
-            click(app.windows['Systems'].reload_button)
+            modal_sequence(lambda: click(app.windows['Systems'].reload_button),
+                           [(SourceActivationDialog, lambda d: click(d.reload_button))])
             assert not app.last_error, app.last_error
             toolbar('step')
             assert app.session.world.resources['workspace_probe'] == 29

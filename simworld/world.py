@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import dataclasses as dc
+from hashlib import sha256
 import typing as t
 from collections.abc import Mapping
 from copy import deepcopy
@@ -163,27 +164,51 @@ class World:
         """Return loaded plugin module names in registration order."""
         return [name for name in self.modules if name.startswith("plugin:")]
 
-    def reload_plugin(self, name) -> list[str]:
-        """Replace a plugin's registrations, restoring them if execution fails.
+    def reload_plugin(self, name, *, path=None, _source_bytes=None) -> list[str]:
+        """Activate one plugin transactionally; ``path`` permits a first load.
 
-        Layer and component registry mappings are backed up; arbitrary in-place
-        changes to world data performed by plugin code are outside this transaction.
+        Registration mappings and layers are backed up; arbitrary in-place world
+        data or external side effects performed by Python remain outside this
+        transaction. Reviewed editor activation supplies exact private bytes.
         """
         name = name if name.startswith("plugin:") else f"plugin:{name}"
-        if name not in self.modules:
+        if _source_bytes is not None:
+            if not isinstance(_source_bytes, bytes):
+                raise TypeError("Reviewed plugin source must be bytes.")
+            if path is None or not Path(path).is_absolute() or Path(path).resolve() != Path(path):
+                raise PluginError("The reviewed plugin path changed; review its canonical source file again.")
+        state = self.modules.get(name)
+        if state is None and path is None:
             raise UnknownModuleError(name, self.plugin_names(), "plugin")
-        state = self.modules[name]
-        path = state.options["file"]
+        if state is not None:
+            authoritative = Path(state.options["file"]).resolve()
+            if path is not None and Path(path).resolve() != authoritative:
+                raise PluginError(f"Plugin {name!r} is already owned by {authoritative}; it cannot activate another file.")
+            path = authoritative
+        else:
+            path = Path(path).resolve()
         systems = dict(self.scheduler.systems)
         handlers = {event: list(definitions) for event, definitions in self.events.handlers.items()}
         actions = dict(self.actions.defs)
         action_values = {key: dc.replace(definition) for key, definition in actions.items()}
         layers = dict(self.layers)
         components = dict(COMPONENTS.items())
+        from .brains import BRAINS, BRAIN_FUNCTIONS
+        from .modules.base import MODULES
+        extra_registrations = [(registry, dict(registry.items()))
+                               for registry in (BRAINS, BRAIN_FUNCTIONS, MODULES)]
         modules = dict(self.modules)
+        plugin_dirs = list(self.plugin_dirs)
+        stages = list(self.scheduler.stages)
         scheduler_seq, event_seq = self.scheduler._seq, self.events._seq
         previous_reload_layers = self._reload_layers
         try:
+            from .system_overrides import collect_system_overrides, apply_system_overrides
+            try:
+                overrides = collect_system_overrides(self, definitions={key: definition for key, definition in systems.items()
+                                                                        if definition.module == name})
+            except ValueError as exc:
+                raise PluginError(f"Cannot reload {name!r}: {exc}") from exc
             for key, definition in systems.items():
                 if definition.module == name:
                     self.scheduler.remove(key)
@@ -196,17 +221,28 @@ class World:
             for key, definition in actions.items():
                 if definition.module == name:
                     del self.actions.defs[key]
-            del self.modules[name]
-            self._reload_layers = True
-            self._exec_plugin_file(path, name=name)
-            self.modules[name].enabled = state.enabled
+            self.modules.pop(name, None)
+            self._reload_layers = state is not None
+            applied_digests = []
+            self._exec_plugin_file(path, name=name, _applied_digests=applied_digests,
+                                   _source_bytes=_source_bytes)
+            if state is not None:
+                self.modules[name].enabled = state.enabled
             for key, definition in self.scheduler.systems.items():
                 previous = systems.get(key)
                 if definition.module == name and previous is not None and previous.module == name:
                     definition.enabled = previous.enabled
-                    if previous.order != previous.base_order:
-                        definition.order = previous.order
+            try:
+                apply_system_overrides(self, overrides)
+            except ValueError as exc:
+                raise PluginError(f"Cannot reload {name!r}: {exc}") from exc
             self._migrate_reloaded_components(components, name)
+            directory = str(Path(path).parent)
+            if directory not in self.plugin_dirs:
+                self.plugin_dirs.append(directory)
+            # Component constructors may inspect module metadata while migration
+            # runs. Publish only after every engine reload check has succeeded.
+            self.modules[name].applied_source_digest = applied_digests[0]
         except BaseException:
             self.scheduler.systems.clear()
             self.scheduler.systems.update(systems)
@@ -222,8 +258,13 @@ class World:
             self.layers.update(layers)
             COMPONENTS._items.clear()
             COMPONENTS._items.update(components)
+            for registry, values in extra_registrations:
+                registry._items.clear()
+                registry._items.update(values)
             self.modules.clear()
             self.modules.update(modules)
+            self.plugin_dirs[:] = plugin_dirs
+            self.scheduler.stages[:] = stages
             self.scheduler._seq, self.events._seq = scheduler_seq, event_seq
             raise
         finally:
@@ -267,10 +308,14 @@ class World:
         for store, replacements in migrations:
             store.update(replacements)
 
-    def _exec_plugin_file(self, path, *, name=None) -> str:
-        """Run fresh source inside a temporary Python module and world-loading context."""
+    def _exec_plugin_file(self, path, *, name=None, _applied_digests=None, _source_bytes=None) -> str:
+        """Run fresh source; a reload collector defers applied-digest publication."""
         stem = Path(path).stem if name is None else name.removeprefix("plugin:")
-        path = Path(path).resolve()
+        # Reviewed bytes already carry an approved canonical identity. Resolving
+        # the path again here could silently change __file__ during a symlink race.
+        path = Path(path).resolve() if _source_bytes is None else Path(path)
+        if _source_bytes is not None and (not path.is_absolute() or path.resolve() != path or not path.is_file()):
+            raise PluginError("The reviewed plugin file changed ownership or disappeared before execution.")
         name = f"plugin:{stem}"
         if name in self.modules:
             return name
@@ -285,13 +330,19 @@ class World:
         sys.modules[python_name] = namespace
         try:
             with loading_into(self):
-                source = path.read_text(encoding="utf-8")
+                source_bytes = path.read_bytes() if _source_bytes is None else _source_bytes
+                source = source_bytes.decode("utf-8")
                 exec(compile(source, str(path), "exec", dont_inherit=True), namespace.__dict__)
                 doc = (namespace.__doc__ or "").strip()
                 self.modules[name].description = doc.splitlines()[0] if doc else ""
                 setup = namespace.__dict__.get("setup")
                 if setup is not None:
                     setup(self)
+                applied_digest = sha256(source_bytes).hexdigest()
+                if _applied_digests is None:
+                    self.modules[name].applied_source_digest = applied_digest
+                else:
+                    _applied_digests.append(applied_digest)
         except BaseException as exc:
             self.modules.pop(name, None)
             if isinstance(exc, Exception):
@@ -340,8 +391,8 @@ class World:
                             "fields": [dc.asdict(field) for field in info.fields]}
                            for name, info in COMPONENTS.items()],
             "systems": [{key: getattr(sd, key) for key in
-                         ("name", "stage", "order", "base_order", "reads", "writes",
-                          "module", "enabled", "every", "doc")}
+                         ("name", "stage", "order", "base_stage", "base_order", "base_every",
+                          "reads", "writes", "module", "enabled", "every", "doc")}
                         for sd in self.scheduler.ordered()],
             "handlers": [{key: getattr(hd, key) for key in
                           ("event", "name", "order", "module")}
@@ -504,6 +555,11 @@ class World:
         registered = dc.replace(definition, **overrides)
         if self._current_module is not None:
             registered.module = self._current_module
+        # These are this world's source registration defaults, including
+        # explicit registration options rather than an inherited decorator base.
+        registered.base_stage = registered.stage
+        registered.base_order = registered.order
+        registered.base_every = registered.every
         self.scheduler.add(registered)
         return registered
 

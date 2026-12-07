@@ -491,7 +491,7 @@ def inspector_widgets(folder):
                              ("coords", "4,5,6"), ("choice", "5"), ("items", '[1, "a"]'), ("data", '{"x":2}')):
             edit(field, value)
         comp = session.world.get(entity, GuiFields)
-        edit("target", "Other [0]")
+        edit("target", f"Other [{other}]")
         assert comp.target == other
         assert comp.number == 5 and comp.count == 4 and comp.flag and comp.choice == 5
         assert comp.color == (100, 120, 140) and comp.point == (3, 4) and comp.coords == (4, 5, 6)
@@ -729,10 +729,20 @@ def schema_dialog(folder):
             field(row, "name", "value_" + kind)
             click(f"schema_field_{row}_type", kind); field(row, "default", default)
         assert dpg.get_item_configuration("schema_dialog")["height"] < app.height
+        before_reference_default = (state(session.world), session.schemas.to_list(), session.history.token)
+        original = session.world.get(entity, "GuiStats")
+        info = COMPONENTS.get("GuiStats")
+        click("schema_apply")
+        assert "nonzero entity-reference defaults" in dpg.get_value("schema_error")
+        assert (state(session.world), session.schemas.to_list(), session.history.token) == before_reference_default
+        assert session.world.get(entity, "GuiStats") is original and COMPONENTS.get("GuiStats") is info
+        # Entity-reference type defaults are portable only when cleared. The
+        # rejected draft retains every typed field so correcting it can retry.
+        field(row, "default", "0")
         click("schema_apply")
         comp = session.world.get(entity, "GuiStats")
         assert comp.value_int == 7 and comp.value_bool is True and comp.value_str == "hello"
-        assert comp.value_vec2 == (2, 3) and comp.value_color == (10, 20, 30) and comp.value_entity == 2**60 + 7
+        assert comp.value_vec2 == (2, 3) and comp.value_color == (10, 20, 30) and comp.value_entity == 0
         click("menu_define_component"); session.play(); session.pause(); app.frame()
         assert not dpg.get_item_configuration("schema_apply")["enabled"]
         click("schema_cancel"); session.stop(); app.frame()

@@ -2,7 +2,7 @@
 
 This guide explains how the current engine works and how to extend it. It covers
 package version **0.1.0**, with implementation **Steps 001–194 complete** and
-**Editor v2 EV2-001–063 complete**, as of **3 December 2026**.
+**Editor v2 EV2-001–100 complete**, as of **7 December 2026**.
 The step number matters: the package version alone does not
 identify which parts of the blueprint have been built. Phases 0–10 have passed
 their verification gates; the [ECS contracts](ecs-contracts.md) and
@@ -10,6 +10,9 @@ their verification gates; the [ECS contracts](ecs-contracts.md) and
 for later phases. The optional native desktop frontend is subsequent Editor v2
 work; its [progress log](../plans/editor-v2/progress.md) records implementation and
 verification separately from those original engine/DPG results.
+The [desktop user guide](desktop-guide.md) covers current tasks and contains
+three independently runnable model examples. The dated PDF remains the
+[earlier documented snapshot](reference/README.md), not the current desktop manual.
 
 You can create entities, attach data, query that data, define reusable templates,
 register systems, schedule their execution, and queue structural changes. The
@@ -71,6 +74,15 @@ shown separately as shell commands and require the corresponding `editor` or
 - [Editor sessions and editing workflows](#editor-sessions-and-editing-workflows)
 - [Optional Dear PyGui application](#optional-dear-pygui-application)
 - [Optional native desktop application](#optional-native-desktop-application)
+- [Browsing the entity hierarchy](#browsing-the-entity-hierarchy)
+- [Native keyboard editing](#native-keyboard-editing)
+- [Desktop appearance and readable layouts](#desktop-appearance-and-readable-layouts)
+- [Native scaling and accessibility evidence](#native-scaling-and-accessibility-evidence)
+- [Rule actions, migration review and source conflicts](#rule-actions-migration-review-and-source-conflicts)
+- [Editing a system schedule](#editing-a-system-schedule)
+- [Actual execution and profiling](#actual-execution-and-profiling)
+- [Drafting and saving project Python](#drafting-and-saving-project-python)
+- [Creating and activating project systems](#creating-and-activating-project-systems)
 - [Python patterns used in this code](#python-patterns-used-in-this-code)
 - [Current implementation boundary](#current-implementation-boundary)
 
@@ -221,6 +233,14 @@ spawning an entity affects one world.
 | [simworld/editor/desktop.py](../simworld/editor/desktop.py) | GUI-independent desktop controller, batched notifications, target epochs and separate native launcher |
 | [simworld/editor/desktop_model.py](../simworld/editor/desktop_model.py) | Headless value parsing, action availability and conservative schema migration preflight |
 | [simworld/editor/gui_qt.py](../simworld/editor/gui_qt.py) | Optional Qt desktop windows, shared viewport/input, detached drafts, document decisions and layout preferences |
+| [simworld/editor/hierarchy_model.py](../simworld/editor/hierarchy_model.py) | Complete immutable hierarchy/filter/context/collapse model with full generational IDs |
+| [simworld/editor/hierarchy_window.py](../simworld/editor/hierarchy_window.py) | Pure bounded row ranges over that complete model |
+| [simworld/editor/gui_keyboard.py](../simworld/editor/gui_keyboard.py) | Optional Qt field Enter/Escape, explicit dialog defaults and focus paths |
+| [simworld/editor/gui_appearance.py](../simworld/editor/gui_appearance.py) | Optional Qt theme/font preferences, staged dialog and shared application ownership |
+| [simworld/editor/gui_layout.py](../simworld/editor/gui_layout.py) | Retained scrollable content and focused-input visibility after layout |
+| [simworld/editor/system_templates.py](../simworld/editor/system_templates.py) | Reviewed, no-overwrite project plugin creation and publication receipts |
+| [simworld/editor/source_activation.py](../simworld/editor/source_activation.py) | Frozen saved-code activation reviews and fresh binding/digest validation |
+| [simworld/editor/system_observations.py](../simworld/editor/system_observations.py) | Pure version-bound views of actual scheduler outcomes and timings |
 | [simworld/editor/editor_actions.py](../simworld/editor/editor_actions.py) | Headless command catalog, availability reasons and action search |
 | [simworld/editor/gui_action_search.py](../simworld/editor/gui_action_search.py) | Native searchable action dialog using the shared catalog |
 | [simworld/editor/gui_tools.py](../simworld/editor/gui_tools.py) | Contextual tool controls and stable preview feedback |
@@ -1739,7 +1759,7 @@ original function, so calling that function directly remains possible.
 | every | Tick interval; default 1 |
 | doc | Stripped function documentation |
 | seq | Sequence assigned on scheduler registration |
-| base_order | Initial order retained as metadata |
+| base_stage, base_order, base_every | Effective source registration defaults for this world, after explicit add_system overrides |
 
 Outside an active loading context, decoration alone does not place a system in a
 world. `world.register(*objects)` accepts @system/@on/@action objects and
@@ -1752,9 +1772,11 @@ fails. Undecorated functions are still rejected by register.
 accepts plain functions and returns the registered SystemDef.
 
 Add_system makes a dataclass copy before registration, so changing one world's
-enabled/order metadata does not alter another world's copy or the decorator's
+enabled/stage/order/every metadata does not alter another world's copy or the decorator's
 original definition. The function itself remains shared; state captured by its
 closure can therefore still be shared. Overrides adjust fields on the copy.
+The world then records those effective stage/order/every values as its source
+baselines. Editor configuration edits do not change the baselines.
 The scheduler assigns seq, and an active `_current_module` supplies module origin.
 Use `@world.system(...)` to decorate and register directly into a particular
 world; this bound form requires parentheses and accepts the same scheduling
@@ -2210,8 +2232,13 @@ restores the previous systems, handlers, actions, layers, component registry,
 module state and sequence counters. It invalidates cached scheduler ordering in
 either case. This transaction covers registration replacement: arbitrary
 in-place changes to world data made by plugin code are outside its boundary.
-Reload preserves matching module/system flags and orders edited away from the
-previous base_order. Compatible layers keep their arrays with new metadata;
+Reload preserves matching module/system flags. Stage/order/every overrides
+carry forward only when each overridden property keeps the same source default
+and owner. A missing overridden system or changed default rejects the reload
+before component migration; nonoverridden properties adopt new source defaults.
+The stage list is restored in place on failure. Arbitrary in-place plugin changes
+to unrelated old definitions/data retain the transaction limits above.
+Compatible layers keep their arrays with new metadata;
 redefined component classes receive shared live fields and new defaults.
 All component constructors succeed before any store replacements are installed.
 The [plugin guide](plugin-guide.md) gives a standalone example and explains the
@@ -2895,6 +2922,7 @@ successful edit supports do/undo/redo with exact allocator and store restoration
 | RemoveComponent(entity, comp) | Removes a component identified by name, class or instance; rejects missing components; undo restores the original object at its original store position |
 | SetFields(entity, comp, values, clamp=False) | Coerces all requested fields at construction, updates the existing instance and merges by entity/component/field set |
 | SetField(entity, comp, field, value, clamp=False) | Single-field form of SetFields |
+| MultiSetFields(world, entities, component, values) | Binds the ordered target set and base values; preflights all targets, rolls back a failing child and restores exact group values/cache state through one Undo/Redo |
 
 Create undo returns the allocator to its prior state, so the next spawn gets
 the same id/generation. Invalid tuple-pair sequences are rejected; use a mapping
@@ -3037,6 +3065,7 @@ Each command runs through the same CommandStack and transactions as entity edits
 | SetResourceValue | Detached JSON-like values; rng/settings/time/tick/dt are protected; undo distinguishes missing keys from explicit None |
 | SetModuleEnabled / SetSystemEnabled | Change existing flags, with no-op detection; existing engine gates apply to systems, handlers and actions |
 | SetSystemOrder | Finite numeric priority; invalidates scheduler sorting immediately; merged undo restores original order |
+| SetSystemStage / SetSystemEvery | Existing stage / positive Python int frequency; mutate the same definition and preserve registration ties; merge/no-op/exact Undo semantics match order edits |
 | DefinePrefab / DefinePrefabFromEntity / DeletePrefab | Validated templates; capture omits Parent; undo restores the prior definition or absence |
 | SpawnPrefab | Frozen lazy template, overrides and optional position; exact allocator rollback uses CreateEntity |
 
@@ -3117,8 +3146,8 @@ assert "Territory" not in COMPONENTS.names() and not schemas.schemas
 ### Play snapshots and restore
 
 WorldSnapshot.capture copies ordered component stores, allocator, names, prefabs,
-layer arrays/metadata, terrain records, settings, resources/RNG, enabled flags and
-action counters. Capture does not mutate the world. restore rewinds into the same
+layer arrays/metadata, terrain records, settings, resources/RNG, enabled flags,
+system stage/order/every and action counters. Capture does not mutate the world. restore rewinds into the same
 World, preserving existing store dictionaries, settings and captured layer
 objects. Compatible current arrays are filled in place. A play-created replacement
 under a captured layer name is discarded in favor of the captured object.
@@ -3128,10 +3157,11 @@ command queues and dying ids, restores counters, rebuilds terrain/spatial state,
 and invalidates path caches. Saved values are copied afresh each time, so a
 snapshot can restore repeatedly. The captured RNG object is retained and reset,
 so existing systems holding its reference replay deterministically. Shared
-structured resource values preserve their alias relationships. Code, module options, schedule definitions/order
-and profiling counters are not captured; they must remain unchanged during play.
-EditorSession currently rejects editing commands outside edit mode. Its complete
-play/pause/stop lifecycle and snapshot integration belong to Steps 162–163.
+structured resource values preserve their alias relationships. Code objects, module options and profiling counters are not captured. Schedule
+values restore into the original SystemDef objects and invalidate cached order;
+registrations/code must remain stable during preview. EditorSession rejects
+editing commands outside Edit, captures once on Play/Step, and Stop restores
+that captured Edit state.
 
 Uncopyable resource values are retained by reference and named in shared_resources;
 their internal changes cannot be rewound. Component instances, including cached
@@ -3266,8 +3296,9 @@ modules; constructing a default session loads scene helpers when needed.
 A scene is a JSON object with format `simworld-scene`, scene_version 1, name,
 editor metadata, embedded schema descriptions and a complete version 1 world
 dictionary. The world-save format is unchanged. `scene_to_dict` detaches its
-output and records only system priorities differing from SystemDef.base_order;
-caller-supplied stale system_order metadata is replaced. Camera and other editor
+output and records only stage/order/every values differing from their source
+registration baselines. Stale caller-supplied schedule metadata is replaced.
+Camera and other editor
 metadata are preserved independently of simulation state.
 
 `new_world(width=64, height=64, seed=0, builtin=True, terrain=True)` enables all
@@ -3289,7 +3320,31 @@ paths still load through these supported directory lookups; those file values
 never select executable source. The engine's separate `World.to_dict()` format
 continues to record runtime plugin paths. Moving a project with its relative
 plugin directory therefore does not depend on the original absolute source path.
-Saved system-order overrides are validated and reapplied after registration.
+Saved overrides validate as a complete batch after source registration. The
+scene envelope stays version 1; `editor.system_schedule` has its own version 1:
+
+```json
+{
+  "version": 1,
+  "systems": {
+    "pulse": {
+      "source": {"module": "plugin:pulse", "python_module": "simworld_plugin_pulse", "qualname": "pulse"},
+      "defaults": {"every": 1},
+      "values": {"every": 3}
+    }
+  }
+}
+```
+
+Only overridden properties appear in matching defaults/values mappings. Source
+identity contains no absolute path. Unknown systems/stages, malformed values or
+changed ownership/defaults reject without applying a prefix. The writer keeps
+`editor.system_order` as a matching legacy view. Legacy-only scenes load; a scene
+containing disagreeing legacy/versioned views rejects explicitly.
+`simworld.system_overrides.collect_system_overrides`, `prepare_system_overrides`
+and `apply_system_overrides` expose the same engine-only validation. Plain engine
+world saves keep their existing source-registration behavior; editor schedule
+metadata belongs to scenes.
 
 Failed scene loading restores prior component registrations and the supplied
 SchemaStore descriptions. Plugins can have external effects while executing;
@@ -4564,7 +4619,8 @@ if that selected file vanishes, its missing row and full path remain visible.
 Only available scene entries open, through the same `document_action('open')`
 Save/Discard/Cancel and draft policy used by the File menu. Other types show
 their locations and purpose. Opening/closing the browser adds no world, history
-or simulation timer. Python source authoring remains later work.
+or simulation timer. Loaded owned project plugins can be drafted separately
+through Systems; browsing a project entry itself executes no source.
 
 Scene envelopes write plugin directory references relative to their destination
 and omit redundant `plugin:...` module `options.file`. Moving the directory tree
@@ -4609,15 +4665,15 @@ other windows running; it can be reopened through any window's Window menu.
 | --- | --- |
 | Simulation | Render the existing software RGBA viewport; select/drag, paint, pan/zoom and route spawning; shared Play/Pause/Step/Stop and history controls; scene New/Open/Save/Save As/Save All review/Quit |
 | Entities | Search the hierarchy by name or complete generational ID; create/duplicate/rename/parent/delete; edit serialized instance fields and add/remove component instances |
-| Components | Inspect registered field types/defaults/constraints, Python ownership and usage counts; view source; draft and apply supported user data schemas and explicitly confirm type deletion |
-| Systems | Display stage/order/registration sequence, frequency, declared reads/writes and module gates; edit numeric order and system/module enablement; read Python source and explicitly reload saved plugins |
+| Components | Inspect registered field types/defaults/constraints, Python ownership and usage counts; view source; review affected usages and data loss before supported user-schema migration/deletion |
+| Systems | Display execution rank/registration sequence, declared reads/writes and module gates; edit stage/order/frequency and system/module enablement; preview next-pass eligibility; inspect source, draft/save owned project plugins and explicitly reload saved Python |
 | World | Edit supported settings and JSON resources, define/edit layers and terrain, configure brushes and choose numeric overlays; dimensions and reserved runtime resources remain read-only |
 
 Entity selection is shared and uses full generational IDs. Selecting a type or
 system changes that window's local choice. Editing an entity's Position changes
 that instance, while a user-schema edit changes the type definition. Remove
-component and Delete user type are separate operations. The hierarchy retains
-the current 400-visible-row limit and search until the later scale work.
+component and Delete user type are separate operations. Hierarchy filters and
+collapse state are presentation preferences over the complete entity model.
 
 `DesktopController` owns the session-operation boundary. It seals independent
 edits, batches synchronous session topics until the operation completes and
@@ -4633,6 +4689,642 @@ for both image size and pointer mapping; monitor scaling still requires recorded
 native testing. Releases outside, focus loss and Escape settle gestures and
 clear capture. Existing freehand strokes retain already applied cells;
 rectangle/line previews remain detached until a normal left-button release.
+
+The [EV2-088 interaction baseline](../plans/editor-v2/interaction-baseline.md)
+retains 27 fresh workers across 1,000/3,000/10,000 entities and one/five visible
+windows. It separates callback work, painting, native input/IPC and whole-process
+memory, with exact source and dependency provenance. The measured pre-hierarchy
+runtime is archived. At 10,000 entities, all-five refresh plus pending paints had
+median/p95 344.32/414.94 ms on the recorded machine; this is an inspection stress
+case, not a realtime capacity promise. Later hierarchy ranges bound Qt row
+materialization, while the complete model still traverses all relevant entities.
+No performance gain is claimed without the planned EV2-095 comparison.
+
+### Browsing the entity hierarchy
+
+Entities searches names case-insensitively or matches one complete generational
+ID. **Require all components** combines comma-separated registered names with
+the text filter. An entity must have every requested component. Unknown names
+show a diagnostic and zero matches; browsing creates no missing component store.
+A matching parent does not automatically match its descendants. Unmatched
+ancestors remain labeled **Ancestor context**, preserving the path to a match.
+The count distinguishes direct matches, ancestor context, the total population
+and rows hidden by collapsed branches.
+
+Click **Expand/Collapse** in the Branch column without changing entity selection,
+or use **Expand all/Collapse all**. Active filters temporarily reveal matching
+paths and disable collapse controls. Clearing the filters restores the saved
+collapse state. Hidden selected IDs and the primary entity remain selected;
+instance drafts stay bound to that primary. Ctrl/Shift selection retains selected
+entities hidden by the presentation. An ordinary deliberate selection can replace
+the selection. Changing documents clears collapse state; dead generations cannot
+redirect a branch action to a reused slot.
+
+`hierarchy_model.build_hierarchy_model(world, text_filter='', components=(),
+collapsed=())` returns immutable `HierarchyModel`/`HierarchyModelRow` objects
+without importing Qt. The keyword-only filters produce all visible rows before
+any GUI row window. Rows include full ID, label, depth, effective parent,
+retained children/expansion and direct-match/context flags. Counts describe
+total, matching, filtered, visible, context and collapsed rows; unknown component
+names and filter activity are explicit. The cycle-safe slot-order forest cuts
+malformed cycles deterministically. Ancestor retention uses one reverse pass,
+including very deep paths, and never changes caller collapse sets, selection,
+history, stores or RNG. The older Dear PyGui `gui_model.hierarchy_rows` keeps its
+existing capped adapter; the Qt editor uses the new complete model.
+
+Qt materializes at most **400 rows per range**. The range label shows its first
+and last row within the complete filtered/expanded result. Use **Earlier rows**,
+**Later rows**, **First row** (one-based), or the labeled range scrollbar to
+choose another range. Ordinary tree scrolling stays inside that range. This is
+an explicit range browser; its internal tree scrollbar does not represent every
+entity in the world. **Reveal primary** scrolls within the current range or
+opens a range containing that full ID. It does not clear filters, expand hidden
+branches or change selection. Name/component filters position the range near
+the first direct match, retaining nearby ancestor context.
+
+Off-range selection and pending instance fields survive range changes. A
+recycled row never supplies a new entity through its old index: branch and
+selection handlers validate the document and full ID. Document replacement
+rejects an old range request; deletion/reparenting and Undo rebuild from the
+current complete model. A retained range anchor follows its same full ID where
+possible. The pure `hierarchy_window.hierarchy_window(model, start=0, limit=400)`
+returns immutable rows/start/exclusive-stop/total/limit/max-start. It clamps
+starts, supports a short final tail and preserves exact source row identities.
+It neither imposes a cap on the complete model nor mutates it.
+
+### Native keyboard editing
+
+The native desktop uses one shared shortcut dispatcher. Its scope follows the
+focused control; opening another editor does not install another set of scene
+actions. Tab/Shift+Tab move between controls without applying a draft. Input
+labels have buddies and explicit accessible names where the core editing paths
+need them. Passive refresh retains the input widget, focus, caret and local Undo.
+
+| Focus or operation | Keyboard behavior |
+| --- | --- |
+| Instance/resource ValueRow input | Plain Enter or keypad Enter validates and applies that field once. Invalid text stays visible. Escape discards only that field's pending draft; other drafts remain. |
+| Text, editable choice or spin input | Text Undo/Redo, Delete and normal editing remain local. F5/F10 do not start or step the world. |
+| Viewport or entity hierarchy | Delete and Ctrl+D invoke the shared Delete/Duplicate actions. Other panels and unrelated buttons cannot trigger these actions. |
+| Core editor, outside text input | Ctrl+Z/Ctrl+Y (or Ctrl+Shift+Z) use shared scene history. F5 controls Play/Pause, Shift+F5 Stop, and F10 Step when available. |
+| Core editor | Ctrl+N for New, Ctrl+O for Open, Ctrl+S/Shift+Ctrl+S for scene Save/Save As, and Ctrl+Shift+P for shared action search. Modal and action-availability guards still apply. |
+| Retained Python source buffer | Ctrl+S saves that source file. Enter inserts a newline and text Undo stays local. Scene Save and code Reload remain separate explicit operations. |
+| Hierarchy tree | Up/Down, Home/End and Page Up/Down navigate the complete filtered model, crossing row ranges. Left collapses an expanded branch or moves to its effective parent; Right expands a branch or moves to its first child. Filters keep matching paths expanded. |
+| Custom dialog | Escape follows the dialog's Cancel/reject behavior. Enter on a focused button activates it once; Space uses native button behavior. An unrelated first button does not become an accidental default. |
+
+Custom dialogs retain only deliberately chosen defaults: Create in the entity
+creator and Cancel in source conflict/activation reviews. A table-cell delegate
+commits its cell on Enter without also running the dialog action. Explicit input
+handlers, such as multi-field validation and action search, still run. Qt's own
+file dialogs, input prompts and message boxes retain their native keyboard
+behavior. Multiline source text is never treated as a single-field commit.
+
+`gui_keyboard` contains the small Qt helpers for text-input classification,
+explicit focus paths, marked dialog defaults and ValueRow Enter/Escape handling.
+`DesktopShortcuts` remains the shared action router, and `HierarchyTree` delegates
+plain navigation keys to document/full-ID checked full-model navigation. Modified
+viewport tool keys do not fall through into plain painting or selection tools.
+These are keyboard workflow checks, not a screen-reader certification.
+
+### Desktop appearance and readable layouts
+
+Choose **Edit → Display preferences…** from any native editor, or find it in
+shared action search. Light and High contrast use light backgrounds so the
+existing error, success and warning text remains readable. Text size ranges from
+**8 to 22 points**. The dialog stages its controls; **Apply appearance** changes
+presentation and saves the preference, while Close/Escape leaves unapplied
+choices alone. Applying keeps the dialog open. Validation and disabled states
+retain text labels and standard control states rather than relying on color.
+
+Qt uses logical font sizes and its display scaling. Larger text may require
+scrolling or resizing. Native editor content has an outer scroll area, retaining
+the same splitter, panel and input objects. Instance forms keep their own field
+scrolling; the hierarchy's explicit row-range controls remain separate from
+these content scrollbars. After a font change, a deferred scroll reveals the
+same focused input once layout has settled, without moving focus or resetting
+its draft. Source-buffer actions occupy two columns inside
+scrollable content. Tool feedback reserves two font-relative lines, so a font
+change does not clip it to an old pixel height. These changes keep controls
+reachable without resetting input text or reconstructing the document.
+
+`gui_appearance.AppearanceSettings(theme='light', font_points=10)` is immutable
+and validates the two theme keys (`light`, `high_contrast`) and whole-number
+8–22 range. `AppearancePreferences(qt_app, settings)` reads the desktop
+`QSettings`, exposing `current`, `apply(theme, font_points)`, `changed` and an
+idempotent `close()`. Missing/invalid stored values use safe defaults; the
+original application font supplies the default size where valid. The only
+persisted keys are `appearance/theme` and `appearance/font_points`.
+`AppearanceDialog` is the staged Qt form. These are optional Qt interfaces;
+engine and headless editor imports do not require them.
+
+Font, palette and application stylesheet belong to the shared QApplication.
+The service captures their original values once and maintains ordered live
+owners: the most recently created/applied desktop supplies the visible style.
+Closing another owner leaves it alone; closing the active owner restores the
+latest remaining owner's preferences; closing the last restores the original
+values. Failed desktop construction releases its lease and partial subscriptions
+so it cannot leave a prior live desktop styled by an unusable owner. Each desktop
+still stores its own chosen preferences. Native fonts,
+palettes and layouts change in place: the service does not call session edits,
+refresh/rebinding, source Save or plugin Reload. Appearance changes preserve
+pending fields, source documents, focus/caret/selection, local Undo, history,
+world/store order, RNG and simulation time. No extra simulation timer is created;
+queued, QObject-bound presentation callbacks reveal retained focus after layout.
+Qt caches resolved fonts and palettes for stylesheet rules, including color-only
+rules. When global presentation changes, the service refreshes existing style
+caches so bold headings, validation text and source controls inherit the current
+size. It does not assign individual fonts or replace text documents. An idle
+viewport resize changes presentation without sealing unrelated scene history;
+active gestures still finish under the normal resize boundary.
+
+Palette checks cover actual active/inactive/disabled foreground/background
+pairs, placeholders and selection, plus existing inline feedback colors. That
+bounded contrast evidence and keyboard behavior do not establish complete
+assistive-technology support. Available native scaling and accessibility probes
+are recorded separately; untested physical monitor and platform combinations
+remain explicit limitations.
+
+### Native scaling and accessibility evidence
+
+EV2-093 uses two isolated native X11 cases: DPR 1 with 1800×1000 logical pixels,
+and **emulated uniform DPR 1.5** with 1200×667 logical pixels on the same
+1800×1000 virtual screen. The latter is not physical mixed-DPI hardware. Qt and
+external X11 observations verify logical/physical move and resize coordinates;
+actual pointer positions are checked after converting global logical points.
+A real external offscreen move is followed by the existing placement-recovery
+API, explicitly labeled separately from native input.
+
+Both cases use xdotool to focus separate windows, open/cancel a tool choice,
+type a detached instance-field draft and cancel it with Escape. World values,
+store order, RNG, selection, history and simulation time remain unchanged. The
+single simulation timer is inactive, and controller advance calls stay zero.
+After those input checks, a labeled presentation API phase applies High contrast
+at 22 points and checks retained focus, styled heading/error font sizes and the
+focused input's visibility. That phase is not a claim of native preferences-dialog
+input; its staged dialog has separate Qt workflow coverage.
+
+The probe queries Qt's accessible roles, names, descriptions, values, states,
+action names and key bindings. A disposable private DBus session also exposes
+the application to an **external gdbus/busctl client** through AT-SPI. Bounded
+queries reach the editor window and named Position.x field, state words and
+an action interface. No accessible action is invoked and no screen reader is
+being driven. Exposing these objects does not establish reading order,
+screen-reader usability, complete graph/viewport semantics, or accessibility
+certification. The hierarchy exposes its currently materialized range; keyboard
+navigation can reach the complete filtered model separately.
+
+The wrapper clears inherited bus addresses, forces a native xcb child even when
+the test parent uses offscreen Qt, and isolates the process group. Timeout cleanup
+terminates its private bus and probe descendants; it does not use a host
+accessibility bus. Reports retain source/helper and PNG hashes, screen geometry,
+actual native coordinate targets, toolkit/client observations and test limits.
+Widget captures show observed native outcomes; they are not photographs of
+physical monitors.
+
+**NOT RUN:** physical dual monitors, physical mixed-DPI/per-monitor transitions,
+Orca or other screen-reader acceptance, Wayland, Windows and macOS. The current
+host lacks a usable Wayland compositor socket and Orca installation.
+One-screen movement/recovery, contrast checks and emulated scaling cannot
+establish those unavailable configurations. The [batch verification record](../plans/editor-v2/authoring-scale-batch-verification.json)
+links the retained evidence and the fresh combined regression results.
+
+The fresh batch completed on **7 December 2026**: **3,693 tests passed, zero failures/skips, in 607.66s**.
+Nine native reports passed 102 assertion groups; counts include repeated
+scale/earlier inspector assertions rather than that many unique workflows.
+All 331 frozen code/config hashes match before and after the suite. Reviewed
+captures show a [native field draft at DPR 1](artifacts/editor-v2-accessibility-dpr1-field-draft.png),
+[the same input domain at emulated DPR 1.5](artifacts/editor-v2-accessibility-dpr150-field-draft.png),
+[22-point High contrast with a retained focused field](artifacts/editor-v2-accessibility-dpr150-high-contrast.png)
+and [the current source-buffer layout](artifacts/editor-v2-authoring-scale-source-buffer.png).
+The earlier workspace fixture failure and its physical-scroll correction are
+retained in the record; the completed combined rerun passed that workflow too.
+
+### Instance fields, selection and behavior forms
+
+Entities distinguishes instance values from type definitions. Identity includes
+the complete generational ID. Position, Appearance, Brain, Energy and Mover lead
+the field groups; field search changes presentation only. **Open type in
+Components** selects the registered definition without applying an instance
+draft. Constraints and validation errors sit beside the input. Invalid text
+remains available for correction while the last valid value and history remain
+unchanged.
+
+**Reset field/component** uses the registered default snapshot, including the
+registration-time example of a default factory. It does not call factories or
+constructors while browsing/resetting. Each applied mutable default is an
+independent copy. Required fields without defaults, readonly/runtime fields and
+invalid defaults explain their exclusions. Component reset changes supported
+fields only, as one undoable command; pending drafts must first be resolved.
+`inspector_tools.reset_plan(world, entity, component, field=None)` describes
+detached values/exclusions; `reset_command(...)` constructs the edit. Clearing a
+Parent default follows `ReparentEntity` and removes Parent rather than leaving a
+new dangling relationship.
+
+Several selected entities replace the primary form with shared fields, **mixed**
+markers and excluded-component counts. Equal `None` is distinct from mixed data.
+`selection_tools.inspect_selection(world, entities)` returns ordered IDs and
+detached values/metadata. **Edit all** captures every target/base, retains invalid
+input in its dialog and applies a `MultiSetFields` command. Construction and Do
+check the world, registered class, component/store identities, current values,
+supported setters and entity references before mutation. A late failure restores
+attributes, caches, Parent membership/store order, spatial maps and RNG. Mutable
+values are independent per target. Undo/Redo restores exact old numeric types
+and supported Brain policy state; independent Apply operations do not merge.
+
+**Copy/Paste component data** operates on an existing component and reviews a
+strict `simworld-component`, version 1 JSON envelope. Its members are `format`,
+`version`, `component`, `fields` and `source_document_id`. The UTF-8 limit is
+1 MiB. Duplicate/unknown keys, wrong component names/types, nonfinite numbers
+and runtime/readonly fields reject before editing. Copy filters excluded fields
+before serialization, so an opaque readonly cache does not prevent copying
+supported data. `component_clipboard.copy_component_data`,
+`parse_component_data` and `paste_component_command` expose this headlessly.
+References default to explicit integer zero. Preserve requires a matching
+controller UUID/document epoch and currently live full IDs; equal numeric IDs
+from different documents never establish identity. Paste is one `MultiSetFields`
+edit, with stale-target and pending-draft protection.
+
+Reference fields retain a full decimal integer input and add a named target
+search, Frame and Clear. `reference_tools.describe_reference` distinguishes
+none/live/missing/invalid without resolving a reused slot to its new generation.
+`reference_candidates` searches names and full IDs; `set_reference_command`
+validates a declared Entity field and returns a bound command. IDs remain Python
+integers or decimal text, including values beyond 64 bits. Frame changes the
+camera only and requires a live finite Position. Missing references remain
+visible until explicitly repaired. Parent cycle checks still apply. Repairing
+an invalid `False` or `0.0` to integer zero creates a real edit; Undo restores
+its exact previous value/type.
+
+**Configure Brain** edits policy kind and parameters together through `SetFields`.
+`policy_schemas.PolicySchema`/`PolicyParameter` are versioned form descriptions,
+separate from user `ComponentSchema` definitions. `policy_schema(kind, world)`
+describes a built-in only while its registry class matches the original class;
+registered replacements/custom policies use a clearly marked Advanced JSON
+fallback. `validate_policy_params` returns detached validated parameters/defaults.
+It never constructs custom policies, runs decisions/delegates or draws world RNG.
+
+RandomWalk's automatic step is `None` (speed × dt); explicit zero means no
+movement. SeekField offers current scalar boolean/real numeric layers and typed
+radius, thresholds and boolean switches. GoTo uses finite x/y coordinates,
+arrival distance and whole retry ticks; outside/unreachable destinations retain
+the engine's no-path/retry behavior. Callable uses registered function names,
+without invoking a function while browsing. Built-in numeric parameters have
+documented nonnegative editor bounds even where raw constructors permit more.
+Custom Advanced JSON checks finite serializable data and registration, without
+promising constructor-specific semantic validation. Rule validation compiles
+existing conditions; action/delegate resolution still happens during execution.
+
+Valid typed/Advanced switches retain parameter values. An unchanged form keeps
+the exact original configuration, including omitted defaults, so its cached
+policy remains intact. Changed configuration invalidates behavior lazily; Undo
+restores the previous policy/private state, Redo retains captured edited state,
+and Stop restores the pre-play configuration/cache snapshot. Obsolete document,
+component, class, policy definition or base configuration rejects Apply.
+
+For Rule policies, **Edit rule conditions** edits existing rules only. Operands
+cover component fields, scalar layers, aliases, terrain, random, finite numbers
+and quoted strings, with the existing six comparisons and ordered AND grammar.
+Missing entity components still compare false; the editor creates no store while
+browsing. There is no new OR/NOT/executable-node grammar. Unsupported expressions
+remain readable in a read-only Advanced view. The child dialog preserves actions,
+aliases, rule order, envelope shape and unrelated metadata; untouched `when`
+strings/dictionaries/lists/None/absence retain their exact representation.
+Accepting the child changes only the parent draft; outer Apply makes one scene
+edit. `rule_conditions.condition_rows`, `validate_condition_rows`,
+`condition_summary`, `rule_data` and `replace_rule_conditions` expose the same
+parser-based detached workflow without Qt.
+The child window's read-only pane shows the stored rule; the controls and summary
+above it show the current condition draft until accepted.
+
+The [inspector batch record](../plans/editor-v2/inspector-batch-verification.json)
+records the EV2-064–073 checks separately from the authoring gate. That dated suite passed
+**3,056 tests, zero skips, in 269.77s**; **57 native Qt workflow groups**, including seven new physical-input groups passed on authenticated
+single-screen X11 at DPR 1. Physical dual-monitor, mixed-DPI, Wayland, Windows
+and macOS configurations remain NOT RUN. Inspected native
+captures show [field validation](artifacts/editor-v2-inspector-instance-inline-validation.png),
+[component paste review](artifacts/editor-v2-inspector-component-paste-review.png),
+[typed field seeking](artifacts/editor-v2-inspector-typed-brain-seek_field.png) and
+[structured conditions](artifacts/editor-v2-inspector-structured-rule-conditions.png).
+
+
+### Rule actions, migration review and source conflicts
+
+**Edit rule actions / examples** opens a detached child of Configure Brain. A
+rule supplies an ordered action list, or delegates to a supported built-in brain.
+The dialog offers registered, recognized built-in request types with their typed
+parameters; it does not execute an action to build its controls. It supports
+adding, removing and reordering requests/rules. Idle, Move right and the available
+field-seeking examples append rules explicitly. The first matching rule wins:
+an earlier Always rule can hide a later example. The read-only Advanced pane
+keeps unsupported requests visible; an untouched old request can be retained or
+reordered without being revalidated as a newly authored request.
+
+`rule_actions.action_choices`, `action_fields`, `rule_actions`,
+`replace_rule_actions`, `rule_presets` and `append_preset` are the headless
+interfaces. New or changed requests validate finite data, required parameters,
+recognized action/policy definitions and live full-width entity references.
+Unchanged requests preserve omitted defaults and even stale old targets;
+editing that request requires a valid replacement. Browsing never constructs a
+custom policy or draws RNG. Accepting this child edits only the parent Brain
+draft. Cancel on the parent changes nothing; parent Apply commits one cache-aware
+scene command. Existing conditions, aliases and unrelated rule metadata survive.
+
+**Components → Edit user type** now requires a migration review. The first Apply
+(or Preview migration) shows live instances, scene prefabs, changed/removed/added
+fields, old/new values and default changes. Empty prefab mappings can inherit a
+changed default, so they count as affected usages too. If a retained old value
+cannot satisfy the new field definition, the preview names the replacement
+default and reason. Review all losses before the second Apply. Editing the
+candidate invalidates its review; changed classes, usages or bases require a
+fresh review. Cancel has no mutation. Delete also reviews all affected scene
+usages before confirmation.
+
+`schema_migration.plan_schema_migration(session, schema)` and
+`plan_schema_migration(session, delete=name)` return detached `MigrationPlan`
+objects. `describe()` formats the review, `require_supported()` rejects an
+unsupported operation and `validate_current(session)` checks the original
+signature immediately before commit. Plans enumerate live entities, scene
+prefabs and persisted project-prefab files separately. Nonzero entity-reference
+type defaults and malformed/stale usages reject before publication. A persisted
+project-prefab usage, including a shadowed file, rejects the migration: those
+files have an independent save lifecycle and cannot be rewound by scene Undo.
+No automatic file-template rewrite is supported.
+
+Successful migration/deletion is one scene-history operation. Undo restores
+original registry/class/instance identities, values and mapping/store/prefab
+order; Redo restores the captured replacement identities. Redo revalidates its
+bases rather than silently migrating newer data. This protection also applies
+to headless session schema methods; constructing a fresh schema store is a
+separate factory operation, not an interactive migration.
+
+**View Python source** resolves the current registered definition and owner.
+`source_ownership.component_source`, `system_source` and `source_location`
+return a `SourceLocation` with owner, Python module, existing path, optional line,
+engine plugin name and a readable reason. Generated user schemas route to
+Components. Plugin classes are inspectable even after their temporary Python
+module has left `sys.modules`; the loaded engine module's recorded file remains
+authoritative. Unavailable lines/paths stay explicitly unavailable. Inspection
+imports or executes no Python. The source window can route to the owning plugin
+in Systems for diagnostics and an explicit Reload.
+
+After class/system replacement, pending field and schema text stays retained.
+**Conflicting drafts — Review** is available in every desktop window. Keep
+preserves the text for copying; Discard listed conflicts removes those drafts
+and permits rebinding to current data. Neither choice applies stale data.
+Failed reload preserves valid live registrations and drafts and reports the
+plugin error. Successful compatible reload refreshes clean controls; obsolete
+instance/system/schema drafts cannot apply to replacement objects.
+
+The [EV2-077 phase record](../plans/editor-v2/inspector-phase-verification.json)
+records **3,161 tests, zero failures/skips, in 400.92s** and 74 native assertion
+groups across six probes. Its 17-group inspector probe repeats the earlier seven
+inspector flows and adds ten, with 27 hashed captures. Reviewed captures include
+[rule actions](artifacts/editor-v2-inspector-phase-rule-actions-delegation-presets.png),
+[migration review](artifacts/editor-v2-inspector-phase-migration-preview-cancel.png)
+and [retained reload conflicts](artifacts/editor-v2-inspector-phase-plugin-instance-and-system-conflicts.png).
+These results establish single-screen authenticated X11 at DPR1; physical dual
+monitors, mixed DPI, Wayland, Windows and macOS remain NOT RUN. The earlier batch
+record above remains a dated snapshot.
+
+
+### Editing a system schedule
+
+Systems offers enabled, order, an existing-stage picker and **Every (positive
+whole ticks)**. Selecting a stage changes only its draft text; Apply commits a
+`SetSystemStage` command. Frequency uses `SetSystemEvery` and a Python integer
+input, so large intervals are not narrowed through a toolkit spin box. New
+values must be positive whole numbers; legacy source intervals <=1 still run
+each tick and can be restored by Undo. Both commands preserve the original
+system/callable/module/registration sequence and invalidate cached ordering.
+The headless session methods are `set_system_stage(name, stage)` and
+`set_system_every(name, every)`; both require Edit mode.
+
+The tree's **Execution rank** is the current position in ordered execution.
+**Registration sequence** in details is the actual `SystemDef.seq`, which can
+have gaps after reload. The notice is explicitly the **next pass at tick N**:
+the scheduler runs at the current tick, then World.step increments it. A system
+is eligible when enabled, its module is enabled and its interval is due. Tick
+zero is due for every positive interval. Earlier systems can still raise or
+change gates, so eligible does not promise that the call will occur.
+
+`system_preview.system_execution(world, name)` reads those gates without running
+code, warming scheduler order or drawing RNG. It reports system-disabled before
+module-disabled before frequency-skipped. A changed control is not reflected in
+the notice until Apply. Undo/Redo, Save/reopen, recovery and Stop restore the
+committed schedule through the scene/snapshot interfaces described above.
+
+### Actual execution and profiling
+
+The second Systems notice describes the last **observed attempt**, separately
+from the next-pass prediction. `Scheduler.last_pass` is `None` before a pass and
+then holds an immutable `PassObservation`. Attempt IDs increase even when a pass
+fails or direct calls repeat the same world tick. Each snapshot slot reports
+**ran**, **skipped**, **failed** or **not reached**. Skip reasons come from the
+actual enabled/module/frequency checks; an earlier system may change those gates
+before a later system is visited. Records retain the pass tick and actual
+decision tick. Failures distinguish system calls, their command flush, stage
+event dispatch and stage command flushing. Later slots remain not reached.
+
+`SystemObservation` stores primitive metadata and weak definition/function
+identity checks. Removed or replaced code is displayed as historical or
+unverifiable, rather than receiving credit for the old implementation's work.
+Only the last completed/failed attempt is retained. Diagnostics do not call a
+system again or consume world RNG. Exception details are bounded primitive
+messages; recording them invokes no custom exception formatting hooks.
+
+`simworld.editor.system_observations.system_observation(world, name)` returns a
+frozen view with `last_pass`, `record`, `current`, `cumulative_seconds`,
+`profiling_enabled` and a readable `description`. It performs no scheduling,
+sorting, execution or cache warming. The UI bounds its summary and exposes the
+complete recorded description through its tooltip/accessibility description.
+
+**Profile system timing** toggles the existing `scheduler.profile` flag. A timed
+attempt includes the function and its per-system command flush, including failed
+attempts; stage events and stage command flushes are outside that interval.
+`scheduler.timings[name]` is accumulated seconds by name and may include earlier
+implementations. The panel does not infer an average or sample count. Last
+duration is shown only when that matching record was measured. **Reset timing
+totals** clears cumulative totals without inventing another pass or clearing the
+last observation. Profiling adds overhead; both controls are runtime diagnostics,
+outside scene commands and dirty state. Observations and timings remain after
+Stop/Restore and are neither serialized nor rewound with the authored world.
+
+
+### Drafting and saving project Python
+
+In Systems, select a loaded project plugin and choose **Edit selected plugin
+source**. This opens a modeless Python text window beside the core editor
+windows. Package/built-in source and external plugins stay inspectable read-only.
+The editable file must be the loaded module's authoritative regular `.py` file,
+a direct child of the current project's real `plugins/` directory. Nested paths,
+symlink files/directories, missing files and paths outside that project reject.
+Browsing does not create a buffer. **Create custom system** also opens a buffer
+for a file actually published by this document's reviewed template workflow,
+before that plugin has been activated.
+
+A buffer belongs to the opening document ID, project root and canonical path.
+Selection changes, Hide, Escape and window close retain its text. Every desktop
+window has a **Python buffers** indicator that reopens retained windows. New/Open
+retains old buffers read-only under their original identities for copying or
+explicit discard; it cannot redirect their Save to a new project or file. Preview
+also makes source authoring read-only. File changes are polled by the existing
+application timer rather than another simulation clock.
+
+The window distinguishes buffer, disk and applied source versions. SHA-256
+compares actual bytes, so equal size/mtime does not hide an external edit. The
+loader's runtime-only `ModuleState.applied_source_digest` describes exactly the
+UTF-8 bytes compiled, including when setup changes its own file afterward. A
+reload stages that identity until setup, override reconciliation and component
+migration all succeed. Failure restores the previous module/digest. These hashes
+are not serialized module options or a claim that arbitrary Python side effects
+can be undone.
+
+**Check syntax** compiles the detached text using its filename and
+`dont_inherit=True`; it executes no code. Syntax failures show file/line/column
+and retain editable text. **Save source** (or Ctrl+S within this window) checks
+syntax and ownership, then writes and fsyncs a same-directory temporary file,
+preserves file mode and replaces this selected file atomically. Source Save
+never reloads/registers code, adds/seals a scene-history command, or marks scene
+changes clean. The applied code keeps running until an explicit plugin Reload.
+Local text Undo after a file Save changes the buffer, not the saved file.
+
+If disk content changed, Save opens a review of one captured disk version:
+Cancel retains both versions; **Use reviewed disk** explicitly replaces buffer
+text; **Overwrite reviewed file** saves the buffer over that reviewed version.
+Both decisions recheck the exact displayed digest and current authority. A
+changed review version rejects for another review. A deleted file is not silently
+recreated. Unchanged saves retain original bytes, CRLF, inode and mtime. On Save
+failure the old file and editable buffer remain; newer text arriving during a
+successful write stays pending rather than becoming falsely clean. Temp cleanup
+uses the original directory descriptor where supported, including a rejected
+directory rename. Content/ownership checks are bounded checks before replacement,
+not a cross-process compare-and-swap or multi-file source transaction.
+
+Scene Save/Save All, Play and scene Apply exclude Python buffers. Quit separately
+offers Save source files, Discard buffers, Keep open and Cancel. File saves run
+individually: an earlier successful explicit save remains if a later member
+fails. Requested buffer discard waits for the scene decision/save to succeed.
+Any newer/unreviewed pending source text keeps Quit open. Actual final disposal
+is separate from the interactive Quit decision.
+
+The headless API is in `simworld.editor.source_drafts`:
+
+| Interface | Purpose |
+| --- | --- |
+| `owned_plugin_path(session, plugin)` | Pure ownership/path check without creating a buffer |
+| `SourceDraftStore.open(session, plugin)` | Open or reuse this document's owned buffer |
+| `open_created(session, prepared_plan)` | Open the exact file published by a reviewed template; no activation |
+| `values()`, `get(key)`, `discard(key)` | Enumerate, find or explicitly forget retained buffers; no file writes |
+| `SourceDraft.text`, `pending`, `key`, `path`, `plugin` | Detached normalized text, dirtiness and stable opening identity |
+| `status(session)` | Immutable snapshot of authority, current disk text/digest, baseline/buffer/applied identities and differences |
+| `check_syntax()` | Syntax-only validation; no execution or write |
+| `owned_path(session)` | Fresh original-document/ownership/Edit check for file actions, including created files |
+| `save(session, overwrite_expected_digest=None)` | Validated atomic file Save, returning its Path; optional exact reviewed external version |
+| `reload_disk(expected_review_digest=...)` | Explicitly adopt the reviewed disk bytes/text; no Python reload |
+
+### Creating and activating project systems
+
+**Systems → Create custom system** previews a small plugin using the public
+`from simworld import system` API. Choose a unique public Python name and an
+existing stage. The reviewed proposal captures the document/world, project and
+directory identities. Cancel creates nothing. Create writes one complete file
+with an exclusive no-overwrite publication; collisions, changed ownership and
+write failures reject. The template opens in an editable retained buffer. Its
+private publication receipt authorizes that created file without treating every
+unloaded Python file as writable. This file operation executes no code, registers
+no systems, adds no scene command and does not mark scene data saved.
+
+**Reload** opens a review of the exact saved source and its SHA-256, alongside
+unsaved buffer text where present. **Reload reviewed saved disk** retains the
+buffer and activates only that reviewed saved version. **Save and Reload** saves
+the reviewed buffer, checks that no newer text or live binding appeared, and
+requires the resulting saved bytes to equal the reviewed text. Cancel retains
+both versions. A changed disk, document, owner, live registration or schedule
+requires a fresh review. Creating, typing and Save never imply activation.
+
+Activation executes trusted module/setup Python. A new project file is activated
+individually; other files in its directory do not execute as a side effect of
+that action. The loader consumes the exact validated review bytes and publishes
+their applied digest after successful setup, schedule reconciliation and
+supported component migration. First activation records its directory for
+portable scene/recovery prerequisites. Existing authoritative external plugins
+can be explicitly reloaded, while their source remains read-only here.
+
+The rollback boundary restores registrations, supported migrations, stages,
+sequences and plugin directories on failure. It covers component, brain,
+brain-function and module registry mappings as well as system/event/action
+registrations. Arbitrary in-place mutations of unrelated world data and external
+Python effects cannot be undone by this transaction. Failed activation keeps the
+prior applied identity and retained source/scene drafts. Successful replacement
+makes obsolete scene drafts visibly conflicted. Component-class changes or
+removed systems clear incompatible scene history with a diagnostic; compatible
+same-name code changes retain history. Source Save itself has no scene Undo.
+
+The headless interfaces are:
+
+| Interface | Purpose |
+| --- | --- |
+| `system_templates.suggest_system_name(session, base='custom_system')` | Find an available name without reserving it |
+| `prepare_system_template(session, name, stage='update', order=50, every=1)` | Return an immutable reviewed `PreparedSystemTemplate` |
+| `plan.validate_current(session)`, `plan.publish(session)` | Recheck the proposal, then explicitly publish one file |
+| `plan.publication`, `plan.published_path(session)` | Inspect/validate an actual publication receipt |
+| `source_activation.prepare_plugin_activation(session, plugin, path=None)` | Read a saved file and capture exact bytes plus current live bindings; no execution |
+| `PluginActivationPlan.validate_binding(session)` | Recheck bindings while allowing only an explicit file Save |
+| `validate_current(session)` | Also require the reviewed saved bytes/hash to remain current |
+| `EditorSession.activate_plugin(plan)` or `plan.activate(session)` | Explicitly activate that review; failures log and return `None` |
+
+This complete headless example creates and edits a file, activates it explicitly,
+then restores the authored world after one preview tick:
+
+```python
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from simworld import World
+from simworld.editor import EditorSession
+from simworld.editor.project import ProjectManager
+from simworld.editor.system_templates import prepare_system_template
+from simworld.editor.source_drafts import SourceDraftStore
+from simworld.editor.source_activation import prepare_plugin_activation
+
+with TemporaryDirectory() as directory:
+    project = ProjectManager.create(Path(directory) / "project")
+    session = EditorSession(World(12, 10, seed=84), project=project)
+    template = prepare_system_template(session, "count_updates")
+    template.publish(session)
+    draft = SourceDraftStore().open_created(session, template)
+    draft.text = draft.text.replace(
+        "    pass\n",
+        '    world.resources["visits"] = world.resources.get("visits", 0) + 1\n',
+    )
+    draft.save(session)
+    assert "count_updates" not in session.world._systems
+    activation = prepare_plugin_activation(session, template.plugin)
+    assert session.activate_plugin(activation) == ["count_updates"]
+    session.step_once()
+    assert session.world.resources["visits"] == 1
+    session.stop()
+    assert session.world.resources.get("visits", 0) == 0
+```
+
+The [EV2-087 native system-authoring gate](../plans/editor-v2/system-authoring-phase-verification.json)
+passed **3,534 tests, zero failures/skips, in 483.06s**. Seven fresh native probes
+passed 88 assertion groups, including fourteen new physical-input authoring groups
+and seven repeated earlier inspector assertions. The new flows cover Create,
+source typing/Save/conflicts, exact reviewed activation, stage/frequency edits,
+actual execution/profiling, Restore, reload failures and portable scene reopening.
+Reviewed captures show [saved source before activation](artifacts/editor-v2-system-authoring-saved-unapplied.png),
+[retained unsaved source](artifacts/editor-v2-system-authoring-retained-source.png)
+and [reopened execution](artifacts/editor-v2-system-authoring-reopened-execution.png).
+These checks use one authenticated virtual X11 screen at 1800×1000/DPR1. Physical
+dual monitors, mixed DPI, Wayland, Windows and macOS remain NOT RUN.
+
+The [EV2-074–083 batch record](../plans/editor-v2/systems-batch-verification.json)
+records **3,362 passed, zero failures/skips, in 410.01s**, rerunning the six native
+probes and their 74 assertion groups. Focused source coverage includes 60 headless
+cases and 31 Qt cases for syntax, conflicts, failures, history and Quit behavior.
+The inspected [schedule](artifacts/editor-v2-system-schedule.png) and
+[saved source buffer](artifacts/editor-v2-source-buffer.png) images are offscreen
+Qt layout captures, not native input or monitor acceptance. The platform limits
+of the earlier gates still apply.
 
 ### Viewport authoring tools
 
@@ -4826,12 +5518,14 @@ target. A changed base value or obsolete target disables Apply with a conflict;
 discard/reload it before creating a new edit.
 
 User component forms are detached schema drafts. Typing publishes no class or
-instance change. Apply validates before using the existing reversible command;
-Cancel leaves registration unchanged. Current preflight rejects affected scene
-or project prefabs, populated field removal, invalid carried values and
-unsupported nonzero entity-reference defaults. It does not claim arbitrary type,
-default, prefab or reference migrations. Python-owned types remain inspectable
-and cannot be overwritten by the user-schema form.
+instance change. Apply reviews live instances, scene prefabs, field/default
+changes and any replacement of an invalid carried value before committing a
+reversible migration. Populated field removal requires that review too. Cancel
+leaves registration unchanged. Persisted project-prefab usages, malformed/stale
+source usages and unsupported nonzero entity-reference defaults reject before
+mutation. Python-owned types remain inspectable and cannot be overwritten by
+the user-schema form. See the migration review above for exact Undo/Redo and
+file-template limits.
 
 Scene Undo/Redo is shared across windows. A completed field edit or gesture is
 separate from another deliberate commit; focused text controls retain their own
@@ -4920,12 +5614,15 @@ misreporting a durable save as failed. The
 [recovery format](../plans/editor-v2/recovery-format.md) records these rules and
 the publication protocol.
 
-Source viewing is read-only and does not execute Python. **Reload plugin** is an
-explicit Edit-only request to activate saved trusted code. Component-changing
-reload may clear incompatible history; diagnostics explain failures and those
-boundaries. Embedded source drafting/saving and stage/frequency authoring remain
-later work. They must not be inferred from the displayed source and scheduling
-metadata. Saving a scene never implies saving or reloading Python files.
+Source viewing is read-only and does not execute Python. Owned project plugins
+also offer a separate editable source buffer with syntax checks and explicit
+file Save. Stage/frequency changes use scene commands; source Save uses no scene
+history. **Reload plugin** is an explicit Edit-only request to activate saved
+trusted code. Component-changing reload may clear incompatible history;
+diagnostics explain failures and those boundaries. Saving a scene never implies
+saving or reloading Python files. Custom-system templates and the integrated
+Save/Reload workflow are available through the reviewed template and activation
+interfaces described above.
 
 ### Layout preferences and evidence limits
 
@@ -5058,6 +5755,44 @@ when the stack is nonempty and otherwise returns None.
 `decorate` functions support both bare usage and usage with options. They return
 a function or class for Python to bind to the original name; registration is an
 additional effect of applying the decorator.
+
+## Desktop release audit additions
+
+EV2-094 stresses 30 close/reopen/raise/minimize/restore cycles for each auxiliary
+role, eight project replacements and disposal with pending drafts/queued layout
+work. A canceled Qt single-shot can retain its Python callable after context
+destruction. `DesktopApp.appearance_changed()` therefore captures weak desktop
+and input references; its callback checks the live desktop, closed flag and
+current focus before revealing anything. It never owns the desktop or a dead
+widget wrapper. The [49-check audit](../plans/editor-v2/lifetime-verification.json)
+includes weak-reference collection and fixed timer/listener/action counts.
+
+The [performance decision](../plans/editor-v2/performance-decision.md) records
+nine fresh native workers at 1k/3k/10k populations, timing noise, process memory
+and exact canvas/tree refresh image comparisons. No application performance
+change was accepted. Full hierarchy inspection and synchronous filtering remain
+stress limits; a reliable direct-mutation invalidation contract must precede
+caching. The [354-check failure audit](../plans/editor-v2/failure-boundary-verification.json)
+covers old supported files, recovery, migration reviews, source/save/override
+failures and retained drafts across all five windows. Plain worlds and scene-v1
+legacy order metadata reopen; scene-v0 requires an explicit registered migration
+and future formats reject. Detached activation validators raise;
+`EditorSession.activate_plugin()` logs validation/activation errors and returns
+`None`, matching session reload semantics.
+
+The [native release record](../plans/editor-v2/release-native-verification.json)
+contains nine fresh reports and six visually inspected captures. At maximum
+font/scale, scrolling is needed and compact status/header text can truncate.
+Available Qt/AT-SPI observations do not establish screen-reader or physical
+mixed-monitor acceptance. The [final regression gate](../plans/editor-v2/release-regression-verification.json)
+passed 3,702 tests with no failures/skips in 624.51 s, with all 333 frozen
+code/configuration hashes unchanged. A separate xcb lifetime run passed four
+checks. [Fresh non-editable wheel installs](../plans/editor-v2/installation-verification.json)
+verified core-only imports, Qt five-window launch/disposal and retained Dear
+PyGui launch/disposal; all 97 package Python files exactly matched the checkout.
+The installed Qt smoke used 6.12.0 and the main real-input suite used 6.12.1.
+The [local release handoff](../plans/editor-v2/release-handoff.md) records the
+complete 100-step ledger, scope, timings, image/state evidence and remaining limits.
 
 ## Current implementation boundary
 

@@ -1,0 +1,56 @@
+{
+  "step": "EV2-096",
+  "result": "PASS",
+  "command": ".venv/bin/python -m pytest tests/test_desktop_failure_boundaries.py tests/test_document_preparation.py tests/test_desktop_file_workflows.py tests/test_editor_scenes.py tests/test_editor_project.py tests/test_scene_portability.py tests/test_recovery_restore.py tests/test_recovery_store.py tests/test_schema_migration.py tests/test_schema_migration_qt.py tests/test_source_activation.py tests/test_source_activation_qt.py tests/test_source_conflicts_qt.py tests/test_system_overrides.py tests/test_system_override_reload.py tests/test_plugin_reload.py tests/test_plugin_reload_data.py tests/test_source_drafts.py tests/test_save_transactions.py tests/test_session_save_transactions.py --override-ini=addopts= -q --tb=short",
+  "tests": {
+    "passed": 354,
+    "failed": 0,
+    "skipped": 0,
+    "seconds": 53.98
+  },
+  "log": {
+    "path": "out/editor-v2/failures096-gate.log",
+    "sha256": "7b9c6a84335d55288ae482887362e537d6d38584f285ec08cdfb94b505a10e86"
+  },
+  "matrix": {
+    "old_inputs": "Plain engine worlds, scene-v1 legacy system_order metadata, project-v1, moved projects with stale absolute plugin paths; unsupported scene-v0 without registered migration and future versions reject.",
+    "cross_window_replacement": "All five role windows retain the shared session. Instance row, migration plan, activation plan and file buffer cannot edit replacement data; source text is retained read-only.",
+    "recovery": "Checksum and semantic corruption, plugin prerequisites, registry rollback, exact state/order/RNG and interrupted writes.",
+    "schema_migration": "Detached exact-usage reviews; change-since-review rejection; repeated Undo/Redo; persisted project prefab usages reject.",
+    "source_activation": "Exact reviewed bytes, saved/pending separation, ownership/document races, failed compilation/write/setup and stale override rejection.",
+    "file_boundaries": "Save transaction checkpoints and killed writer subprocesses reopen a complete supported generation; failed first project save preserves identity.",
+    "plugin_reload": "Supported registrations/components/stages/layers and overrides roll back; class replacement or removed systems invalidate incompatible history."
+  },
+  "documented_limits": [
+    "Trusted Python external effects and arbitrary unrelated in-place world mutation are not transactionally reversible.",
+    "Source Save is outside scene Undo; its final digest check plus os.replace is not a cross-process compare-and-swap lock.",
+    "No bundled scene-version-0 migration exists; explicit registered migrations only.",
+    "Recovery is authored supported data, not a checkpoint of opaque runtime policy caches."
+  ],
+  "test_sources": {
+    "tests/test_desktop_failure_boundaries.py": "6d1d0b61bfb4ba8e6bc6f8b7ae07cd657bee56260dd92924a72a9d69f4d539d6",
+    "tests/test_document_preparation.py": "0ffe131fd8519107fbf405620ef0194b3fb53eb35ebd9ae49e1e8305736107de",
+    "tests/test_desktop_file_workflows.py": "df4e55ef29fc01bc63c712d3016052b9f1593c2b9834bc7fcfee1db01b1077c6",
+    "tests/test_editor_scenes.py": "b5099bcf6ee4ff90fa206ffeedf36acedba49ac420574e32e811cbfe52729a75",
+    "tests/test_editor_project.py": "a652f57cb63ac7b80742259394e9f297a9345ff019d7f12fb3ece8ac61daa50a",
+    "tests/test_scene_portability.py": "2385921e99ab023888c6ccad06296650d1d678a7cd4bd164ff9459cec0722988",
+    "tests/test_recovery_restore.py": "3a34bea635a6e8b2f2d4b65e5ffa645988476b99c960b9476dd938f492298b75",
+    "tests/test_recovery_store.py": "c456dc6d0544ff456018512b7feac712907fdf78fff338c74e551c7a9c7e6a7f",
+    "tests/test_schema_migration.py": "258ee089fd43f97c5100a3f19ef3b13f76deb70174d302cc2e00d8433cda2c9b",
+    "tests/test_schema_migration_qt.py": "8d6025d3e153818223f3a0333fb533d530b5c2e58036c0d9379d844e659fa55c",
+    "tests/test_source_activation.py": "bd583649e0c9c9b8d116ddaddf1131ce489737c349104929c86effb8c14b24ff",
+    "tests/test_source_activation_qt.py": "91becdb14ea8785dcef88093e86fc07072bd9c4468d7f34f037befb97b03049d",
+    "tests/test_source_conflicts_qt.py": "f0984f640e7d24fcdee5a2b0846a73dd6be04ecb994140e958d25f8229c3565b",
+    "tests/test_system_overrides.py": "af0f49e2829efc7981938b4bcb896adc567afbfe333a528c791c753891097025",
+    "tests/test_system_override_reload.py": "464f5bf9209a4265935e631febfbf5829c61e39e8eb373622521e5088f0cbe18",
+    "tests/test_plugin_reload.py": "5ea37b0b2a5389778d9b3d172bb72fadfb618c3fb31e33491374fb420f62904c",
+    "tests/test_plugin_reload_data.py": "2bf65a4bfc948e6595cddc47f025e16d2d29f3ee8c35461187b8282bd81da6fd",
+    "tests/test_source_drafts.py": "96943bda47cac905335371ab9439590aa23dbeab0bd0aea8994531254f6bf318",
+    "tests/test_save_transactions.py": "88773f43b759e308818ccb1d15c58592b4b649e8516a6899940cdbb9962ae906",
+    "tests/test_session_save_transactions.py": "c680869dfb171883dd3629576952a22f5a305186224ded2a9e3f55bc7b03ad4a"
+  },
+  "earlier_attempt": {
+    "path": "out/editor-v2/failures096.log",
+    "result": "4 failed, 333 passed; new harness incorrectly expected session activation to raise; corrected to validate the documented diagnostic/None contract before this clean gate."
+  }
+}

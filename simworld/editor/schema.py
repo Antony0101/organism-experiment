@@ -255,67 +255,67 @@ class SchemaStore:
             commit(root, self.save_payloads(folder))
 
 
-def _migrate(comp, info):
-    values = {}
-    for fi in info.fields:
-        if hasattr(comp, fi.name):
-            try:
-                values[fi.name] = coerce_value(fi, getattr(comp, fi.name))
-            except ValidationError:
-                pass  # A shared value invalid under the new schema gets its default.
-    return info.cls(**values)
-
-
 class _SchemaCommand(Command):
-    def _capture(self, world, name):
-        self.name = name
-        self.old_schema = self.store.schemas.get(name)
-        self.old_info = COMPONENTS._items.get(name)
-        self.old_instances = dict(world._stores.get(name, {}))
+    def _plan(self, world):
+        from .schema_migration import prepare_schema_migration
+        return prepare_schema_migration(self.store, world, self.schema,
+                                        delete=self.name if self.schema is None else None,
+                                        project=self.project)
+
+    def do(self, world):
+        plan = self._plan(world).require_supported()
+        if not self._prepared:
+            # Everything that can fail is prepared before publishing any state.
+            self._world, self._signature = world, plan.signature
+            self.name = plan.name
+            self.old_schemas = dict(self.store.schemas)
+            self.old_registry = dict(COMPONENTS.items())
+            self.old_instances = dict(world._stores.get(self.name, {}))
+            self.old_values = {usage.identifier: deepcopy(usage.before) for usage in plan.entity_changes}
+            self.old_prefabs = dict(world._prefabs)
+            self.new_schemas, self.new_registry = dict(self.old_schemas), dict(self.old_registry)
+            if plan.deletion:
+                self.new_schemas.pop(self.name)
+                self.new_registry.pop(self.name)
+            else:
+                self.new_schemas[self.name] = plan.schema
+                self.new_registry[self.name] = plan._info
+            self.new_instances, self.new_prefabs = plan._instances, plan._prefabs
+            self.new_values = {usage.identifier: deepcopy(usage.after) for usage in plan.entity_changes}
+            self._prepared = True
+        elif world is not self._world or plan.signature != self._signature:
+            raise ValidationError("Schema migration inputs changed before redo.")
+        self._write(world, self.new_schemas, self.new_registry, self.new_instances,
+                    self.new_values, self.new_prefabs)
+
+    def _write(self, world, schemas, registry, instances, values, prefabs):
+        for entity, instance in instances.items():
+            for name, value in values[entity].items():
+                setattr(instance, name, deepcopy(value))
+        for target, saved in ((self.store.schemas, schemas), (COMPONENTS._items, registry),
+                              (world._stores.setdefault(self.name, {}), instances),
+                              (world._prefabs, prefabs)):
+            target.clear()
+            target.update(saved)
 
     def undo(self, world):
-        if self.old_schema is None:
-            self.store.schemas.pop(self.name, None)
-        else:
-            self.store.schemas[self.name] = self.old_schema
-        if self.old_info is None:
-            COMPONENTS.unregister(self.name)
-        else:
-            COMPONENTS.register(self.name, self.old_info, replace=True)
-        live = world._stores.setdefault(self.name, {})
-        live.clear()
-        live.update(self.old_instances)
+        self._write(world, self.old_schemas, self.old_registry, self.old_instances,
+                    self.old_values, self.old_prefabs)
 
 
 class DefineComponentSchema(_SchemaCommand):
     label = "Define component schema"
 
-    def __init__(self, store, schema):
-        self.store = store
+    def __init__(self, store, schema, *, project=None):
+        self.store, self.project = store, project
         self.schema = ComponentSchema.from_dict(schema.to_dict()) if isinstance(schema, ComponentSchema) else ComponentSchema.from_dict(schema)
-
-    def do(self, world):
-        schema, info = self.store._prepare(self.schema, define=True)
-        # Migrate every instance before publishing any class/description/data.
-        migrated = {e: _migrate(comp, info) for e, comp in world._stores.get(schema.name, {}).items()}
-        self._capture(world, schema.name)
-        self.store.schemas[schema.name] = schema
-        COMPONENTS.register(schema.name, info, replace=True)
-        live = world._stores.setdefault(schema.name, {})
-        live.clear()
-        live.update(migrated)
+        self._prepared = False
 
 
 class RemoveComponentSchema(_SchemaCommand):
     label = "Remove component schema"
 
-    def __init__(self, store, name):
-        self.store, self.name = store, name
-
-    def do(self, world):
-        if self.name not in self.store.schemas:
-            raise SchemaError(f"Unknown schema {self.name!r}.")
-        self.store.check_name_free(self.name)
-        self._capture(world, self.name)
-        self.store.remove(self.name)
-        world._stores.setdefault(self.name, {}).clear()
+    def __init__(self, store, name, *, project=None):
+        self.store, self.name, self.project = store, name, project
+        self.schema = None
+        self._prepared = False

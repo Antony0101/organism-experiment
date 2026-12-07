@@ -16,6 +16,7 @@ CASES = [
     ("RemoveComponent", lambda w, e: ed.RemoveComponent(e, "Parent")),
     ("SetFields", lambda w, e: ed.SetFields(e, Position, {"x": float("nan")})),
     ("SetField", lambda w, e: ed.SetField(e, Position, "missing", 1)),
+    ("MultiSetFields", lambda w, e: ed.MultiSetFields(w, [e, 0], Position, {"x": 1})),
     ("TranslateEntities", lambda w, e: ed.TranslateEntities([e, 0], (1, 1))),
     ("SpawnPrefabBatch", lambda w, e: ed.SpawnPrefabBatch("missing", [(0, 0)])),
     ("ApplyGeneratedTerrain", lambda w, e: ed.ApplyGeneratedTerrain(None)),
@@ -31,6 +32,8 @@ CASES = [
     ("SetModuleEnabled", lambda w, e: ed.SetModuleEnabled("missing", False)),
     ("SetSystemEnabled", lambda w, e: ed.SetSystemEnabled("missing", False)),
     ("SetSystemOrder", lambda w, e: ed.SetSystemOrder("missing", 1)),
+    ("SetSystemStage", lambda w, e: ed.SetSystemStage("spatial_sync", "missing")),
+    ("SetSystemEvery", lambda w, e: ed.SetSystemEvery("spatial_sync", 0)),
     ("DefinePrefab", lambda w, e: ed.DefinePrefab("bad", {"Position": {"missing": 1}})),
     ("DefinePrefabFromEntity", lambda w, e: ed.DefinePrefabFromEntity(w, 0, "bad")),
     ("DeletePrefab", lambda w, e: ed.DeletePrefab("missing")),
@@ -71,6 +74,8 @@ def test_audit_accounts_for_every_exported_concrete_command():
     lambda w, e: ed.SetModuleEnabled("core", True),
     lambda w, e: ed.SetSystemEnabled("spatial_sync", True),
     lambda w, e: ed.SetSystemOrder("spatial_sync", -100),
+    lambda w, e: ed.SetSystemStage("spatial_sync", "sense"),
+    lambda w, e: ed.SetSystemEvery("spatial_sync", 1),
 ])
 def test_noops_preserve_world_history_and_redo(factory):
     world, stack = build_demo(), ed.CommandStack()

@@ -188,7 +188,7 @@ def test_session_duplicate_and_overlapping_recursive_delete_are_single_exact_gro
 
 
 @pytest.mark.parametrize("operation", ["rename", "reparent", "field", "add", "remove", "setting", "module",
-                                       "system_enabled", "system_order", "define_terrain", "edit_terrain", "delete_prefab",
+                                       "system_enabled", "system_order", "system_stage", "system_every", "define_terrain", "edit_terrain", "delete_prefab",
                                        "create", "spawn", "capture"])
 def test_session_edit_facades_roundtrip_and_guard_mode(session, operation):
     from simworld import Appearance
@@ -207,6 +207,8 @@ def test_session_edit_facades_roundtrip_and_guard_mode(session, operation):
         "module": lambda: session.set_module_enabled("core", False),
         "system_enabled": lambda: session.set_system_enabled("spatial_sync", False),
         "system_order": lambda: session.set_system_order("spatial_sync", -300),
+        "system_stage": lambda: session.set_system_stage("spatial_sync", "late"),
+        "system_every": lambda: session.set_system_every("spatial_sync", 3),
         "define_terrain": lambda: session.define_terrain("water", 1, color=(10, 30, 100)),
         "edit_terrain": lambda: session.edit_terrain("land", move_cost=2),
         "delete_prefab": lambda: session.delete_prefab("agent"),

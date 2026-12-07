@@ -1,0 +1,1034 @@
+{
+  "step": "EV2-100",
+  "result": "PASS",
+  "completed_utc": "2026-12-07T07:17:57.768491+00:00",
+  "date_client": "7 December 2026, Asia/Calcutta",
+  "completed": 100,
+  "total": 100,
+  "remaining": 0,
+  "next": null,
+  "ledger": [
+    {
+      "step": 1,
+      "title": "Record the v2 starting point",
+      "plan": "plans/editor-v2/00-desktop-windows.md",
+      "complete": true
+    },
+    {
+      "step": 2,
+      "title": "Define independent-window workflows",
+      "plan": "plans/editor-v2/00-desktop-windows.md",
+      "complete": true
+    },
+    {
+      "step": 3,
+      "title": "Prototype a native desktop host",
+      "plan": "plans/editor-v2/00-desktop-windows.md",
+      "complete": true
+    },
+    {
+      "step": 4,
+      "title": "Choose the host and transition boundary",
+      "plan": "plans/editor-v2/00-desktop-windows.md",
+      "complete": true
+    },
+    {
+      "step": 5,
+      "title": "Reuse GUI-independent action adapters",
+      "plan": "plans/editor-v2/00-desktop-windows.md",
+      "complete": true
+    },
+    {
+      "step": 6,
+      "title": "Create the native application controller",
+      "plan": "plans/editor-v2/00-desktop-windows.md",
+      "complete": true
+    },
+    {
+      "step": 7,
+      "title": "Display the existing viewport renderer",
+      "plan": "plans/editor-v2/00-desktop-windows.md",
+      "complete": true
+    },
+    {
+      "step": 8,
+      "title": "Route native viewport input",
+      "plan": "plans/editor-v2/00-desktop-windows.md",
+      "complete": true
+    },
+    {
+      "step": 9,
+      "title": "Open an Entities desktop window",
+      "plan": "plans/editor-v2/00-desktop-windows.md",
+      "complete": true
+    },
+    {
+      "step": 10,
+      "title": "Add entity lifecycle controls",
+      "plan": "plans/editor-v2/00-desktop-windows.md",
+      "complete": true
+    },
+    {
+      "step": 11,
+      "title": "Edit component instances in Entities",
+      "plan": "plans/editor-v2/00-desktop-windows.md",
+      "complete": true
+    },
+    {
+      "step": 12,
+      "title": "Open a Components desktop window",
+      "plan": "plans/editor-v2/00-desktop-windows.md",
+      "complete": true
+    },
+    {
+      "step": 13,
+      "title": "Draft user component definitions",
+      "plan": "plans/editor-v2/00-desktop-windows.md",
+      "complete": true
+    },
+    {
+      "step": 14,
+      "title": "Apply component definitions safely",
+      "plan": "plans/editor-v2/00-desktop-windows.md",
+      "complete": true
+    },
+    {
+      "step": 15,
+      "title": "Open a Systems desktop window",
+      "plan": "plans/editor-v2/00-desktop-windows.md",
+      "complete": true
+    },
+    {
+      "step": 16,
+      "title": "Edit supported system configuration",
+      "plan": "plans/editor-v2/00-desktop-windows.md",
+      "complete": true
+    },
+    {
+      "step": 17,
+      "title": "Link system source and reload",
+      "plan": "plans/editor-v2/00-desktop-windows.md",
+      "complete": true
+    },
+    {
+      "step": 18,
+      "title": "Open a World desktop window",
+      "plan": "plans/editor-v2/00-desktop-windows.md",
+      "complete": true
+    },
+    {
+      "step": 19,
+      "title": "Edit layers and terrain in World",
+      "plan": "plans/editor-v2/00-desktop-windows.md",
+      "complete": true
+    },
+    {
+      "step": 20,
+      "title": "Synchronize native views safely",
+      "plan": "plans/editor-v2/00-desktop-windows.md",
+      "complete": true
+    },
+    {
+      "step": 21,
+      "title": "Coordinate drafts and document actions",
+      "plan": "plans/editor-v2/00-desktop-windows.md",
+      "complete": true
+    },
+    {
+      "step": 22,
+      "title": "Manage desktop window lifetime and placement",
+      "plan": "plans/editor-v2/00-desktop-windows.md",
+      "complete": true
+    },
+    {
+      "step": 23,
+      "title": "Verify the native-window foundation",
+      "plan": "plans/editor-v2/00-desktop-windows.md",
+      "complete": true
+    },
+    {
+      "step": 24,
+      "title": "Define policy-cache restoration semantics",
+      "plan": "plans/editor-v2/01-trust.md",
+      "complete": true
+    },
+    {
+      "step": 25,
+      "title": "Make Brain edits invalidate stale behavior",
+      "plan": "plans/editor-v2/01-trust.md",
+      "complete": true
+    },
+    {
+      "step": 26,
+      "title": "Preserve policy correctness through history and Stop",
+      "plan": "plans/editor-v2/01-trust.md",
+      "complete": true
+    },
+    {
+      "step": 27,
+      "title": "Expose save outcomes clearly",
+      "plan": "plans/editor-v2/01-trust.md",
+      "complete": true
+    },
+    {
+      "step": 28,
+      "title": "Make scene and project saves recoverable",
+      "plan": "plans/editor-v2/01-trust.md",
+      "complete": true
+    },
+    {
+      "step": 29,
+      "title": "Verify native close interception",
+      "plan": "plans/editor-v2/01-trust.md",
+      "complete": true
+    },
+    {
+      "step": 30,
+      "title": "Unify exit and scene replacement",
+      "plan": "plans/editor-v2/01-trust.md",
+      "complete": true
+    },
+    {
+      "step": 31,
+      "title": "Define recovery bundle format",
+      "plan": "plans/editor-v2/01-trust.md",
+      "complete": true
+    },
+    {
+      "step": 32,
+      "title": "Commit recovery bundles atomically",
+      "plan": "plans/editor-v2/01-trust.md",
+      "complete": true
+    },
+    {
+      "step": 33,
+      "title": "Schedule edit-only autosaves",
+      "plan": "plans/editor-v2/01-trust.md",
+      "complete": true
+    },
+    {
+      "step": 34,
+      "title": "Discover recoverable sessions",
+      "plan": "plans/editor-v2/01-trust.md",
+      "complete": true
+    },
+    {
+      "step": 35,
+      "title": "Restore or dismiss recovery explicitly",
+      "plan": "plans/editor-v2/01-trust.md",
+      "complete": true
+    },
+    {
+      "step": 36,
+      "title": "Bound recovery retention",
+      "plan": "plans/editor-v2/01-trust.md",
+      "complete": true
+    },
+    {
+      "step": 37,
+      "title": "Verify the reliability milestone",
+      "plan": "plans/editor-v2/01-trust.md",
+      "complete": true
+    },
+    {
+      "step": 38,
+      "title": "Add a welcome screen",
+      "plan": "plans/editor-v2/02-workspace.md",
+      "complete": true
+    },
+    {
+      "step": 39,
+      "title": "Guide creation of a new world",
+      "plan": "plans/editor-v2/02-workspace.md",
+      "complete": true
+    },
+    {
+      "step": 40,
+      "title": "Make saved plugin references portable",
+      "plan": "plans/editor-v2/02-workspace.md",
+      "complete": true
+    },
+    {
+      "step": 41,
+      "title": "Add scene and project pickers",
+      "plan": "plans/editor-v2/02-workspace.md",
+      "complete": true
+    },
+    {
+      "step": 42,
+      "title": "Show project and scene identity",
+      "plan": "plans/editor-v2/02-workspace.md",
+      "complete": true
+    },
+    {
+      "step": 43,
+      "title": "Add a project browser",
+      "plan": "plans/editor-v2/02-workspace.md",
+      "complete": true
+    },
+    {
+      "step": 44,
+      "title": "Add a searchable editor action catalog",
+      "plan": "plans/editor-v2/02-workspace.md",
+      "complete": true
+    },
+    {
+      "step": 45,
+      "title": "Resize each desktop workspace",
+      "plan": "plans/editor-v2/02-workspace.md",
+      "complete": true
+    },
+    {
+      "step": 46,
+      "title": "Provide desktop workspace presets",
+      "plan": "plans/editor-v2/02-workspace.md",
+      "complete": true
+    },
+    {
+      "step": 47,
+      "title": "Make simulation mode unmistakable",
+      "plan": "plans/editor-v2/02-workspace.md",
+      "complete": true
+    },
+    {
+      "step": 48,
+      "title": "Verify project workflows across desktop windows",
+      "plan": "plans/editor-v2/02-workspace.md",
+      "complete": true
+    },
+    {
+      "step": 49,
+      "title": "Add a contextual tool bar",
+      "plan": "plans/editor-v2/03-authoring.md",
+      "complete": true
+    },
+    {
+      "step": 50,
+      "title": "Preview brush footprint",
+      "plan": "plans/editor-v2/03-authoring.md",
+      "complete": true
+    },
+    {
+      "step": 51,
+      "title": "Add terrain and layer eyedropper",
+      "plan": "plans/editor-v2/03-authoring.md",
+      "complete": true
+    },
+    {
+      "step": 52,
+      "title": "Add rectangle painting",
+      "plan": "plans/editor-v2/03-authoring.md",
+      "complete": true
+    },
+    {
+      "step": 53,
+      "title": "Add line painting",
+      "plan": "plans/editor-v2/03-authoring.md",
+      "complete": true
+    },
+    {
+      "step": 54,
+      "title": "Expose rectangular region fill",
+      "plan": "plans/editor-v2/03-authoring.md",
+      "complete": true
+    },
+    {
+      "step": 55,
+      "title": "Add box selection",
+      "plan": "plans/editor-v2/03-authoring.md",
+      "complete": true
+    },
+    {
+      "step": 56,
+      "title": "Move selected entities as a group",
+      "plan": "plans/editor-v2/03-authoring.md",
+      "complete": true
+    },
+    {
+      "step": 57,
+      "title": "Add snapping controls",
+      "plan": "plans/editor-v2/03-authoring.md",
+      "complete": true
+    },
+    {
+      "step": 58,
+      "title": "Add a guided entity creator",
+      "plan": "plans/editor-v2/03-authoring.md",
+      "complete": true
+    },
+    {
+      "step": 59,
+      "title": "Preview prefab placement",
+      "plan": "plans/editor-v2/03-authoring.md",
+      "complete": true
+    },
+    {
+      "step": 60,
+      "title": "Place a bounded group of instances",
+      "plan": "plans/editor-v2/03-authoring.md",
+      "complete": true
+    },
+    {
+      "step": 61,
+      "title": "Preview seeded terrain generation",
+      "plan": "plans/editor-v2/03-authoring.md",
+      "complete": true
+    },
+    {
+      "step": 62,
+      "title": "Apply generated terrain as one edit",
+      "plan": "plans/editor-v2/03-authoring.md",
+      "complete": true
+    },
+    {
+      "step": 63,
+      "title": "Verify direct authoring with real gestures",
+      "plan": "plans/editor-v2/03-authoring.md",
+      "complete": true
+    },
+    {
+      "step": 64,
+      "title": "Organize Entities instance editing",
+      "plan": "plans/editor-v2/04-inspector.md",
+      "complete": true
+    },
+    {
+      "step": 65,
+      "title": "Show field validation beside the input",
+      "plan": "plans/editor-v2/04-inspector.md",
+      "complete": true
+    },
+    {
+      "step": 66,
+      "title": "Add reset-to-default actions",
+      "plan": "plans/editor-v2/04-inspector.md",
+      "complete": true
+    },
+    {
+      "step": 67,
+      "title": "Describe multi-selection fields",
+      "plan": "plans/editor-v2/04-inspector.md",
+      "complete": true
+    },
+    {
+      "step": 68,
+      "title": "Apply a field to multiple entities atomically",
+      "plan": "plans/editor-v2/04-inspector.md",
+      "complete": true
+    },
+    {
+      "step": 69,
+      "title": "Copy and paste component data",
+      "plan": "plans/editor-v2/04-inspector.md",
+      "complete": true
+    },
+    {
+      "step": 70,
+      "title": "Provide readable entity-reference controls",
+      "plan": "plans/editor-v2/04-inspector.md",
+      "complete": true
+    },
+    {
+      "step": 71,
+      "title": "Add validated policy-parameter schemas",
+      "plan": "plans/editor-v2/04-inspector.md",
+      "complete": true
+    },
+    {
+      "step": 72,
+      "title": "Build typed Brain configuration forms",
+      "plan": "plans/editor-v2/04-inspector.md",
+      "complete": true
+    },
+    {
+      "step": 73,
+      "title": "Add a structured rule-condition editor",
+      "plan": "plans/editor-v2/04-inspector.md",
+      "complete": true
+    },
+    {
+      "step": 74,
+      "title": "Add supported rule actions and presets",
+      "plan": "plans/editor-v2/04-inspector.md",
+      "complete": true
+    },
+    {
+      "step": 75,
+      "title": "Preview type migration across all usages",
+      "plan": "plans/editor-v2/04-inspector.md",
+      "complete": true
+    },
+    {
+      "step": 76,
+      "title": "Show source ownership and draft conflicts",
+      "plan": "plans/editor-v2/04-inspector.md",
+      "complete": true
+    },
+    {
+      "step": 77,
+      "title": "Verify Entities and Components authoring",
+      "plan": "plans/editor-v2/04-inspector.md",
+      "complete": true
+    },
+    {
+      "step": 78,
+      "title": "Specify system editing and ownership",
+      "plan": "plans/editor-v2/05-systems.md",
+      "complete": true
+    },
+    {
+      "step": 79,
+      "title": "Add reversible stage and frequency edits",
+      "plan": "plans/editor-v2/05-systems.md",
+      "complete": true
+    },
+    {
+      "step": 80,
+      "title": "Persist supported system overrides",
+      "plan": "plans/editor-v2/05-systems.md",
+      "complete": true
+    },
+    {
+      "step": 81,
+      "title": "Edit the supported schedule in Systems",
+      "plan": "plans/editor-v2/05-systems.md",
+      "complete": true
+    },
+    {
+      "step": 82,
+      "title": "Draft owned plugin source in Systems",
+      "plan": "plans/editor-v2/05-systems.md",
+      "complete": true
+    },
+    {
+      "step": 83,
+      "title": "Validate and save source files explicitly",
+      "plan": "plans/editor-v2/05-systems.md",
+      "complete": true
+    },
+    {
+      "step": 84,
+      "title": "Create a custom system from a template",
+      "plan": "plans/editor-v2/05-systems.md",
+      "complete": true
+    },
+    {
+      "step": 85,
+      "title": "Activate source changes through Reload",
+      "plan": "plans/editor-v2/05-systems.md",
+      "complete": true
+    },
+    {
+      "step": 86,
+      "title": "Inspect actual system execution",
+      "plan": "plans/editor-v2/05-systems.md",
+      "complete": true
+    },
+    {
+      "step": 87,
+      "title": "Verify system authoring end to end",
+      "plan": "plans/editor-v2/05-systems.md",
+      "complete": true
+    },
+    {
+      "step": 88,
+      "title": "Record multi-window interaction baselines",
+      "plan": "plans/editor-v2/06-verification.md",
+      "complete": true
+    },
+    {
+      "step": 89,
+      "title": "Make hierarchy traversal expandable",
+      "plan": "plans/editor-v2/06-verification.md",
+      "complete": true
+    },
+    {
+      "step": 90,
+      "title": "Window hierarchy rows",
+      "plan": "plans/editor-v2/06-verification.md",
+      "complete": true
+    },
+    {
+      "step": 91,
+      "title": "Complete keyboard editing workflows",
+      "plan": "plans/editor-v2/06-verification.md",
+      "complete": true
+    },
+    {
+      "step": 92,
+      "title": "Add readable theme and scale preferences",
+      "plan": "plans/editor-v2/06-verification.md",
+      "complete": true
+    },
+    {
+      "step": 93,
+      "title": "Probe multi-monitor and accessibility boundaries",
+      "plan": "plans/editor-v2/06-verification.md",
+      "complete": true
+    },
+    {
+      "step": 94,
+      "title": "Audit native window and callback lifetime",
+      "plan": "plans/editor-v2/06-verification.md",
+      "complete": true
+    },
+    {
+      "step": 95,
+      "title": "Optimize only measured interaction costs",
+      "plan": "plans/editor-v2/06-verification.md",
+      "complete": true
+    },
+    {
+      "step": 96,
+      "title": "Audit migrations and failure boundaries",
+      "plan": "plans/editor-v2/06-verification.md",
+      "complete": true
+    },
+    {
+      "step": 97,
+      "title": "Run real-input desktop release workflows",
+      "plan": "plans/editor-v2/06-verification.md",
+      "complete": true
+    },
+    {
+      "step": 98,
+      "title": "Publish the revised desktop guides",
+      "plan": "plans/editor-v2/06-verification.md",
+      "complete": true
+    },
+    {
+      "step": 99,
+      "title": "Run installation and regression gates",
+      "plan": "plans/editor-v2/06-verification.md",
+      "complete": true
+    },
+    {
+      "step": 100,
+      "title": "Record the v2 release handoff",
+      "plan": "plans/editor-v2/06-verification.md",
+      "complete": true
+    }
+  ],
+  "per_step_progress_entries": 100,
+  "progress_batch_headings": "Three historical range summaries retained and excluded from individual entry counts.",
+  "current_gate": {
+    "path": "plans/editor-v2/release-regression-verification.json",
+    "sha256": "308a25a30ae58de53d4f89cc8d0f8374c873cdea0c5a63d464caefbac4bd12fa",
+    "passed": 3702,
+    "failed": 0,
+    "skipped": 0,
+    "seconds": 624.51,
+    "native_reports": 9,
+    "native_assertion_groups_including_repeats": 102
+  },
+  "source_identity": {
+    "code_config_files": 333,
+    "unchanged_since_test_start": true,
+    "source_sha256": {
+      "benchmarks/bench.py": "92833c3c64f657ee65f58d86a8c114086b0ba62089f365c275dd1e032eb2b1f6",
+      "examples/config_demo.py": "a8f59e4fda81dd3a90e476b7a1d7623ebb76a8ea059436396ddcb66dfc6fd9f5",
+      "examples/demo_water_mud.py": "a9b341f5e56ce41a6e60c5495b4f5cade6e7e17a89e68e329855c93d26934bd4",
+      "examples/editor_capture.py": "f9a1155f24a92be91fbe89ca949b9d4dd5be05a56f85605141f25a1b89863f0d",
+      "examples/plugin_demo.py": "f3d167ab35c1b152028f0f3dea5258948591b07a0e6aeb7d4e14c2c931b684f7",
+      "examples/plugin_toxin/toxin.py": "c66db6fa6355adb4d0211b57f99fcdb0cf60255c531095c4d07b7d96a74e8619",
+      "examples/projects/build_demo_project.py": "0540a5d62ad555bfb8169afcbc0cc6e39c1058bcc3860310946e35741041e154",
+      "examples/projects/demo_project/plugins/toxin.py": "c66db6fa6355adb4d0211b57f99fcdb0cf60255c531095c4d07b7d96a74e8619",
+      "examples/viewer_pygame.py": "3b66d1d989d93720c486d0d6a136c7073911713ec61ef73cbafe9af6149b96ae",
+      "pyproject.toml": "fef0299495228142c1e173c9cb67ddeed08ed08160918fda9f175de71b8942e3",
+      "simworld/__init__.py": "0af642fb38142ffba0d290b629765ddb4e99492853a19c73ebe7650e0e1771ed",
+      "simworld/actions.py": "18e799811f828ddd2fee2e77c146b32231d74fe6acaf0c94fbbdabf225c7cf5f",
+      "simworld/brains.py": "1a91eaae1bce476f8244cdb2fa0b2bd2c01d52645c3701347669fb6491e9c43a",
+      "simworld/components.py": "a1cb9960a981a331fe3f557df3efacdf530fba239673e6986a84b5decfbe73d3",
+      "simworld/config.py": "897777a50eb8733e8fc1afb8108731f4d4b8b6c4c08a16eacfd2f5d35867d0bb",
+      "simworld/ecs.py": "3dc694690544fc1a6dc85c0d12e0bab0c7607673764c1633c8f5b3b9c6cb7441",
+      "simworld/editor/__init__.py": "e78b9c711f8bff42933031380698c5790bc62c8bc2afe1cd710152ce159ffc3e",
+      "simworld/editor/__main__.py": "c06e077b8e25e7acff96e92ad405c3de307ae6f60ed81befc29c8615e9cd823f",
+      "simworld/editor/commands.py": "6085055a6af3d76fc22bc26600d6d65294edf5c9a525f4827f8a393aa71abeac",
+      "simworld/editor/commands_authoring.py": "6192da59db20f85ca4f8626df19a1223fe4f2a06fed5f24d4e73fd4335c833c0",
+      "simworld/editor/commands_inspector.py": "d3fafb8c6ae825e3d81dac4220301d5f704f469551787879c7067767117d4f58",
+      "simworld/editor/commands_world.py": "a198ec511c9a5cc605de5f2f9f496a64aa8e1150aa41c0fb6fe91a3a4af8d165",
+      "simworld/editor/component_clipboard.py": "8a0457d7cbeb1672a1d91e1e76ac64eb63fdb3a3cc59955896ec857a7d6f84f8",
+      "simworld/editor/desktop.py": "8fe5cd957c00904739ace1e13dbcab8815ee77526c9fa08fd2578dcbce74dd04",
+      "simworld/editor/desktop_model.py": "5de86042052ba6e383a01793b08d0b998deb0f62be753c2dad3259a24855f789",
+      "simworld/editor/documents.py": "89ec664e0ca89c014d71a50beac9f3b9a505ef3e2eb1fcefd521745e62cd007e",
+      "simworld/editor/editor_actions.py": "7b436810c1f6c2bc9615651b8d8b107c981aa1217ea457ae8f84f190888d5f9f",
+      "simworld/editor/entity_creation.py": "3413585016b9a6d73291178f2b3acfa086c7dea248842f5107464e2928e6555d",
+      "simworld/editor/errors.py": "bb2cbd78b254de010ea026298d906176c6a6d8893c4b8b5ccfcb8c6270550316",
+      "simworld/editor/fields.py": "2356052f8fae859ffafdd00974db93cbdb4cc2c450b9225d7cfefcdfbb4eaee5",
+      "simworld/editor/gui_action_search.py": "5b33a12c3c6505ebed4b2d570294b4abfa79f9e3a5903ba2c940fbd52f460de3",
+      "simworld/editor/gui_appearance.py": "e8f8824967de845be1eba4bcbcc63463ec07ed447e24525cf8ab2eec2f9ceefc",
+      "simworld/editor/gui_brain_config.py": "ad684648f66a29d2085e40bbd8443857eadb4105695228eceadf2dc70c6edb60",
+      "simworld/editor/gui_component_clipboard.py": "d5faab26d4f891e049106c90e9b72aa493c72f248bd240541178842a799e7e7f",
+      "simworld/editor/gui_dpg.py": "0f654ce0c167a447eeab671dd2c109ff2fc7005395885b7db0faf9b226ed4139",
+      "simworld/editor/gui_entity_creator.py": "4e4c6fbe21003d46966d63bfab07affd9340712285987da1e65791d354271549",
+      "simworld/editor/gui_entity_reference.py": "85bd91314b46a72e50affa9167d83fa2a6ed67b8ca51055893769591e9611299",
+      "simworld/editor/gui_keyboard.py": "c28901044ae754c0749f02e8e4ac1de8fdd6eb1b479ef71aaa2062101e6db2ce",
+      "simworld/editor/gui_layout.py": "8f89561707b5fd89eb522eaa2234d447ba67daf770a8fdfe22619040087e69cd",
+      "simworld/editor/gui_model.py": "d53d2f169f1e0d821a917b99ab1c2a384b810cdd8438db5518ab8d0f2e708e93",
+      "simworld/editor/gui_multi_fields.py": "1a9e6c12e106f7141cb32db2f112325fb53e4ca7d6f8ed02100b9491041a7c17",
+      "simworld/editor/gui_panels.py": "f3e503d153e5ae1f4a5224398d49558be88f86dd1f9ed991754a621c57cbb8c2",
+      "simworld/editor/gui_project_browser.py": "5261195b27117c49ca92ff4d5db872ebd71b9bbd71899f66569b1ed8492ddaed",
+      "simworld/editor/gui_qt.py": "e04dc930f1482f1c8b251afa45114a5ccfca8d4e9d387dfda6d354cf00fafa6b",
+      "simworld/editor/gui_recovery.py": "e2efa54bd631dc7b61301eacbb56eb2186f6e4c2142e57937ca00f9e53116b65",
+      "simworld/editor/gui_rule_actions.py": "013c5692118e01c3abd913c2025c7ccd7985b1b092bccfea29a3d086c29ec12e",
+      "simworld/editor/gui_rule_conditions.py": "bfda351ce3546d19121acee22781827053cb1ee1b9ea254f8a1d7a8da33a2d9b",
+      "simworld/editor/gui_source_activation.py": "cb4c17e60e84a72f0420a6696fce1b02b51c03f25765113fc8663b345f8350bf",
+      "simworld/editor/gui_source_editor.py": "908ba24590cebe2fe1e0c79586881a87a591441d1d20389b3071d5dfe85dadc8",
+      "simworld/editor/gui_system_observations.py": "00b0915a989b33046869c8d6dbf0d73fdb82f2827990cf0aef7aeb6d78b1609b",
+      "simworld/editor/gui_system_template.py": "a92989a06b3d345906862fba3a794897a0f70f47b50b12ba4131a300714b0f6c",
+      "simworld/editor/gui_terrain_generator.py": "e30fe22adaeb5c09c8759236c4e189ea47022aa7ea4dd29a8c963fb06b5ebc48",
+      "simworld/editor/gui_tools.py": "c5990801d13b54e4e8339e85325c41418d7921c86073a215a1d8595f9867bcb2",
+      "simworld/editor/gui_workspace.py": "cf67aade40056d85b3d6279eb32bc1045def38ab8fc105b6cdc696be57de219b",
+      "simworld/editor/hierarchy.py": "e05c10daf4b0463b0db136416c85b653cdcabf08557be2cbf477abc19bca3815",
+      "simworld/editor/hierarchy_model.py": "153422ed903af2d75006a977289625cd53a171fe7d935601a1830b41e0f7cd13",
+      "simworld/editor/hierarchy_window.py": "88c0c99e388dfff17a42d940684f891a66cbe7d36b161fca492673bbf4bbd7de",
+      "simworld/editor/inspector.py": "42da253f1a26c7b94fdbbe975117c1747d4f6b93c60c9fa493e3d35520fd8a45",
+      "simworld/editor/inspector_tools.py": "93f6665ef103ed940743fa333b3df6fac309cf0a137c63805c72aac1dcf3fe3a",
+      "simworld/editor/log.py": "421fd9fabbc8aef4af81a790066e547090b5aea98b319f3d6217f75a6fcea9d4",
+      "simworld/editor/painting_tools.py": "727e06eac01facb836c5de361722b4607e7da44d61644e81db46e8e150f6980b",
+      "simworld/editor/placement_tools.py": "57f0786f4033fbf977c7ab4a2c41cf64981c21184396f92da613cde5047378fd",
+      "simworld/editor/policy_schemas.py": "9c70bc8fe67b894905d9940995abceffa985aa2fce53f32a036b36dc13e3911f",
+      "simworld/editor/project.py": "592028a0768d9923f388adcbc2f3b153e2a303c85343bbdf376561ecb55d2d2b",
+      "simworld/editor/project_browser.py": "204282d2177f3102b53bd87c0f4b20c70f4411bc69661c22ac6943a2b9b89d4e",
+      "simworld/editor/recovery.py": "f9cacb9a0e9fbb7134083d112751bf69d2b5a40408575d96d4ae49ecb8d1b38a",
+      "simworld/editor/recovery_retention.py": "83b47b15ebabfa59ca12aafdf66028999fdf2bc84e6010fe2ff55031fcf6f114",
+      "simworld/editor/reference_tools.py": "636a5c8ea8c40a2aaa6995fdff6300c5597ace16f90b44446fdca8f346f8a95d",
+      "simworld/editor/rule_actions.py": "7bac1b73a1e475a85e06d6a29c42010113cb8aea3e2c5c812970b1a8b6aa6e34",
+      "simworld/editor/rule_conditions.py": "5aeaf1ea94ac015a31fff5be8329a3a52a70e783877b924e623d77c088946514",
+      "simworld/editor/save_transaction.py": "aee14008858cae2b9469c085d642273f447554427787ffcacc6991f319c8c716",
+      "simworld/editor/scenes.py": "6452dc8f5a0b0980a5c6e6d4e3c4fb790bc2d00c9c631442ee1b8b59b64146a2",
+      "simworld/editor/schema.py": "4d5ed87b5a3f67ba73e285edf13bedea1082a177ce15f73296e079c50c3b4ae1",
+      "simworld/editor/schema_migration.py": "324b066a85880e042c12eccfecaf8887221d15a3cb5c6a7ea7eae4203f11d3f2",
+      "simworld/editor/selection_tools.py": "91f850e9d12681b50bb02b553678fd609646a14c9276922ba2e36b4a76506a4e",
+      "simworld/editor/session.py": "c88b91b70fe23836f0bb60e786fdf76c06a3cc203ad11563c9e5b9b27735dec1",
+      "simworld/editor/source_activation.py": "63727c427236ad65027467261b6c8f75f9dbdde30dd1f24cfd489f5a6940438d",
+      "simworld/editor/source_drafts.py": "3b9184caff4ea9154ee809b13a3ab86d6550f8b5262297f2c49363feb914088f",
+      "simworld/editor/source_ownership.py": "416bc7ad87586b0e955f751efc78f58d3fc734ae4aaddf785e3cffc788a0606f",
+      "simworld/editor/state.py": "dd562c6a231ac6023157ec883911a97bc9453a923bfa65412c439107d627690b",
+      "simworld/editor/system_observations.py": "dca9fcd13a16b026fd9e63d95bc7b0b46d9755c66c99ccaf4aa3033abbc18527",
+      "simworld/editor/system_preview.py": "d8160a393427f7b88d5442120d0d50173fd418c40c9f4df94b944d9cf4a2415d",
+      "simworld/editor/system_templates.py": "5ff5ad5942ae3401842a68414241bddcd6ce8f1caef6f7a7d770f9222ee1bc94",
+      "simworld/editor/terrain_tools.py": "0a7b595fd5ded32a4205447e69f68753d27ff11e373b56281e7ce46622e42c9d",
+      "simworld/editor/viewport.py": "5ede5c52ae1587c5bf4317421f58d1ceaaa61dfef9530e9b0a33eb67d61b5889",
+      "simworld/errors.py": "f07017617d5ffdba1bcb72adf4e63fe05191cfb9cc1ff51ec63c9f590463158c",
+      "simworld/events.py": "3a5dfe21533f24e3b8c925ad4d1a2769b1bc9ae7908f52074101366754813fdb",
+      "simworld/layers.py": "cac2b13c6b355746a29103fca951b5a84e1da6ccf62d7b0d065d82585b4d4efb",
+      "simworld/modules/__init__.py": "990e5c3deedfb4dcb6009752a43c5813658722f66896fea007b0eda797b9a5ad",
+      "simworld/modules/ageing.py": "4a3fcb8beb4b1883bf6fa7e4e584b85fb4624082f8da6b72112059849c9954aa",
+      "simworld/modules/base.py": "7d52ae47b34765410a37b4ca8f807b80af1c2cee0a2fa7b92b7f1e84dc7d93fb",
+      "simworld/modules/metabolism.py": "4b00f2e89f5a513ea7a7264071a0b8bb250e9fc67ebfcaab327e288d445a4b1c",
+      "simworld/modules/movement.py": "6fb48177dde7f7286d343098b34d33fe30687258fa21c34f2a49c59a6956b726",
+      "simworld/modules/reproduction.py": "501d3eae6026110379b12a620b2189a919ab005945ac2edba023a52aa88655f2",
+      "simworld/modules/resources.py": "f31b0d881bf201a1d0761cb11964402a268c867422e5ceca8ec6d7752ded5226",
+      "simworld/modules/terrain.py": "264925aaeba3952e130f3ce9a3bc3683198997ef4e1d69c9e7c41ffe90fb1789",
+      "simworld/pathfinding.py": "b3a1ee0e1ab53e5dfa7f593dba1d74b5b5731d590fb16fd2af15a682f49245ad",
+      "simworld/plugin.py": "7021051540ac8594b337daf49d397a1e590d5622f98ccee50d21dded621f9168",
+      "simworld/registry.py": "6518906817f19a6470f29b8fa1feae847b7de2467251f3c09053c1344874f562",
+      "simworld/render.py": "0f54aae7c53f2c8911762b63ff801a2bf5f2cc25f31f13643054878fb9904d77",
+      "simworld/serialization.py": "919f223d01e9c85903ff82e939630af621a8f39841148adc152a32746a61a5f9",
+      "simworld/spatial.py": "c94e5d7137b4f643d16c47b1236891823be9445a20a291fb39ef9ef2d3335068",
+      "simworld/system_overrides.py": "644601a9b64862c518d3455f2956499e023402de9378d0f7a0212342bb557acb",
+      "simworld/systems.py": "58f940ca4a3ae6cfcc086fd9e4983bdb2262fcd466f660489e48fc26cc333028",
+      "simworld/terrain.py": "c2b47a7ef6c0fd8a5d800bb22ec76c611a7afafb38950ceacadc30c64e5952a5",
+      "simworld/world.py": "361573a1464a67f3e81f44c67008bb2e0da60865905b3bac38e41dbacb0f3fc7",
+      "simworld/worldgen.py": "77792d40fcb092c7768d3dc581802b6e452ef4b47b85fd5230a73f47051c560b",
+      "tests/__init__.py": "6abeaf6335d8162bdf807b97ab48c07ebde5a72db3ff03a950c8a17e5468e339",
+      "tests/accessibility_native_runner.py": "1642bbe0d3f60ae94be91ef0cec99b48e2afc438ced4d8e1f446bab0b3537ad5",
+      "tests/authoring_native_runner.py": "433cce0e99acc1fb6b7d0def13653382611a2a7a1a7894d75660c2fb87772949",
+      "tests/authoring_phase_native_runner.py": "45ced3e64355b477234e6445ebc45889e99a2c533f4d704c952686fce7af136e",
+      "tests/conftest.py": "354e42d36c3df7c3e386eb00788e9294bc192b0b57d1ee0cc4b5e141249757c6",
+      "tests/desktop_native_runner.py": "c71b29f35923cb1084f6f07abbc4c9869b667a835f5bcc69ab191922a7355c7b",
+      "tests/editor_gui_runner.py": "a8677568ba965704753b27f6fd3ecbbf6332372085d467b29cdfaca9dd0cce6a",
+      "tests/editor_helpers.py": "e64e095eae7252850b5a5b7ce8fe9f18bad344a9ae88e64f226c9c74c1daf854",
+      "tests/inspector_batch_native_runner.py": "80cc305cb46f58bc1b6235b48a9112f2606e4af8f9d948c6d196b39530c20567",
+      "tests/inspector_phase_native_runner.py": "6596f25a119b394fbb3f7e0cae729468469518a6b0e10eee6fec1c0db57c106c",
+      "tests/system_authoring_native_runner.py": "1b045a19aa912d3ae9ca638d3a3068a93370734b1d44f8ef554826ced3e707a4",
+      "tests/test_accessibility_native.py": "e7e99d8895bca9f8028f836f6e0535159929729e006228da243e05a34e68352b",
+      "tests/test_actions.py": "29e82aae2f21d16baafee0b29c25209f1609f9bff90608c57811b5155012009f",
+      "tests/test_ageing.py": "713cdb93e5550e2a9fd39c8478b39e89eea33e35930d48125558125355595263",
+      "tests/test_appearance_layout_qt.py": "8fc071d752a36eef9ce6e1949cf010f68e1edf2679ff038215a575c38f79be58",
+      "tests/test_appearance_qt.py": "7b513821bf407f97e464048db62b7e3ebfa31950ffe0f21f86e4eed717732a68",
+      "tests/test_apply_generated_terrain.py": "0e6a825cefff52e6bbf4fb5f53e526fb5ea79f6034f30d966885f797ab4777d8",
+      "tests/test_array_serialization.py": "95e43f8462c31860183d454ff3af4574ceff2a02bcf00ff6669fd86729a89381",
+      "tests/test_astar.py": "83927123c802cd41e5afb96e3b3cdc8f5a98974228e4e51cbff39b7fae3385db",
+      "tests/test_attack_metabolism.py": "416dc30e0020f00706ee1ea9179fc35eb43412a42175ce5b999b0060ba272a33",
+      "tests/test_authoring_native.py": "1e440dde7e043a8c0a51b93353e35ba9c927befa6731673a613da00c4a7306a0",
+      "tests/test_authoring_phase_native.py": "19e7fe22a1f216600640b933c6bba533140ff418a0657550f7a85fe220606311",
+      "tests/test_autosave.py": "af0f0abe745300255ea8c2a5e40541a45fc0e1b784371c8874a4c218a5e7c414",
+      "tests/test_behavior_milestone.py": "55e897735613857e8c7795c2557da8a40a72f34a063638364d473b294ca5d2a6",
+      "tests/test_benchmarks.py": "74ab6abe515fbf6a43ff70f170d4eba42764586cbf4ee48b67147180c3f008ed",
+      "tests/test_brain_config_qt.py": "263e58671f3b3343d19330a0a63e7747774348fb71673e1cd3eaefbf87d577b0",
+      "tests/test_brain_execution.py": "db861039c21a09c0c04ea6778d7fbbd88ebd1880b682a40c3ba92456faacebab",
+      "tests/test_brain_form_contract.py": "82660bfef9f9ad27eaa3a1ca0e4eb45cd10028742d3201b09b53c1ba9994a455",
+      "tests/test_brains.py": "e44893f3fdcf6d618d69bf3232072edc94146d31745cd097a0f24bf312d854da",
+      "tests/test_builtin_modules.py": "cebe6676048e564b1b4ec53050fef0916f60d5eb9e8555ac1fa0eeecb1d54d4b",
+      "tests/test_builtin_movement.py": "a748da1c24d1882064c5898970a41a9706f5d4fb10b851bd00b4502ceef2445a",
+      "tests/test_callable_brains.py": "ecbbaea69616d4cb04d4399763dfcc036e4efb660fffd8b439675fd9bb95f75e",
+      "tests/test_combat_actions.py": "018b9ac32046cc1884491cd6c67dd8dd286c2ca0c8e1dcbc402cc41bfc355bdd",
+      "tests/test_commands.py": "7556f43b22c42410384889bab140d315c935d8f6252c2e39afe0136391e4ecff",
+      "tests/test_component_clipboard.py": "134b8eb193e67a5731973b9ed7de5bbb677f43d075f91a0249e3432bb24726cf",
+      "tests/test_component_clipboard_qt.py": "2f880e419a92ee4b654fd35393e7d8de263b2ebbd47efd86f1c7be537374847f",
+      "tests/test_components.py": "2ad18d059292714961577d81278bf37e916f7e0bd039719c77e2bdfe3d7baf89",
+      "tests/test_config.py": "f242c3ad2244a3cb9e6c60967db49175b5a4de48cfa9ac8b9459a8c5a158d676",
+      "tests/test_config_definitions.py": "429b09fcdde4f4168ad8d6f09aede17ddd2545a6be1b3ffb37aa563132a969d0",
+      "tests/test_config_demo.py": "3a519c8c435b76c41ee07a343a9b2011d1a5b6d31251053cb6e8d54ba72d2b80",
+      "tests/test_config_spawn.py": "a1a2ec5854a58489be4996b6daade84a3dcd1bebe0ac05983bebd81624443a69",
+      "tests/test_config_terrain.py": "3065ed615a24a6e709650e3494776ded62c4a0ed4cf26c648db5083808c4e3c8",
+      "tests/test_context_tools.py": "069061086be559d4a51e32d5ac949748a9ecf48d133fc55a1a21a6e18eba90f8",
+      "tests/test_core_components.py": "9b8e498f67ec3cb17a29b678da1374dcd9738df2f52423120f07c0f8a9723305",
+      "tests/test_demo_project.py": "5a462348e81255954aee9199b2e35851616ad55d71cb6d9b052d2f7d3eb205df",
+      "tests/test_describe.py": "c63cc6347d70a94b1712dc78dcd58871f95f8bb7d78367f216eda5070e6d1257",
+      "tests/test_desktop_controller.py": "5c244c1220899d35b8f3729465c04dcd11e4c74dc33e107b42f9c4b1b3bc7ab5",
+      "tests/test_desktop_failure_boundaries.py": "6d1d0b61bfb4ba8e6bc6f8b7ae07cd657bee56260dd92924a72a9d69f4d539d6",
+      "tests/test_desktop_file_workflows.py": "df4e55ef29fc01bc63c712d3016052b9f1593c2b9834bc7fcfee1db01b1077c6",
+      "tests/test_desktop_interaction_benchmark.py": "33332b649356aa7c4a99dea56d4e5f706542fae3ba9929591e19a4187884e511",
+      "tests/test_desktop_layouts.py": "1ef71cdf60cde07421b6850d06e767fdbc9008291b93845d2b664af09b6b2d45",
+      "tests/test_desktop_lifetime_stress.py": "32a47c7f3df01e0aa078bfb07f85c6b6c59aab4814001a6c0f0353e5afdfe2f2",
+      "tests/test_desktop_model.py": "c1ccc16770d99edf78c2f31d4af59ca216e9c494972d68192ec6d03d52592995",
+      "tests/test_desktop_modes.py": "e15807c2445f5601aea1892e13be1e1c22df6266bdd98cc2f7c499fdf776616d",
+      "tests/test_desktop_native.py": "610462571d6b57b5d31915dc79ad836119d74e8c532fc6d95457230a6c234201",
+      "tests/test_desktop_qt.py": "9ec01a0f6d718a59cd49339c23be28aeca2d50c2f9ac31f672176892bb7fdda7",
+      "tests/test_desktop_shutdown.py": "0ce6f21e4f82b189d0c5b51934f4f5ed1fa377fcdd4db73ab3c914fdf30f4c41",
+      "tests/test_desktop_welcome.py": "6f6ee99362822d7d14769e72edda43d70b9691b7efdc9a5160e1c29cae6bc43d",
+      "tests/test_determinism.py": "591220e2782d6e9dd9aa51e3769d5f4a9898ad10cca64c3240309dca8b406c7a",
+      "tests/test_document_identity.py": "cec3435f3f3a719faa355d12349608934f408cf363a893656c127c91c2974d88",
+      "tests/test_document_preparation.py": "0ffe131fd8519107fbf405620ef0194b3fb53eb35ebd9ae49e1e8305736107de",
+      "tests/test_ecosystem_demo.py": "03db1b7e530bad36c44bf7f6cefc0831ddfdc6275a5e91dea086a4e9855dd652",
+      "tests/test_ecs.py": "8bff94a716e20cd8858f786e06885538d2df55ab8e471ebb3b01bd08e584f53f",
+      "tests/test_editor_actions.py": "197736f6309a220f33da0b6a4a1115e26fb5dae5a870780244d5c0d5b7e17c16",
+      "tests/test_editor_api.py": "61789184cbbbe3395763692c44d2db188481156c924f681f84295cb5cdfafff8",
+      "tests/test_editor_brushes.py": "f054caeab67124e312b29ebf3d3c8312e2d8c1d268645850e8d91ec520ae501b",
+      "tests/test_editor_cli.py": "a09d17140645c37728a455fdb1afb1261a76f63db42a9a3684f40d86e76ac8de",
+      "tests/test_editor_command_audit.py": "45d2b91fa16694a091191a1241446e20092f1c946cc69154e36ca32bf008693c",
+      "tests/test_editor_commands.py": "9b04a0d6f1e4f23ddf255a70f7ddb5e8a1e8300438827a0cf930e35f597f4371",
+      "tests/test_editor_components.py": "25067ed67a033274ed66465addca47b31e4dd7be2278ca13e1003929e825de82",
+      "tests/test_editor_entities.py": "efd9157262ab2571b7c5f61c6fa2f5370150db36c834e953b07439a9ff4cd695",
+      "tests/test_editor_fields.py": "3cb6e02de734f79e5234b8a103de1286efc5af9316e5839b4b779a5177ab0c8f",
+      "tests/test_editor_gui_import.py": "a9c427bdac2546b62eac6a014b7d47e8ccf5671863dc06a62765977f038ee471",
+      "tests/test_editor_gui_model.py": "6512a67550f5250b6dae0e67614fb8cdf1defd7c1c125378997486037029cecf",
+      "tests/test_editor_gui_smoke.py": "e23ac1979e7fa161f08847e4eafada4f7ccbcd940ca2ee09c62706331acab81f",
+      "tests/test_editor_helpers.py": "4c5177236665f6e0da40c3b775e09cf60fb6cb03fe7ea95bb87fc15c614d407a",
+      "tests/test_editor_hierarchy.py": "a997b2cf6e950c8c293258594aadddebdda8b379d7664a1f89389925460e50db",
+      "tests/test_editor_hierarchy_commands.py": "8f68ade96245445cf2501d816eef61277a06c25cd640bb085877bdd06a768979",
+      "tests/test_editor_inspector.py": "78e61248886c940dbfaf474c96747329033e5e8db9dbc84b0cf5aed3f34bea45",
+      "tests/test_editor_layer_commands.py": "e91db662119c63afd8d6c1e4643e580beb968a57d7416a54dc8002accc89d1c6",
+      "tests/test_editor_lifecycle_helpers.py": "edbe3bc401cfb894b02a162bff6d4457526aa2a6c00cf4c89d9678f83987968d",
+      "tests/test_editor_log.py": "163e2b3576df51242b5a6ab8c751e554ab541f097971d993682a9f2827590566",
+      "tests/test_editor_prefabs.py": "1462da76e1f1d34fb524280502c314fc446163e200f87b39ceafa5f0c1a25e10",
+      "tests/test_editor_project.py": "a652f57cb63ac7b80742259394e9f297a9345ff019d7f12fb3ece8ac61daa50a",
+      "tests/test_editor_recents.py": "6494b915d3d861861f7acc54471e99757b4512194cee65d730c8ef94eced4b34",
+      "tests/test_editor_review_regressions.py": "c6693fcaa307d37c7b90c6a24cd198818cc071c3922a7909515fe99cc34b00cd",
+      "tests/test_editor_scenes.py": "b5099bcf6ee4ff90fa206ffeedf36acedba49ac420574e32e811cbfe52729a75",
+      "tests/test_editor_schema.py": "7140463ce56f8a1c6165a8f495841484c827b453b77edad14f2821a73f904cb8",
+      "tests/test_editor_session.py": "78a455af98d8b13d547b383134fee80f2be5d98130fe59fb0b3d33ecb4d2bb8a",
+      "tests/test_editor_session_files.py": "5d0b80f848cdb48348842a30bffde4d9dd6492a4986cab5b34cbe4d1849a27fa",
+      "tests/test_editor_session_play.py": "65e3ebb097950fffe1d824ccfbfc955fc49784af1a3f91412dc18538b22dec56",
+      "tests/test_editor_session_plugins.py": "e13937123a700f4eb81ef19865c019aad4bfd44c13b611cb97125d4939191fcf",
+      "tests/test_editor_session_tools.py": "e0c35c911ab938cfa6b8a14a743267acc33e97d457e3ff4ef425d5da229f601b",
+      "tests/test_editor_set_fields.py": "1ea13739528648f143393eccb488bbcfdf58897bf68b2da7d92bd9186ce99a52",
+      "tests/test_editor_snapshots.py": "b92a9cb2097573639fc5a774c888eab947f03e46cc1969f27886b448488bc26c",
+      "tests/test_editor_state.py": "652f92f53e42dbc1434bcf781752a263702c38aab13fcbbf26b0554718af4c48",
+      "tests/test_editor_viewport.py": "99347efa23ba093a6b2c5df4df695034febaad3a4925be5266143b6060b803b5",
+      "tests/test_editor_workflow.py": "00fccf1c28cd57c373a1cf7cf5747b9bf1cee08debf80daba16e107a70f8adb2",
+      "tests/test_editor_world_commands.py": "6c338839d72901f30b70920ea91a5be1e8f9102e82c4219cafbeb86439d68d1b",
+      "tests/test_entities_organized.py": "d5ef9fd74aaadbf270fc52584e6756dc4eab530a89f33fbdfda809e9207ab44e",
+      "tests/test_entity_creation.py": "15724f755f37b18f056e155abe1ff662fbe62bc408969df2befc39c563d0fd7b",
+      "tests/test_entity_creator_dialog.py": "2102abf0e54f1b9bd546d40cefcfb410b10979e651c805b192f621bd11e42f4e",
+      "tests/test_entity_references.py": "46c86612ef4fb20b45ccaf9a9fe545843e330d06018fe4d7587e5cc43aab72b9",
+      "tests/test_entity_references_qt.py": "7ec93e79f64434c7c9f54c772d9328d55d920ea868aa8a50923eb46dab32c783",
+      "tests/test_events.py": "791f70fe497ade8aeec1804ef59cb1df0341595205edcf0ed11f39509de4d24a",
+      "tests/test_eyedropper.py": "b5fbf9b4c33eb65f20366f615502f66c4e8369587c2b57b2fec089bf8be8e9be",
+      "tests/test_field_validation.py": "02d6481ae991f7bffdcfc8b3e05e004365c88dfd32c45d01bc1f4373829b9548",
+      "tests/test_fixtures.py": "91c0fd8b04b24a6169ad08f930292db048d5400defcd91950af41f09faaef235",
+      "tests/test_goto_actions.py": "72cde5cc70025b995869bee37e4d47c977f8b847995e6210d892c2c0ae77c094",
+      "tests/test_goto_brains.py": "3a77eba91b39d29a59ef0f98e562e7065e6e02d035911282e50bf93960438d57",
+      "tests/test_group_translation.py": "0e401d635e1fabe62a186ad162b87bc99b42020c0288c53b77c98270e2cb852f",
+      "tests/test_hierarchy_model.py": "8a8080810a1e0b315f201b3fdae597f306d84f142fb6edc450a38998cfe71122",
+      "tests/test_hierarchy_qt.py": "8e1ef6139136bd11e097ad22dc7a6b9d3cf27b8def665d1e5dca733e55d30d5d",
+      "tests/test_hierarchy_window.py": "adaf95c1a987bb0bc90af05efa8313a6c691df8d2fa1367f4208b002ddeca193",
+      "tests/test_hierarchy_window_qt.py": "2be3eb8817f3785fb1fb6db2c7547df8fa32f4837d4983e46f7d9afb9f098d51",
+      "tests/test_inspector_batch_native.py": "dea5d9e4494d253c778f0d2a8358936103814723d9bb200ff2e28afb2a4ee7de",
+      "tests/test_inspector_defaults.py": "b1bc62fcc00712ad1ecfb8684056b050a1ff86f18047fda4f458aff6c8be86d4",
+      "tests/test_inspector_phase_native.py": "b0f2ac5f92ea918caaa0a7969824cf2155f519204a80946ffb4da9c8ec887def",
+      "tests/test_inspector_resets_qt.py": "df55d8b632e29ca98b097015ad9174634e7ab2d5b4b9fa381d01ec870c154dec",
+      "tests/test_keyboard_dialogs_qt.py": "2609d074a3007ea48d2ea1144ded13aaae8bdd0ca12c572317d717b90d53a577",
+      "tests/test_keyboard_workflows_qt.py": "238a3e18cffc0797959b298a9ae4a8f4f2a8786e7d93c40e661817318e8521e3",
+      "tests/test_layers.py": "107c8d38b0c42f35f201550dd97244730993a30eef9b5eb1f696c89be44e67ad",
+      "tests/test_line_paint.py": "a92bd4328f64f113b4821835f358decac3ee867e052d082b24beb0fb489b79f9",
+      "tests/test_metabolism.py": "7a2896bbb02d74af6d9db6eca04c2bce59a33061450e12b1e3f2b0bd4690c32c",
+      "tests/test_module_definitions.py": "a7f1d7685c1929d3a2a844aaddb779c86ac9d600311a12fe649253831b36b3fd",
+      "tests/test_modules.py": "721545b7a0b165a04afc5cebe1d526105ce6c8f0df9cdcaabed9dc411d366714",
+      "tests/test_movement_actions.py": "31072477f30357e73bed87485daaa7c4613843afb22fbc7dee7a277554312565",
+      "tests/test_multi_fields.py": "908e1464c28993beb07a9c564eeff37b4dc3aaae474372b7d855f188ab83900f",
+      "tests/test_multi_fields_qt.py": "bb505fefeafa679efb67440f867daa17da72dcd50728a2ec433f46280c717d4a",
+      "tests/test_new_scene_save_overlap.py": "3f8a5d6919fe5537b4209e7ab729477ddbef9c4189dcf56131b582f9c91ce140",
+      "tests/test_new_world_dialog.py": "474f9db6686eb4308343871f571a73a120d4446a258ac2a83a64a29f82624d2e",
+      "tests/test_offspring.py": "09b1784adc303932b86520f7caf397c1d86712e96c70f84b1ac7297bab48f055",
+      "tests/test_paint_preview.py": "4a97ed9855c698900818dba08282ce07bd3b347d5574accdbd6ac34954d7bd0e",
+      "tests/test_path_cache.py": "17e627847f2da01155d6ff51f1cca49d21217a78a36baba13f3fac78d1f83195",
+      "tests/test_path_costs.py": "6f9dee71e98d2cd1861d7cd46945027d7586bff388e29f296e1d648a7d373262",
+      "tests/test_path_invalidation.py": "6d575a66aa14663315fd9dbebc39c3c0084f4249453f9b7808d457cce2a7dd5b",
+      "tests/test_path_optimality.py": "9757e325bcb0882ad6e13cbb7391259f5d958e4e6e0195299fd7e1ca21422531",
+      "tests/test_plugin_demo.py": "66987c9b52df95061209ef1b24cbd624ce2ebee6fcb38b862dde76c09e904799",
+      "tests/test_plugin_helpers.py": "c97410b020d80bcd6130d5170cc4de8ae57271822495b3d64b9b307ef142411d",
+      "tests/test_plugin_isolation.py": "c98b41b3d43a5e85af300eb794c35bdde3555ff870bdf10d88123a725666b08e",
+      "tests/test_plugin_loading.py": "32acd6d8386787d2e54515903ef13f8cfad0b420906de11cfa1eff8af81e4d68",
+      "tests/test_plugin_persistence.py": "ccf7d99fd801a331035197586524d443c92c96901b1ab11ab337e0bdce97771b",
+      "tests/test_plugin_reload.py": "5ea37b0b2a5389778d9b3d172bb72fadfb618c3fb31e33491374fb420f62904c",
+      "tests/test_plugin_reload_data.py": "2bf65a4bfc948e6595cddc47f025e16d2d29f3ee8c35461187b8282bd81da6fd",
+      "tests/test_plugin_save_reload.py": "b3253cffc62c6915eb9785d566bfe3e094922ef5003a13d13b1ce2ced158b6eb",
+      "tests/test_policy_cache_contract.py": "7d736fed5df2ef5f283deb3832846164b291a15f11def921cd2d9d4e60842067",
+      "tests/test_policy_schemas.py": "1c850c9dbf29a84c56e285a9e3b8b458ad3071df5ef06f65167c0195d37648b2",
+      "tests/test_prefab_batch.py": "3e5e659be3dbcbaba2723d21df9ac2c40e3866448b3714a9322d065b8075143e",
+      "tests/test_prefab_preview.py": "39189c8a9b5f56595b8d925170b38dfb45c5de597cbfd912b75294bd48403c3c",
+      "tests/test_prefabs.py": "d5228cfeadf81e046d31455acca2854eb8f2be0ea4c383f4b08d0e38c1566ea4",
+      "tests/test_project_browser.py": "fe48a25d5380b49bc48bae0a3b3a9926fc628018a213b8ce4c544904ded62ac4",
+      "tests/test_public_api.py": "28f7f1e105177121984956b376e6eceb4757d19d8c0fdccbe3bd5eba1baa8177",
+      "tests/test_readme.py": "b46684068ac85cfd805859f63608194c547f90df74c1216da7f49b154aad8c56",
+      "tests/test_recovery_discovery.py": "86eefe2e7bc9b78b617fe048efea85b4ee9bbdaf480b644cc1675e55b1687f97",
+      "tests/test_recovery_format.py": "b3e4f6897c1e07dd66a44516fa67c23c226217340026ded8dbc882a4790e1c92",
+      "tests/test_recovery_restore.py": "3a34bea635a6e8b2f2d4b65e5ffa645988476b99c960b9476dd938f492298b75",
+      "tests/test_recovery_retention.py": "8528d3c762181c1e2713d925755fa0de0a44548701e1a32eaf82c3c82b71c8f5",
+      "tests/test_recovery_store.py": "c456dc6d0544ff456018512b7feac712907fdf78fff338c74e551c7a9c7e6a7f",
+      "tests/test_rectangle_paint.py": "390574f2f200c8eeb9235439e3a71dfbe290fe070ab2fc95b4d2a20def9fc72f",
+      "tests/test_registry.py": "d4c294996e1ad6cdcc4f17f83a3d8b5a5d8d4d5c7075593eac41a9cc8fc3bf33",
+      "tests/test_render.py": "b2ccd7b4913e4b703abfcb5c124d4d556b11f54c816df35f5f5626be623f9146",
+      "tests/test_reproduction_state.py": "622b2b6625b8bccaf8f04f4fcded65a20c7a6b19d1006e52e5512dc804053e7a",
+      "tests/test_resource_actions.py": "7393e4ea7d3fddec905d21b2c025b6b4d25cd6e33aecc25cb35ff2e212ba800b",
+      "tests/test_resources_module.py": "738dbbd22d16e99ff93af917d719fb4776cf82369fc9ecdf10298e4ba32f8aa9",
+      "tests/test_rule_action_forms.py": "32b3dec6a88d3553ddf403e0730e4a410fc0075507f778164e0b4cffea1a1196",
+      "tests/test_rule_actions.py": "8932140bf321f87438612e6ebe37fdf86de741d03e2c2606cbb31052024223e4",
+      "tests/test_rule_actions_qt.py": "ca9c3a8fe5a6d3cb826fbdea29f8818635891e92ec526f941ed113c84a1dee48",
+      "tests/test_rule_condition_editor.py": "eab94c89d334831c31cc503c3cbb551b0adb5cd6704868b5de333722c85f5c10",
+      "tests/test_rule_conditions.py": "d2d76d4a9c4a7051a07e7f7fc99c611d4ed9e517d293d49a5a2d2ee806446ef1",
+      "tests/test_rule_conditions_qt.py": "f8917ee94290b7d50d82d04a74e539aeff76b4a64a01211e938507ec6b4d9cd2",
+      "tests/test_run.py": "2e0535372607d20bb9212842676854a3c905f39f847c8cc6b0dc66df8b66fdd0",
+      "tests/test_save_outcomes.py": "fee177b9478d6f93f28bc76795c11bcc95622f23b3ef78f8171222a6f30d42a7",
+      "tests/test_save_transactions.py": "88773f43b759e308818ccb1d15c58592b4b649e8516a6899940cdbb9962ae906",
+      "tests/test_scene_portability.py": "2385921e99ab023888c6ccad06296650d1d678a7cd4bd164ff9459cec0722988",
+      "tests/test_schema_migration.py": "258ee089fd43f97c5100a3f19ef3b13f76deb70174d302cc2e00d8433cda2c9b",
+      "tests/test_schema_migration_qt.py": "8d6025d3e153818223f3a0333fb533d530b5c2e58036c0d9379d844e659fa55c",
+      "tests/test_seek_field.py": "c259ba89456527414f9066976fdcc8d8e94214315eb7e94096d98e7f47bf4409",
+      "tests/test_selection_inspector.py": "fa7df8f2c25be47fc2a5cfff7b3393ebcea9d04b9d47665f6104a4fe4e647dc0",
+      "tests/test_selection_inspector_qt.py": "97567bb49e864cc9649dc923e49128fae4167277ead4ced2231844dad11755dd",
+      "tests/test_serialization.py": "95fd68358321dd35b8345574b5fe0464b9c6b400e1a9f1df51243a87572a6069",
+      "tests/test_session_save_transactions.py": "c680869dfb171883dd3629576952a22f5a305186224ded2a9e3f55bc7b03ad4a",
+      "tests/test_snapping.py": "5f1eb0ff209fb2a1a71f1d3cc506f7008c0fe9893a1e1ae4b56e1db0c4442f4b",
+      "tests/test_source_activation.py": "bd583649e0c9c9b8d116ddaddf1131ce489737c349104929c86effb8c14b24ff",
+      "tests/test_source_activation_qt.py": "91becdb14ea8785dcef88093e86fc07072bd9c4468d7f34f037befb97b03049d",
+      "tests/test_source_conflicts_qt.py": "f0984f640e7d24fcdee5a2b0846a73dd6be04ecb994140e958d25f8229c3565b",
+      "tests/test_source_drafts.py": "96943bda47cac905335371ab9439590aa23dbeab0bd0aea8994531254f6bf318",
+      "tests/test_source_drafts_qt.py": "88a630aa7bb8dab5079584e7cc4d2f9ab68edddde5d02bdbea5bb875303d43a4",
+      "tests/test_source_ownership.py": "9b88288c43d869ed5d6bbe4066cba6e3e5a9d3ec7bc2fe6a5f4422bd0642a57b",
+      "tests/test_spatial.py": "03d4450a35b679a502d33de827a70a6d19637ab30f91e4ac5f7328ede4ac095d",
+      "tests/test_system_authoring_native.py": "c0775201ed52c4242e6d5f9dfc47308ff8201275d333ab0cc9b8a034484c0923",
+      "tests/test_system_observations.py": "44a77186c3f14e33d8cc62035b3487bcd3a5acbe8d55f465d41d34c6411bff86",
+      "tests/test_system_observations_qt.py": "215c652aa227870b8f2b8aeb8860bd189a28de40627ce4cea0e4e5a359b616e0",
+      "tests/test_system_override_reload.py": "464f5bf9209a4265935e631febfbf5829c61e39e8eb373622521e5088f0cbe18",
+      "tests/test_system_overrides.py": "af0f49e2829efc7981938b4bcb896adc567afbfe333a528c791c753891097025",
+      "tests/test_system_schedule_commands.py": "4d7ff61b6376efaf94f8b845be7220dfac96c87d146a626d57d2c915f29812e5",
+      "tests/test_system_schedule_qt.py": "8a1a8b93647427880185e973bf4a7345423aeb90ca54ac20ce3fa34b0d6efb9e",
+      "tests/test_system_templates.py": "fe694e97cf762b1bbc48074533e10930a150a26b07406671b3b77ef51a4d9067",
+      "tests/test_system_templates_qt.py": "13f994531869fbd8f27519d8eae3576e9941c44e0b968d0fdb43a982b59bd86a",
+      "tests/test_systems.py": "c42857634700c100d4b3be271689b59d288fc55fd52c668d2995805e80ba11dc",
+      "tests/test_terrain.py": "9248cb21717fbac5686f2362ec79c553916d5eef2063ab9b3800dd0ab0973255",
+      "tests/test_terrain_generator_apply.py": "abd36062e9c0927fab96e8da75ca43884cfa1022683ac9f8256a22cd288d2038",
+      "tests/test_terrain_generator_dialog.py": "e5ad653e7cbae42e8ba6febeb95571a5133b6f442a48b621b52ddde08f016beb",
+      "tests/test_terrain_preview.py": "9b40c0b011fe638b01991ee5a50a4b8c2edfbf97570bc82e87cecda23ec8872f",
+      "tests/test_viewer_boundary.py": "6027083b58058fcbf66620be4aeb63777aee7e35898e52031156742e557940d2",
+      "tests/test_viewport_box.py": "1cf3335d49fcd4c253bf58049bf5b9e5b25b854302d33f19b0001835b59d390f",
+      "tests/test_viewport_eyedropper.py": "347342ed5c612935ef474e8ee67cb6ea6fdb5e8ea13cf248d925c19d2338cf1f",
+      "tests/test_viewport_group_move.py": "63c852dcf3f69a65d4557b1311e5dc5b5d79e2029071b32e14522672047786b3",
+      "tests/test_viewport_line.py": "bcf8029d7a91bcc93244a846bb2164cbf63109d4b08704e540242d2becfaa184",
+      "tests/test_viewport_paint_preview.py": "8a1bd8c54fb4e7ad237b3cc694d402913cf5a54db4a117f559f4ed99e48dc525",
+      "tests/test_viewport_prefab_batch.py": "a0c58c5f1647392b7dea85e025cc487a0c1fb8deb5dac9ef80bea92cb9d69999",
+      "tests/test_viewport_prefab_preview.py": "7ca0a2773cef645215e3362edb5edea707273a18553a13555c3785f0d414136c",
+      "tests/test_viewport_rectangle.py": "d140b6d8e8dd2724033b424f2f2c858875fe949ecaf901f8c70d6422a3a09fee",
+      "tests/test_viewport_region.py": "33d9e8ae5e937e1432e3aff62485d77ed9f65199f3d9aaf8ad75a15d4637df89",
+      "tests/test_viewport_snapping.py": "a2533e570880c832c8088b85c3d63d01b28ebd43f3be1d7816888edd0d457f1e",
+      "tests/test_workspace_native.py": "2e79011f1d7ac505f6a0039f5c00aa8682c09c9ba44db6e4942d31594b234fd0",
+      "tests/test_workspace_presets.py": "6dab94d4ec2bdaae371f4596448c63c1c8efd147fef21ca62db035877fd72f13",
+      "tests/test_world.py": "d842a169730beb2641765091cf00f0d25bd2774f2d32de112047d8f6898fe917",
+      "tests/test_world_files.py": "261c2b56f8fb7448b18233efbdbabece20c86738a18b18ea87b51a812609c6ce",
+      "tests/test_world_grid.py": "243b89b308a12feb0000c5977a5d1308985811dabfc27d7a7edc92acc0ab9359",
+      "tests/test_world_position_atomicity.py": "0a5a6869579b0a758438652449c611011bdaa31548153ce4351bbc249400e45c",
+      "tests/test_world_serialization.py": "d96a34138a3ae6e7f53258402a95040a72566e25642aeb4d64a666c78c201ef0",
+      "tests/test_world_spatial.py": "64c738f764fac5e0633986419f194a7efe5102d666125bc1deb7dd34cd4fb20d",
+      "tests/test_worldgen.py": "4cc1f6f5862abcffd313396e76912cb4dcf22d000d2fb85dfc12b2c59cf0e4d9",
+      "tests/workspace_native_runner.py": "44929df30286b940787d13bdba955ea737151c235abef383609771fca77a7389",
+      "tools/desktop_host_probe.py": "a03423eaea1b776cf0b3e41f20cd07650acd1ad77be1ebfcc10f8b6b1f6b1670",
+      "tools/desktop_interaction_benchmark.py": "4aaf103a86a467d553e483b020d75eb01462407f7583cb3df552b8dd1524786f"
+    }
+  },
+  "archive": {
+    "path": "docs/artifacts/editor-v2-release100-code.tar.gz",
+    "sha256": "9efa76fe282839ba8a11b328ec1b50917709814b80211f4fe46356ac6b95c438",
+    "bytes": 869264,
+    "content_files": 336,
+    "total_tar_members": 337,
+    "content_sha256_verified": true,
+    "scope": "333 frozen code/config files from the passed EV2-099 gate plus three current guides; not a complete checkout or installed dependency bundle."
+  },
+  "documentation": {
+    "local_links": 497,
+    "missing": [],
+    "guide_example_code_still_matches_executed_revision": true,
+    "hashes": {
+      "README.md": "a0dafb1cfdc2a64bdd6f7e6dd23c3a08b05e205b4a8c19fb9400600b40a6c81a",
+      "docs/desktop-guide.md": "1b1ee5e5541a351939a31bac541fd86dcb76afb12f431650134e184fbf5bd5ae",
+      "docs/developer-guide.md": "c1fc27072b4fa3f5f3c0468ce8c23b75340586b5210f318c52fba875162e0798",
+      "plans/README.md": "11677159e79c03776deabc1be6992e44bf03dbf50dde8c42febd0b24d9444fbc",
+      "plans/editor-v2/00-desktop-windows.md": "ca7fffc155d83fa63f81e886db8adb797889bc7fc7ef835969c2c7a3bdf5eb67",
+      "plans/editor-v2/01-trust.md": "f5b60b0076f45fe96d0a1d7f78fe368245b9fa3ac7a9e04a1f180093cab16662",
+      "plans/editor-v2/02-workspace.md": "cf19593628afa4a51de07f14ea608ad77288bf08c842bc3246f9fdabc3b91476",
+      "plans/editor-v2/03-authoring.md": "cdf2be676f42942cbe76aa960b1d68657a9b03e4609cd3a42def1a72b4a26474",
+      "plans/editor-v2/04-inspector.md": "427ee6a8df7fd3cab1b7e39a5cebf4e300ede8b3cee89361a6e0491b413c8289",
+      "plans/editor-v2/05-systems.md": "2319fcb9f48ee658a6c4a34117a11a1fc8f230e3a9cc8eaf47096b12e5479adc",
+      "plans/editor-v2/06-verification.md": "98781ff48ed9b12ec38f1a149e23e3a8be3c6659bb0fc3417bed42f8a0f7a802",
+      "plans/editor-v2/README.md": "eaec199577e2b79478244f6da015c71589276979d3c8a8ef1803a6069e9683de",
+      "plans/editor-v2/desktop-windows.md": "de8e1e2eb50b41b3005b72414a3a8952697a6c6b84c998e65dfe1cba5243fdee",
+      "plans/editor-v2/host-decision.md": "ad1b8432d9282b239d9e92e15c9512d4f940bbcbcaf83c4f1ed1d9024ca5c23e",
+      "plans/editor-v2/interaction-baseline.md": "6ee184047a3d31ef5c74d00744f78f2ce77cb31e6e5182c692ad796912271f15",
+      "plans/editor-v2/performance-decision.md": "6569ecc0f56a076dc968a9af761db9971b47f51ff70df4c4973101bad350d76a",
+      "plans/editor-v2/policy-cache-contract.md": "c9f9ad528002002fd2f16b80295e3027a5251664b6ff679b79c811e03b0a7be3",
+      "plans/editor-v2/progress.md": "94ab679fbd21ffdef2d3ea6eac64c6e83e91be5c6955c0c41b1c329a2db5c865",
+      "plans/editor-v2/recovery-format.md": "1ea41135b062029546b5bfa806dbfd83cf97f701a20d25aa822c9303d1d2fbd9",
+      "plans/editor-v2/release-handoff.md": "32e80977a768255df15ceb445fa1bce61cc172460585ddc423717efd7f19c632",
+      "plans/editor-v2/save-protocol.md": "64535a4a6aae22df75229c811c36c111d138c9ac06fd7148f537b829fd734f2a",
+      "plans/editor-v2/system-authoring-contract.md": "f468440b8f1387cb26f9e102c3de255da8aa3f1183eb2478d8b2b5f896f44505",
+      "plans/editor-v2/workflow-contract.md": "1319da610a17012d14a3fbf6522e83ade1a6b9afe254299295c3ba836ed31b54"
+    }
+  },
+  "evidence_sha256": {
+    "systems-batch-verification.json": "58a116041d037f3b51560857b570f797b5f15b110e60d441126456d2f5951b7c",
+    "release-regression-verification.json": "308a25a30ae58de53d4f89cc8d0f8374c873cdea0c5a63d464caefbac4bd12fa",
+    "interaction-baseline-verification.json": "5a820e4808ce552e6f6e1dc9a2377f35136e0478042e1759e3d1139e5661c791",
+    "performance-decision-verification.json": "eb3b8a328c5929677cb03b408fa173952a59b13223ade25254c6eebf8ef378b1",
+    "inspector-batch-verification.json": "39cf6375de1f4b56ae470fa0d5e44bbc2648d456f81bccda8ed2110cba6e1aff",
+    "guide-verification.json": "a95bb4811685299a6bb3b457a3843a1112f3b13a237c59f43e144a297b48ced9",
+    "authoring-phase-verification.json": "321170300c8374df22812947d908c92182d19d95e03ede9494ce178268138ebf",
+    "lifetime-verification.json": "13b6b3f17698175b7cf0820beca62726c45de6eb45f448877a86407fb8b7ad42",
+    "failure-boundary-verification.json": "0f2d3070aaa7b960f40d433e146dabfe56897cb36fbeba771a225b6efa07c3cf",
+    "authoring-scale-batch-verification.json": "503e04ce5127a7030d182441aa91d68bfa8961dfe592f8a0d264c5f955732d7d",
+    "native-verification.json": "a4874b542d39b0f87768820ca3cc550fa76de4d28ddcf35fe30171c017725977",
+    "workspace-verification.json": "26e6ae46b46e8fe9060cf0f3521af65a0ee085e69bcc25b20a2ef760651b5eae",
+    "installation-verification.json": "a1c99de2633811a16df7ea858a18b30ce4fc25436b548847b9b50f41da747a5f",
+    "authoring-batch-verification.json": "2afc2eec95bbb7676a5d4c56b3e72cba4360a7f2bdac28ee1701738ccd093f4d",
+    "inspector-phase-verification.json": "c54812b02fffb61a602c48e377d1c940c53830002b785684b748b989d8617d72",
+    "workspace-phase-verification.json": "f81efeb1265b51ccf2b29db7774cdb37c1a11b9e3036799cfa417cda08113909",
+    "system-authoring-phase-verification.json": "0fc749013f56d2900691d8a7094ce1f179f66029723deeebc70ac9c4a717dfdc",
+    "reliability-verification.json": "af6c4f5093244f0b077bb562eb71a00f8767dc19e5537ba3f39b6966722e6908",
+    "release-native-verification.json": "25e30aa46b06fcef96a70c912df20effcaaa62365cee4cf8d158e865dc3c6290",
+    "trust-verification.json": "9663f1960c492df57fd1cb16bf598007b00598566c95d52bd8f0dc64c52c475c"
+  },
+  "reviewed_native_images_verified": 6,
+  "final_gate_native_images_rechecked": 100,
+  "whitespace": "git diff --check passed",
+  "scope_notes": [
+    "Every plan item and individual per-step progress entry is present; historical gate counts remain dated, not inherited into this acceptance.",
+    "The fresh full suite, EV2-097 native run and installed native smoke checks have separate source/version/count scopes.",
+    "Uniform DPR 1.5 is emulated. Physical dual/mixed monitors, screen-reader interaction, Wayland, Windows, macOS and other interpreter/platform matrices remain NOT RUN.",
+    "Deferred tools and source/save/recovery/performance limits are explicit in release-handoff.md.",
+    "No external package publication, tag, commit, merge or deployment was performed."
+  ]
+}

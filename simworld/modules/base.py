@@ -40,6 +40,8 @@ class ModuleState:
     enabled: bool = True
     description: str = ""
     builtin: bool = False
+    # Exact bytes last successfully executed, separate from serialized options.
+    applied_source_digest: str | None = None
 
 
 MODULES: Registry[Module] = Registry("module", UnknownModuleError)

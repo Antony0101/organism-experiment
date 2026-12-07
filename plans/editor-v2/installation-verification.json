@@ -1,0 +1,599 @@
+{
+  "result": "PASS",
+  "steps": [
+    {
+      "name": "download-runtime",
+      "command": [
+        "/home/caspa/projects/personal/organism_experiment/.venv/bin/python",
+        "-m",
+        "pip",
+        "download",
+        "--only-binary=:all:",
+        "--no-deps",
+        "--dest",
+        "/home/caspa/projects/personal/organism_experiment/out/editor-v2/install099/wheels",
+        "numpy==2.5.4",
+        "dearpygui==2.3.1"
+      ],
+      "cwd": "/home/caspa/projects/personal/organism_experiment/out/editor-v2/install099/working",
+      "exit_code": 0,
+      "seconds": 64.407,
+      "log": "out/editor-v2/install099/download-runtime.log"
+    },
+    {
+      "name": "build-venv",
+      "command": [
+        "/home/caspa/projects/personal/organism_experiment/.venv/bin/python",
+        "-m",
+        "venv",
+        "/home/caspa/projects/personal/organism_experiment/out/editor-v2/install099/build"
+      ],
+      "cwd": "/home/caspa/projects/personal/organism_experiment/out/editor-v2/install099/working",
+      "exit_code": 0,
+      "seconds": 5.332,
+      "log": "out/editor-v2/install099/build-venv.log"
+    },
+    {
+      "name": "core-venv",
+      "command": [
+        "/home/caspa/projects/personal/organism_experiment/.venv/bin/python",
+        "-m",
+        "venv",
+        "/home/caspa/projects/personal/organism_experiment/out/editor-v2/install099/core"
+      ],
+      "cwd": "/home/caspa/projects/personal/organism_experiment/out/editor-v2/install099/working",
+      "exit_code": 0,
+      "seconds": 6.147,
+      "log": "out/editor-v2/install099/core-venv.log"
+    },
+    {
+      "name": "desktop-venv",
+      "command": [
+        "/home/caspa/projects/personal/organism_experiment/.venv/bin/python",
+        "-m",
+        "venv",
+        "/home/caspa/projects/personal/organism_experiment/out/editor-v2/install099/desktop"
+      ],
+      "cwd": "/home/caspa/projects/personal/organism_experiment/out/editor-v2/install099/working",
+      "exit_code": 0,
+      "seconds": 5.933,
+      "log": "out/editor-v2/install099/desktop-venv.log"
+    },
+    {
+      "name": "dpg-venv",
+      "command": [
+        "/home/caspa/projects/personal/organism_experiment/.venv/bin/python",
+        "-m",
+        "venv",
+        "/home/caspa/projects/personal/organism_experiment/out/editor-v2/install099/dpg"
+      ],
+      "cwd": "/home/caspa/projects/personal/organism_experiment/out/editor-v2/install099/working",
+      "exit_code": 0,
+      "seconds": 5.931,
+      "log": "out/editor-v2/install099/dpg-venv.log"
+    },
+    {
+      "name": "build-dependencies",
+      "command": [
+        "/home/caspa/projects/personal/organism_experiment/out/editor-v2/install099/build/bin/python",
+        "-m",
+        "pip",
+        "install",
+        "--no-index",
+        "--find-links",
+        "/home/caspa/projects/personal/organism_experiment/out/editor-v2/install099/wheels",
+        "setuptools==84.2.1",
+        "wheel==0.48.0",
+        "packaging==26.4"
+      ],
+      "cwd": "/home/caspa/projects/personal/organism_experiment/out/editor-v2/install099/working",
+      "exit_code": 0,
+      "seconds": 2.421,
+      "log": "out/editor-v2/install099/build-dependencies.log"
+    },
+    {
+      "name": "build-wheel",
+      "command": [
+        "/home/caspa/projects/personal/organism_experiment/out/editor-v2/install099/build/bin/python",
+        "-m",
+        "pip",
+        "wheel",
+        "--no-build-isolation",
+        "--no-deps",
+        "--wheel-dir",
+        "/home/caspa/projects/personal/organism_experiment/out/editor-v2/install099/wheels",
+        "/home/caspa/projects/personal/organism_experiment"
+      ],
+      "cwd": "/home/caspa/projects/personal/organism_experiment",
+      "exit_code": 0,
+      "seconds": 1.568,
+      "log": "out/editor-v2/install099/build-wheel.log"
+    },
+    {
+      "name": "core-install",
+      "command": [
+        "/home/caspa/projects/personal/organism_experiment/out/editor-v2/install099/core/bin/python",
+        "-m",
+        "pip",
+        "install",
+        "--no-index",
+        "--find-links",
+        "/home/caspa/projects/personal/organism_experiment/out/editor-v2/install099/wheels",
+        "simworld==0.1.0"
+      ],
+      "cwd": "/home/caspa/projects/personal/organism_experiment/out/editor-v2/install099/working",
+      "exit_code": 0,
+      "seconds": 5.932,
+      "log": "out/editor-v2/install099/core-install.log"
+    },
+    {
+      "name": "core-pip-check",
+      "command": [
+        "/home/caspa/projects/personal/organism_experiment/out/editor-v2/install099/core/bin/python",
+        "-m",
+        "pip",
+        "check"
+      ],
+      "cwd": "/home/caspa/projects/personal/organism_experiment/out/editor-v2/install099/working",
+      "exit_code": 0,
+      "seconds": 0.566,
+      "log": "out/editor-v2/install099/core-pip-check.log"
+    },
+    {
+      "name": "core-versions",
+      "command": [
+        "/home/caspa/projects/personal/organism_experiment/out/editor-v2/install099/core/bin/python",
+        "-m",
+        "pip",
+        "list",
+        "--format=json"
+      ],
+      "cwd": "/home/caspa/projects/personal/organism_experiment/out/editor-v2/install099/working",
+      "exit_code": 0,
+      "seconds": 0.516,
+      "log": "out/editor-v2/install099/core-versions.log"
+    },
+    {
+      "name": "desktop-install",
+      "command": [
+        "/home/caspa/projects/personal/organism_experiment/out/editor-v2/install099/desktop/bin/python",
+        "-m",
+        "pip",
+        "install",
+        "--no-index",
+        "--find-links",
+        "/home/caspa/projects/personal/organism_experiment/out/editor-v2/install099/wheels",
+        "simworld[desktop]==0.1.0"
+      ],
+      "cwd": "/home/caspa/projects/personal/organism_experiment/out/editor-v2/install099/working",
+      "exit_code": 0,
+      "seconds": 13.104,
+      "log": "out/editor-v2/install099/desktop-install.log"
+    },
+    {
+      "name": "desktop-pip-check",
+      "command": [
+        "/home/caspa/projects/personal/organism_experiment/out/editor-v2/install099/desktop/bin/python",
+        "-m",
+        "pip",
+        "check"
+      ],
+      "cwd": "/home/caspa/projects/personal/organism_experiment/out/editor-v2/install099/working",
+      "exit_code": 0,
+      "seconds": 0.767,
+      "log": "out/editor-v2/install099/desktop-pip-check.log"
+    },
+    {
+      "name": "desktop-versions",
+      "command": [
+        "/home/caspa/projects/personal/organism_experiment/out/editor-v2/install099/desktop/bin/python",
+        "-m",
+        "pip",
+        "list",
+        "--format=json"
+      ],
+      "cwd": "/home/caspa/projects/personal/organism_experiment/out/editor-v2/install099/working",
+      "exit_code": 0,
+      "seconds": 1.77,
+      "log": "out/editor-v2/install099/desktop-versions.log"
+    },
+    {
+      "name": "dpg-install",
+      "command": [
+        "/home/caspa/projects/personal/organism_experiment/out/editor-v2/install099/dpg/bin/python",
+        "-m",
+        "pip",
+        "install",
+        "--no-index",
+        "--find-links",
+        "/home/caspa/projects/personal/organism_experiment/out/editor-v2/install099/wheels",
+        "simworld[editor]==0.1.0"
+      ],
+      "cwd": "/home/caspa/projects/personal/organism_experiment/out/editor-v2/install099/working",
+      "exit_code": 0,
+      "seconds": 8.896,
+      "log": "out/editor-v2/install099/dpg-install.log"
+    },
+    {
+      "name": "dpg-pip-check",
+      "command": [
+        "/home/caspa/projects/personal/organism_experiment/out/editor-v2/install099/dpg/bin/python",
+        "-m",
+        "pip",
+        "check"
+      ],
+      "cwd": "/home/caspa/projects/personal/organism_experiment/out/editor-v2/install099/working",
+      "exit_code": 0,
+      "seconds": 0.666,
+      "log": "out/editor-v2/install099/dpg-pip-check.log"
+    },
+    {
+      "name": "dpg-versions",
+      "command": [
+        "/home/caspa/projects/personal/organism_experiment/out/editor-v2/install099/dpg/bin/python",
+        "-m",
+        "pip",
+        "list",
+        "--format=json"
+      ],
+      "cwd": "/home/caspa/projects/personal/organism_experiment/out/editor-v2/install099/working",
+      "exit_code": 0,
+      "seconds": 0.567,
+      "log": "out/editor-v2/install099/dpg-versions.log"
+    },
+    {
+      "name": "core-boundary",
+      "command": [
+        "/home/caspa/projects/personal/organism_experiment/out/editor-v2/install099/core/bin/python",
+        "/home/caspa/projects/personal/organism_experiment/out/editor-v2/install099-core-check.py"
+      ],
+      "cwd": "/home/caspa/projects/personal/organism_experiment/out/editor-v2/install099/working",
+      "exit_code": 0,
+      "seconds": 0.415,
+      "log": "out/editor-v2/install099/core-boundary.log"
+    },
+    {
+      "name": "core-launcher-help",
+      "command": [
+        "/home/caspa/projects/personal/organism_experiment/out/editor-v2/install099/core/bin/simworld-desktop",
+        "--help"
+      ],
+      "cwd": "/home/caspa/projects/personal/organism_experiment/out/editor-v2/install099/working",
+      "exit_code": 0,
+      "seconds": 0.365,
+      "log": "out/editor-v2/install099/core-launcher-help.log"
+    },
+    {
+      "name": "desktop-launcher-help",
+      "command": [
+        "/home/caspa/projects/personal/organism_experiment/out/editor-v2/install099/desktop/bin/simworld-desktop",
+        "--help"
+      ],
+      "cwd": "/home/caspa/projects/personal/organism_experiment/out/editor-v2/install099/working",
+      "exit_code": 0,
+      "seconds": 0.315,
+      "log": "out/editor-v2/install099/desktop-launcher-help.log"
+    },
+    {
+      "name": "dpg-launcher-help",
+      "command": [
+        "/home/caspa/projects/personal/organism_experiment/out/editor-v2/install099/dpg/bin/simworld-editor",
+        "--help"
+      ],
+      "cwd": "/home/caspa/projects/personal/organism_experiment/out/editor-v2/install099/working",
+      "exit_code": 0,
+      "seconds": 0.367,
+      "log": "out/editor-v2/install099/dpg-launcher-help.log"
+    },
+    {
+      "name": "core-qt-hint",
+      "command": [
+        "/home/caspa/projects/personal/organism_experiment/out/editor-v2/install099/core/bin/python",
+        "-c",
+        "import subprocess,sys; p=subprocess.run([sys.executable,'-m','simworld.editor.desktop'],capture_output=True,text=True); assert p.returncode==2 and '.[desktop]' in p.stderr; print('PASS absent-Qt installation hint')"
+      ],
+      "cwd": "/home/caspa/projects/personal/organism_experiment/out/editor-v2/install099/working",
+      "exit_code": 0,
+      "seconds": 0.365,
+      "log": "out/editor-v2/install099/core-qt-hint.log"
+    },
+    {
+      "name": "desktop-native-smoke",
+      "command": [
+        "/tmp/simworld-native-tools/run-native-x11",
+        "/home/caspa/projects/personal/organism_experiment/out/editor-v2/install099/desktop/bin/python",
+        "/home/caspa/projects/personal/organism_experiment/out/editor-v2/install099-desktop-check.py"
+      ],
+      "cwd": "/home/caspa/projects/personal/organism_experiment/out/editor-v2/install099/working",
+      "exit_code": 1,
+      "seconds": 2.521,
+      "log": "out/editor-v2/install099/desktop-native-smoke.log"
+    }
+  ],
+  "wheel_sources": [
+    {
+      "identity": "setuptools-84.2.1",
+      "source": "existing pip HTTP wheel cache",
+      "filename": "setuptools-84.2.1-py3-none-any.whl"
+    },
+    {
+      "identity": "pyside6_essentials-6.12.0",
+      "source": "existing pip HTTP wheel cache",
+      "filename": "pyside6_essentials-6.12.0-cp310-abi3-manylinux_2_34_x86_64.whl"
+    },
+    {
+      "identity": "wheel-0.48.0",
+      "source": "existing pip HTTP wheel cache",
+      "filename": "wheel-0.48.0-py3-none-any.whl"
+    },
+    {
+      "identity": "packaging-26.4",
+      "source": "existing pip HTTP wheel cache",
+      "filename": "packaging-26.4-py3-none-any.whl"
+    },
+    {
+      "identity": "shiboken6-6.12.0",
+      "source": "existing pip HTTP wheel cache",
+      "filename": "shiboken6-6.12.0-cp310-abi3-manylinux_2_34_x86_64.whl"
+    }
+  ],
+  "pin_note": "Core NumPy matches the main regression environment (2.5.4). Fresh desktop uses cached PySide6-Essentials/shiboken6 6.12.0 within the declared range; main native/regression Qt is 6.12.1. Versions are reported separately.",
+  "core_versions": [
+    {
+      "name": "numpy",
+      "version": "2.5.4"
+    },
+    {
+      "name": "pip",
+      "version": "24.0"
+    },
+    {
+      "name": "simworld",
+      "version": "0.1.0"
+    }
+  ],
+  "desktop_versions": [
+    {
+      "name": "numpy",
+      "version": "2.5.4"
+    },
+    {
+      "name": "pip",
+      "version": "24.0"
+    },
+    {
+      "name": "PySide6_Essentials",
+      "version": "6.12.0"
+    },
+    {
+      "name": "shiboken6",
+      "version": "6.12.0"
+    },
+    {
+      "name": "simworld",
+      "version": "0.1.0"
+    }
+  ],
+  "dpg_versions": [
+    {
+      "name": "dearpygui",
+      "version": "2.3.1"
+    },
+    {
+      "name": "numpy",
+      "version": "2.5.4"
+    },
+    {
+      "name": "pip",
+      "version": "24.0"
+    },
+    {
+      "name": "simworld",
+      "version": "0.1.0"
+    }
+  ],
+  "earlier_attempt": "Original desktop-native-smoke failed in the test harness by calling isActive on an already-deleted timer after successful Qt exit. Corrected disposal oracle; no application source change. Original result/log retained.",
+  "final_native_steps": [
+    {
+      "name": "desktop-native-gate",
+      "command": [
+        "/tmp/simworld-native-tools/run-native-x11",
+        "/home/caspa/projects/personal/organism_experiment/out/editor-v2/install099/desktop/bin/python",
+        "/home/caspa/projects/personal/organism_experiment/out/editor-v2/install099-desktop-check.py"
+      ],
+      "exit_code": 0,
+      "seconds": 1.82,
+      "log": "out/editor-v2/install099/desktop-native-gate.log"
+    },
+    {
+      "name": "dpg-native-gate",
+      "command": [
+        "/tmp/simworld-native-tools/run-native-x11",
+        "/home/caspa/projects/personal/organism_experiment/out/editor-v2/install099/dpg/bin/python",
+        "/home/caspa/projects/personal/organism_experiment/out/editor-v2/install099-dpg-check.py"
+      ],
+      "exit_code": 0,
+      "seconds": 1.017,
+      "log": "out/editor-v2/install099/dpg-native-gate.log"
+    }
+  ],
+  "step": "EV2-099 installation subgate",
+  "log_hashes": {
+    "out/editor-v2/install099/build-dependencies.log": "d703aa3201e510ecd346fc9894464f969afd2572063274baa018d02437168fd3",
+    "out/editor-v2/install099/build-venv.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "out/editor-v2/install099/build-wheel.log": "cdfedd1e8e4cd45df5623a8d5ab3a523500546cb29ba425e6859d1cae38be6e8",
+    "out/editor-v2/install099/core-boundary.log": "f09f4a011cda72b43ce7f520db51f98bbbfb358b3691ac36eda76e3487aa39e3",
+    "out/editor-v2/install099/core-install.log": "7ae227104d6e7d12331bf2df4c360dd20e699ee13a030e8794ec339d67160aa1",
+    "out/editor-v2/install099/core-launcher-help.log": "dc4ca78f08133270098eaaa1e5a931a874d38dd8d84b9a84b96da35d088f0c61",
+    "out/editor-v2/install099/core-pip-check.log": "9261363b733079a641c2e4cc9bc46ffa1d8336945a87f807b6cf68847dbc9b09",
+    "out/editor-v2/install099/core-qt-hint.log": "e5dd2036d8dd1d1701a94aa72a13a650080b512189cf147130e2a26dced82ae1",
+    "out/editor-v2/install099/core-venv.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "out/editor-v2/install099/core-versions.log": "53746087313aac87af53d43b4259b4c076d382a71f265c1866e996ebbaef3e3e",
+    "out/editor-v2/install099/desktop-install.log": "34d952c5277adcd961f0e5c145c8af77e69e92309504b9de2cc82c7e0abccc37",
+    "out/editor-v2/install099/desktop-launcher-help.log": "dc4ca78f08133270098eaaa1e5a931a874d38dd8d84b9a84b96da35d088f0c61",
+    "out/editor-v2/install099/desktop-native-gate.log": "fa6a1dea5f9c3e8897728fb8f7053f617e63426a418362cfb77b523c2b329785",
+    "out/editor-v2/install099/desktop-native-smoke.log": "94c79270a19b19b83f5948fa0de2a1b45b923983a3e97bf48495b7fa8df3ae0b",
+    "out/editor-v2/install099/desktop-pip-check.log": "9261363b733079a641c2e4cc9bc46ffa1d8336945a87f807b6cf68847dbc9b09",
+    "out/editor-v2/install099/desktop-venv.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "out/editor-v2/install099/desktop-versions.log": "25d78138824f7eb3176736721ec59ebe25a5c23e18425aa41f3a4c9b816fbee1",
+    "out/editor-v2/install099/download-runtime.log": "324fd7a2ae8d99020e4e833dc9dacb489a9a003a131fbb5ccb620f9098221e31",
+    "out/editor-v2/install099/dpg-install.log": "9f6a47af50bd2cfa3e977a555ab7fafdced258d6d77c33de97f4a00297a14f78",
+    "out/editor-v2/install099/dpg-launcher-help.log": "b7c782ba2146dc2e7b049e7bbfbceef1232017088e4598cd6ed3f854f25da3ca",
+    "out/editor-v2/install099/dpg-native-gate.log": "9e9586b6a43cf19e66149e5ed0d8927e8b9b8d105b12c41e9ef5c74ae5545b95",
+    "out/editor-v2/install099/dpg-pip-check.log": "9261363b733079a641c2e4cc9bc46ffa1d8336945a87f807b6cf68847dbc9b09",
+    "out/editor-v2/install099/dpg-venv.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "out/editor-v2/install099/dpg-versions.log": "b070fcc975745fe206b83402911bfd3141bacc5107b31b5e4e2eb0f18ad40754"
+  },
+  "wheel_hashes": {
+    "dearpygui-2.3.1-cp312-cp312-manylinux1_x86_64.whl": "364b5b6a0953999fec764d529d9bb0b2cc6ab6ed06188e0ded28237c1475ca98",
+    "numpy-2.5.4-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl": "fbde6962867ee75b48b0ee29b2b9372ec5d617799dbaf38e82dc0596f2f7738a",
+    "packaging-26.4-py3-none-any.whl": "81383611a09c1bc0b08b76e0fd5829d7c6824c65b27a6aee339da133f4233ea2",
+    "pyside6_essentials-6.12.0-cp310-abi3-manylinux_2_34_x86_64.whl": "16f4b5e41daf49235ae048458243da9efe5f3d8040f9cc5aa454ce69893d3bd9",
+    "setuptools-84.2.1-py3-none-any.whl": "ca140b45d5325a9478f880e351484f62fef15f336462e449ca0c03c873d589c2",
+    "shiboken6-6.12.0-cp310-abi3-manylinux_2_34_x86_64.whl": "3bde565bb0890044b5c7f63808adddede5abc241e9395a2bfed61919884d6240",
+    "simworld-0.1.0-py3-none-any.whl": "6109d5f72ed7bceade6d6cd8c2b0cf9a515e68b2647a49959a102cc4f6b4e212",
+    "wheel-0.48.0-py3-none-any.whl": "3217dcc807155e45db462d7ef2431f5ddda0d7273b700d05a67b271ceb1287ab"
+  },
+  "interpreter_origins": {
+    "core": {
+      "python": "3.12.3 (main, Nov 25 2026, 18:13:16) [GCC 13.3.0]",
+      "prefix": "/home/caspa/projects/personal/organism_experiment/out/editor-v2/install099/core",
+      "base_prefix": "/usr",
+      "package": "/home/caspa/projects/personal/organism_experiment/out/editor-v2/install099/core/lib/python3.12/site-packages/simworld/__init__.py"
+    },
+    "desktop": {
+      "python": "3.12.3 (main, Nov 25 2026, 18:13:16) [GCC 13.3.0]",
+      "prefix": "/home/caspa/projects/personal/organism_experiment/out/editor-v2/install099/desktop",
+      "base_prefix": "/usr",
+      "package": "/home/caspa/projects/personal/organism_experiment/out/editor-v2/install099/desktop/lib/python3.12/site-packages/simworld/__init__.py"
+    },
+    "dpg": {
+      "python": "3.12.3 (main, Nov 25 2026, 18:13:16) [GCC 13.3.0]",
+      "prefix": "/home/caspa/projects/personal/organism_experiment/out/editor-v2/install099/dpg",
+      "base_prefix": "/usr",
+      "package": "/home/caspa/projects/personal/organism_experiment/out/editor-v2/install099/dpg/lib/python3.12/site-packages/simworld/__init__.py"
+    }
+  },
+  "installed_wheel_package_files": {
+    "simworld/__init__.py": "0af642fb38142ffba0d290b629765ddb4e99492853a19c73ebe7650e0e1771ed",
+    "simworld/actions.py": "18e799811f828ddd2fee2e77c146b32231d74fe6acaf0c94fbbdabf225c7cf5f",
+    "simworld/brains.py": "1a91eaae1bce476f8244cdb2fa0b2bd2c01d52645c3701347669fb6491e9c43a",
+    "simworld/components.py": "a1cb9960a981a331fe3f557df3efacdf530fba239673e6986a84b5decfbe73d3",
+    "simworld/config.py": "897777a50eb8733e8fc1afb8108731f4d4b8b6c4c08a16eacfd2f5d35867d0bb",
+    "simworld/ecs.py": "3dc694690544fc1a6dc85c0d12e0bab0c7607673764c1633c8f5b3b9c6cb7441",
+    "simworld/errors.py": "f07017617d5ffdba1bcb72adf4e63fe05191cfb9cc1ff51ec63c9f590463158c",
+    "simworld/events.py": "3a5dfe21533f24e3b8c925ad4d1a2769b1bc9ae7908f52074101366754813fdb",
+    "simworld/layers.py": "cac2b13c6b355746a29103fca951b5a84e1da6ccf62d7b0d065d82585b4d4efb",
+    "simworld/pathfinding.py": "b3a1ee0e1ab53e5dfa7f593dba1d74b5b5731d590fb16fd2af15a682f49245ad",
+    "simworld/plugin.py": "7021051540ac8594b337daf49d397a1e590d5622f98ccee50d21dded621f9168",
+    "simworld/registry.py": "6518906817f19a6470f29b8fa1feae847b7de2467251f3c09053c1344874f562",
+    "simworld/render.py": "0f54aae7c53f2c8911762b63ff801a2bf5f2cc25f31f13643054878fb9904d77",
+    "simworld/serialization.py": "919f223d01e9c85903ff82e939630af621a8f39841148adc152a32746a61a5f9",
+    "simworld/spatial.py": "c94e5d7137b4f643d16c47b1236891823be9445a20a291fb39ef9ef2d3335068",
+    "simworld/system_overrides.py": "644601a9b64862c518d3455f2956499e023402de9378d0f7a0212342bb557acb",
+    "simworld/systems.py": "58f940ca4a3ae6cfcc086fd9e4983bdb2262fcd466f660489e48fc26cc333028",
+    "simworld/terrain.py": "c2b47a7ef6c0fd8a5d800bb22ec76c611a7afafb38950ceacadc30c64e5952a5",
+    "simworld/world.py": "361573a1464a67f3e81f44c67008bb2e0da60865905b3bac38e41dbacb0f3fc7",
+    "simworld/worldgen.py": "77792d40fcb092c7768d3dc581802b6e452ef4b47b85fd5230a73f47051c560b",
+    "simworld/editor/__init__.py": "e78b9c711f8bff42933031380698c5790bc62c8bc2afe1cd710152ce159ffc3e",
+    "simworld/editor/__main__.py": "c06e077b8e25e7acff96e92ad405c3de307ae6f60ed81befc29c8615e9cd823f",
+    "simworld/editor/commands.py": "6085055a6af3d76fc22bc26600d6d65294edf5c9a525f4827f8a393aa71abeac",
+    "simworld/editor/commands_authoring.py": "6192da59db20f85ca4f8626df19a1223fe4f2a06fed5f24d4e73fd4335c833c0",
+    "simworld/editor/commands_inspector.py": "d3fafb8c6ae825e3d81dac4220301d5f704f469551787879c7067767117d4f58",
+    "simworld/editor/commands_world.py": "a198ec511c9a5cc605de5f2f9f496a64aa8e1150aa41c0fb6fe91a3a4af8d165",
+    "simworld/editor/component_clipboard.py": "8a0457d7cbeb1672a1d91e1e76ac64eb63fdb3a3cc59955896ec857a7d6f84f8",
+    "simworld/editor/desktop.py": "8fe5cd957c00904739ace1e13dbcab8815ee77526c9fa08fd2578dcbce74dd04",
+    "simworld/editor/desktop_model.py": "5de86042052ba6e383a01793b08d0b998deb0f62be753c2dad3259a24855f789",
+    "simworld/editor/documents.py": "89ec664e0ca89c014d71a50beac9f3b9a505ef3e2eb1fcefd521745e62cd007e",
+    "simworld/editor/editor_actions.py": "7b436810c1f6c2bc9615651b8d8b107c981aa1217ea457ae8f84f190888d5f9f",
+    "simworld/editor/entity_creation.py": "3413585016b9a6d73291178f2b3acfa086c7dea248842f5107464e2928e6555d",
+    "simworld/editor/errors.py": "bb2cbd78b254de010ea026298d906176c6a6d8893c4b8b5ccfcb8c6270550316",
+    "simworld/editor/fields.py": "2356052f8fae859ffafdd00974db93cbdb4cc2c450b9225d7cfefcdfbb4eaee5",
+    "simworld/editor/gui_action_search.py": "5b33a12c3c6505ebed4b2d570294b4abfa79f9e3a5903ba2c940fbd52f460de3",
+    "simworld/editor/gui_appearance.py": "e8f8824967de845be1eba4bcbcc63463ec07ed447e24525cf8ab2eec2f9ceefc",
+    "simworld/editor/gui_brain_config.py": "ad684648f66a29d2085e40bbd8443857eadb4105695228eceadf2dc70c6edb60",
+    "simworld/editor/gui_component_clipboard.py": "d5faab26d4f891e049106c90e9b72aa493c72f248bd240541178842a799e7e7f",
+    "simworld/editor/gui_dpg.py": "0f654ce0c167a447eeab671dd2c109ff2fc7005395885b7db0faf9b226ed4139",
+    "simworld/editor/gui_entity_creator.py": "4e4c6fbe21003d46966d63bfab07affd9340712285987da1e65791d354271549",
+    "simworld/editor/gui_entity_reference.py": "85bd91314b46a72e50affa9167d83fa2a6ed67b8ca51055893769591e9611299",
+    "simworld/editor/gui_keyboard.py": "c28901044ae754c0749f02e8e4ac1de8fdd6eb1b479ef71aaa2062101e6db2ce",
+    "simworld/editor/gui_layout.py": "8f89561707b5fd89eb522eaa2234d447ba67daf770a8fdfe22619040087e69cd",
+    "simworld/editor/gui_model.py": "d53d2f169f1e0d821a917b99ab1c2a384b810cdd8438db5518ab8d0f2e708e93",
+    "simworld/editor/gui_multi_fields.py": "1a9e6c12e106f7141cb32db2f112325fb53e4ca7d6f8ed02100b9491041a7c17",
+    "simworld/editor/gui_panels.py": "f3e503d153e5ae1f4a5224398d49558be88f86dd1f9ed991754a621c57cbb8c2",
+    "simworld/editor/gui_project_browser.py": "5261195b27117c49ca92ff4d5db872ebd71b9bbd71899f66569b1ed8492ddaed",
+    "simworld/editor/gui_qt.py": "e04dc930f1482f1c8b251afa45114a5ccfca8d4e9d387dfda6d354cf00fafa6b",
+    "simworld/editor/gui_recovery.py": "e2efa54bd631dc7b61301eacbb56eb2186f6e4c2142e57937ca00f9e53116b65",
+    "simworld/editor/gui_rule_actions.py": "013c5692118e01c3abd913c2025c7ccd7985b1b092bccfea29a3d086c29ec12e",
+    "simworld/editor/gui_rule_conditions.py": "bfda351ce3546d19121acee22781827053cb1ee1b9ea254f8a1d7a8da33a2d9b",
+    "simworld/editor/gui_source_activation.py": "cb4c17e60e84a72f0420a6696fce1b02b51c03f25765113fc8663b345f8350bf",
+    "simworld/editor/gui_source_editor.py": "908ba24590cebe2fe1e0c79586881a87a591441d1d20389b3071d5dfe85dadc8",
+    "simworld/editor/gui_system_observations.py": "00b0915a989b33046869c8d6dbf0d73fdb82f2827990cf0aef7aeb6d78b1609b",
+    "simworld/editor/gui_system_template.py": "a92989a06b3d345906862fba3a794897a0f70f47b50b12ba4131a300714b0f6c",
+    "simworld/editor/gui_terrain_generator.py": "e30fe22adaeb5c09c8759236c4e189ea47022aa7ea4dd29a8c963fb06b5ebc48",
+    "simworld/editor/gui_tools.py": "c5990801d13b54e4e8339e85325c41418d7921c86073a215a1d8595f9867bcb2",
+    "simworld/editor/gui_workspace.py": "cf67aade40056d85b3d6279eb32bc1045def38ab8fc105b6cdc696be57de219b",
+    "simworld/editor/hierarchy.py": "e05c10daf4b0463b0db136416c85b653cdcabf08557be2cbf477abc19bca3815",
+    "simworld/editor/hierarchy_model.py": "153422ed903af2d75006a977289625cd53a171fe7d935601a1830b41e0f7cd13",
+    "simworld/editor/hierarchy_window.py": "88c0c99e388dfff17a42d940684f891a66cbe7d36b161fca492673bbf4bbd7de",
+    "simworld/editor/inspector.py": "42da253f1a26c7b94fdbbe975117c1747d4f6b93c60c9fa493e3d35520fd8a45",
+    "simworld/editor/inspector_tools.py": "93f6665ef103ed940743fa333b3df6fac309cf0a137c63805c72aac1dcf3fe3a",
+    "simworld/editor/log.py": "421fd9fabbc8aef4af81a790066e547090b5aea98b319f3d6217f75a6fcea9d4",
+    "simworld/editor/painting_tools.py": "727e06eac01facb836c5de361722b4607e7da44d61644e81db46e8e150f6980b",
+    "simworld/editor/placement_tools.py": "57f0786f4033fbf977c7ab4a2c41cf64981c21184396f92da613cde5047378fd",
+    "simworld/editor/policy_schemas.py": "9c70bc8fe67b894905d9940995abceffa985aa2fce53f32a036b36dc13e3911f",
+    "simworld/editor/project.py": "592028a0768d9923f388adcbc2f3b153e2a303c85343bbdf376561ecb55d2d2b",
+    "simworld/editor/project_browser.py": "204282d2177f3102b53bd87c0f4b20c70f4411bc69661c22ac6943a2b9b89d4e",
+    "simworld/editor/recovery.py": "f9cacb9a0e9fbb7134083d112751bf69d2b5a40408575d96d4ae49ecb8d1b38a",
+    "simworld/editor/recovery_retention.py": "83b47b15ebabfa59ca12aafdf66028999fdf2bc84e6010fe2ff55031fcf6f114",
+    "simworld/editor/reference_tools.py": "636a5c8ea8c40a2aaa6995fdff6300c5597ace16f90b44446fdca8f346f8a95d",
+    "simworld/editor/rule_actions.py": "7bac1b73a1e475a85e06d6a29c42010113cb8aea3e2c5c812970b1a8b6aa6e34",
+    "simworld/editor/rule_conditions.py": "5aeaf1ea94ac015a31fff5be8329a3a52a70e783877b924e623d77c088946514",
+    "simworld/editor/save_transaction.py": "aee14008858cae2b9469c085d642273f447554427787ffcacc6991f319c8c716",
+    "simworld/editor/scenes.py": "6452dc8f5a0b0980a5c6e6d4e3c4fb790bc2d00c9c631442ee1b8b59b64146a2",
+    "simworld/editor/schema.py": "4d5ed87b5a3f67ba73e285edf13bedea1082a177ce15f73296e079c50c3b4ae1",
+    "simworld/editor/schema_migration.py": "324b066a85880e042c12eccfecaf8887221d15a3cb5c6a7ea7eae4203f11d3f2",
+    "simworld/editor/selection_tools.py": "91f850e9d12681b50bb02b553678fd609646a14c9276922ba2e36b4a76506a4e",
+    "simworld/editor/session.py": "c88b91b70fe23836f0bb60e786fdf76c06a3cc203ad11563c9e5b9b27735dec1",
+    "simworld/editor/source_activation.py": "63727c427236ad65027467261b6c8f75f9dbdde30dd1f24cfd489f5a6940438d",
+    "simworld/editor/source_drafts.py": "3b9184caff4ea9154ee809b13a3ab86d6550f8b5262297f2c49363feb914088f",
+    "simworld/editor/source_ownership.py": "416bc7ad87586b0e955f751efc78f58d3fc734ae4aaddf785e3cffc788a0606f",
+    "simworld/editor/state.py": "dd562c6a231ac6023157ec883911a97bc9453a923bfa65412c439107d627690b",
+    "simworld/editor/system_observations.py": "dca9fcd13a16b026fd9e63d95bc7b0b46d9755c66c99ccaf4aa3033abbc18527",
+    "simworld/editor/system_preview.py": "d8160a393427f7b88d5442120d0d50173fd418c40c9f4df94b944d9cf4a2415d",
+    "simworld/editor/system_templates.py": "5ff5ad5942ae3401842a68414241bddcd6ce8f1caef6f7a7d770f9222ee1bc94",
+    "simworld/editor/terrain_tools.py": "0a7b595fd5ded32a4205447e69f68753d27ff11e373b56281e7ce46622e42c9d",
+    "simworld/editor/viewport.py": "5ede5c52ae1587c5bf4317421f58d1ceaaa61dfef9530e9b0a33eb67d61b5889",
+    "simworld/modules/__init__.py": "990e5c3deedfb4dcb6009752a43c5813658722f66896fea007b0eda797b9a5ad",
+    "simworld/modules/ageing.py": "4a3fcb8beb4b1883bf6fa7e4e584b85fb4624082f8da6b72112059849c9954aa",
+    "simworld/modules/base.py": "7d52ae47b34765410a37b4ca8f807b80af1c2cee0a2fa7b92b7f1e84dc7d93fb",
+    "simworld/modules/metabolism.py": "4b00f2e89f5a513ea7a7264071a0b8bb250e9fc67ebfcaab327e288d445a4b1c",
+    "simworld/modules/movement.py": "6fb48177dde7f7286d343098b34d33fe30687258fa21c34f2a49c59a6956b726",
+    "simworld/modules/reproduction.py": "501d3eae6026110379b12a620b2189a919ab005945ac2edba023a52aa88655f2",
+    "simworld/modules/resources.py": "f31b0d881bf201a1d0761cb11964402a268c867422e5ceca8ec6d7752ded5226",
+    "simworld/modules/terrain.py": "264925aaeba3952e130f3ce9a3bc3683198997ef4e1d69c9e7c41ffe90fb1789"
+  },
+  "wheel_exact_package_source_count": 97,
+  "probe_scripts": {
+    "out/editor-v2/install099-dpg-check.py": {
+      "sha256": "f44e64e56e180a347d57c03f4c0b87a975f8800a0087fca7e3046339aaae01a6",
+      "source": "import importlib.util,json,sys\nfrom pathlib import Path\nimport simworld\nassert Path(simworld.__file__).is_relative_to(Path(sys.prefix)),simworld.__file__\nassert importlib.util.find_spec('PySide6') is None\nfrom simworld import World\nfrom simworld.editor import EditorSession\nfrom simworld.editor.gui_dpg import EditorApp\nsession=EditorSession(World(8,6,seed=99));app=EditorApp(session,width=960,height=640)\nframes=app.run(max_frames=8)\nassert frames==8 and not session._listeners and not session.log._subscribers\nassert not app._context and not app._ready\nprint(json.dumps({'PASS':True,'frames':frames,'disposed':True,'Qt_absent':True}))\n"
+    },
+    "out/editor-v2/install099-desktop-check.py": {
+      "sha256": "aae1b10e9b8177145d9133ef0cf83b8f51fcb755daea4601a24d9bed657c01f7",
+      "source": "import gc,importlib.util,json,sys\nfrom pathlib import Path\nimport simworld\nassert Path(simworld.__file__).is_relative_to(Path(sys.prefix)),simworld.__file__\nassert importlib.util.find_spec('dearpygui') is None and importlib.util.find_spec('pygame') is None\nfrom PySide6.QtCore import QSettings,QTimer,QCoreApplication,QEvent,qVersion\nfrom simworld import World,Position\nfrom simworld.editor import EditorSession,world_fingerprint,store_order\nfrom simworld.editor.gui_qt import DesktopApp,ROLES\nworld=World(8,6,seed=99);world.spawn(Position(2,3));session=EditorSession(world)\napp=DesktopApp(session,settings=QSettings(str(Path.cwd()/'desktop.ini'),QSettings.IniFormat))\nfor role in ROLES[1:]:app.open_window(role)\nbefore=world_fingerprint(world),store_order(world)\nobserved={}\ndef inspect():\n try:\n  assert app.qt.platformName()=='xcb'\n  assert len({int(window.winId()) for window in app.windows.values()})==5\n  assert all(window.isVisible() and window.desktop.session is session for window in app.windows.values())\n  timers=[timer for window in app.windows.values() for timer in window.findChildren(QTimer)]\n  assert timers==[app.timer] and app.timer.isActive()\n  assert (world_fingerprint(world),store_order(world))==before\n  observed.update({'PASS':True,'Qt':qVersion(),'native_windows':5,'simulation_timers':1,'tick':world.tick})\n except BaseException as exc:observed['error']=repr(exc)\n finally:app.qt.quit()\nQTimer.singleShot(700,inspect)\nassert app.run()==0\nassert observed.get('PASS'),observed\nfrom shiboken6 import isValid\nassert not session._listeners and not app.controller._listeners\nassert not isValid(app.timer) or not app.timer.isActive()\nQCoreApplication.sendPostedEvents(None,QEvent.DeferredDelete);app.qt.processEvents();gc.collect()\nprint(json.dumps(observed))\n"
+    },
+    "out/editor-v2/install099-core-check.py": {
+      "sha256": "cf2a85caee4cbcfe1a24b0d44ee81b5e59eb1eccf26c90a05914635eee5bf9f8",
+      "source": "import importlib.util,json,sys,tempfile\nfrom pathlib import Path\nimport simworld\nassert Path(simworld.__file__).is_relative_to(Path(sys.prefix)),simworld.__file__\nassert not sys.base_prefix==sys.prefix\nfor package in ['PySide6','dearpygui','pygame']:\n assert importlib.util.find_spec(package) is None,package\nfrom simworld import World,Position\nfrom simworld.editor import EditorSession,world_fingerprint,store_order\nfrom simworld.editor.desktop import DesktopController\nsession=EditorSession(World(8,6,seed=99));entity=session.create_entity(position=(2,3))\nbefore=world_fingerprint(session.world),store_order(session.world)\nsession.set_field(entity,Position,'x',4);after=world_fingerprint(session.world),store_order(session.world)\nsession.undo();assert (world_fingerprint(session.world),store_order(session.world))==before\nsession.redo();assert (world_fingerprint(session.world),store_order(session.world))==after\nsession.step_once();session.world.rng.random(9);session.stop()\nassert (world_fingerprint(session.world),store_order(session.world))==after\nwith tempfile.TemporaryDirectory() as folder:\n path=Path(folder)/'roundtrip.scene.json';session.save_scene(path)\n other=EditorSession();other.open_scene(path)\n assert (world_fingerprint(other.world),store_order(other.world))==after\nassert not any(name.startswith(('PySide6','dearpygui','pygame')) for name in sys.modules)\ncontroller=DesktopController(session);controller.close();assert not session._listeners\nprint('PASS wheel-origin/core-only/import boundary/command Undo Redo/Restore/scene state-order-RNG/single controller disposal')\n"
+    }
+  },
+  "driver_source": "from pathlib import Path\nimport json,os,shutil,subprocess,sys,time,zipfile\nroot=Path.cwd();out=root/'out/editor-v2/install099';out.mkdir(parents=True,exist_ok=False)\nwheels=out/'wheels';wheels.mkdir();work=out/'working';work.mkdir()\nreport={'result':'RUNNING','steps':[],'wheel_sources':[],'pin_note':'Core NumPy matches the main regression environment (2.5.4). Fresh desktop uses cached PySide6-Essentials/shiboken6 6.12.0 within the declared range; main native/regression Qt is 6.12.1. Versions are reported separately.'}\nenv={**os.environ,'PIP_CACHE_DIR':str(out/'pip-cache'),'XDG_CONFIG_HOME':str(out/'config'),'LIBGL_ALWAYS_SOFTWARE':'1'}\nenv.pop('PYTHONPATH',None)\ndef save(): (out/'result.json').write_text(json.dumps(report,indent=2)+'\\n')\ndef run(name,cmd,cwd=work,timeout=240):\n started=time.monotonic();log=out/(name+'.log')\n with log.open('w') as stream:\n  p=subprocess.run(list(map(str,cmd)),cwd=cwd,env=env,stdout=stream,stderr=subprocess.STDOUT,timeout=timeout)\n report['steps'].append({'name':name,'command':list(map(str,cmd)),'cwd':str(cwd),'exit_code':p.returncode,'seconds':round(time.monotonic()-started,3),'log':str(log.relative_to(root))});save()\n print(name,p.returncode,flush=True)\n if p.returncode:raise RuntimeError(f'{name} failed: {log}')\n return log\ntry:\n selected={'setuptools-84.2.1','wheel-0.48.0','packaging-26.4','pyside6_essentials-6.12.0','shiboken6-6.12.0'}\n for path in Path('/home/caspa/.cache/pip').rglob('*.body'):\n  try:\n   with path.open('rb') as f:\n    if f.read(4)!=b'PK\\x03\\x04':continue\n   with zipfile.ZipFile(path) as z:\n    wheel=next((n for n in z.namelist() if n.endswith('.dist-info/WHEEL')),None)\n    if not wheel:continue\n    identity=wheel.split('/')[0].removesuffix('.dist-info')\n    if identity not in selected:continue\n    tag=next(line.split(': ',1)[1] for line in z.read(wheel).decode().splitlines() if line.startswith('Tag: '))\n    target=wheels/(identity+'-'+tag+'.whl');shutil.copyfile(path,target)\n    report['wheel_sources'].append({'identity':identity,'source':'existing pip HTTP wheel cache','filename':target.name})\n  except (OSError,zipfile.BadZipFile):continue\n assert len(report['wheel_sources'])==len(selected),report['wheel_sources']\n run('download-runtime', [sys.executable,'-m','pip','download','--only-binary=:all:','--no-deps','--dest',wheels,'numpy==2.5.4','dearpygui==2.3.1'],timeout=480)\n for name in ('build','core','desktop','dpg'):\n  run(name+'-venv',[sys.executable,'-m','venv',out/name])\n python=lambda name:out/name/'bin/python'\n run('build-dependencies',[python('build'),'-m','pip','install','--no-index','--find-links',wheels,'setuptools==84.2.1','wheel==0.48.0','packaging==26.4'])\n run('build-wheel',[python('build'),'-m','pip','wheel','--no-build-isolation','--no-deps','--wheel-dir',wheels,root],cwd=root)\n for name,extra in [('core',''),('desktop','[desktop]'),('dpg','[editor]')]:\n  run(name+'-install',[python(name),'-m','pip','install','--no-index','--find-links',wheels,'simworld'+extra+'==0.1.0'])\n  run(name+'-pip-check',[python(name),'-m','pip','check'])\n  version_log=run(name+'-versions',[python(name),'-m','pip','list','--format=json'])\n  report[name+'_versions']=json.loads(version_log.read_text());save()\n run('core-boundary',[python('core'),root/'out/editor-v2/install099-core-check.py'])\n for name,entry in [('core','simworld-desktop'),('desktop','simworld-desktop'),('dpg','simworld-editor')]:\n  run(name+'-launcher-help',[out/name/'bin'/entry,'--help'])\n run('core-qt-hint',[python('core'),'-c',\"import subprocess,sys; p=subprocess.run([sys.executable,'-m','simworld.editor.desktop'],capture_output=True,text=True); assert p.returncode==2 and '.[desktop]' in p.stderr; print('PASS absent-Qt installation hint')\"])\n helper=Path('/tmp/simworld-native-tools/run-native-x11')\n run('desktop-native-smoke',[helper,python('desktop'),root/'out/editor-v2/install099-desktop-check.py'])\n run('dpg-native-smoke',[helper,python('dpg'),root/'out/editor-v2/install099-dpg-check.py'])\n report['result']='PASS'\nexcept BaseException as exc:\n report['result']='FAIL';report['error']=str(exc);raise\nfinally:save()\n",
+  "limits": [
+    "Wheel installs are isolated and not editable; imports checked outside checkout with PYTHONPATH removed.",
+    "Fresh Qt 6.12.0 smoke covers native creation/disposal; full real-input release acceptance uses Qt 6.12.1.",
+    "Only Linux x86_64 / Python 3.12.3 was installed; other supported interpreter/platform ranges are not established by these checks.",
+    "Verification wheel metadata contains the documentation as of EV2-098; it is a local test artifact, not a published package release."
+  ],
+  "earlier_attempt_error": "desktop-native-smoke failed: /home/caspa/projects/personal/organism_experiment/out/editor-v2/install099/desktop-native-smoke.log"
+}

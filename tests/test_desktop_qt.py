@@ -11,7 +11,7 @@ from simworld.editor.gui_qt import DesktopApp
 from simworld.editor.gui_qt import frame_image
 import numpy as np
 from PySide6.QtCore import Qt, QPoint
-from PySide6.QtCore import QSettings
+from PySide6.QtCore import QSettings, QTimer
 from PySide6.QtTest import QTest
 
 
@@ -301,6 +301,7 @@ def test_schema_apply_live_migration_and_exact_undo(desktop, clean_components):
     dialog = window.edit_schema(new=True)
     dialog.name.setText("NativeHealth")
     dialog.add_field(FieldSchema("value", "float", 5))
+    dialog.preview_migration()
     dialog.apply()
     assert "NativeHealth" in session.schemas.schemas
     entity = app.call(session.create_entity, [COMPONENTS.get("NativeHealth").cls(9)])
@@ -309,6 +310,8 @@ def test_schema_apply_live_migration_and_exact_undo(desktop, clean_components):
                 if window.catalog.topLevelItem(i).text(0) == "NativeHealth")
     window.catalog.setCurrentItem(item)
     dialog = window.edit_schema()
+    dialog.add_field(FieldSchema("limit", "int", 10))
+    dialog.preview_migration()
     window.apply_schema(dialog, candidate)
     assert session.world.get(entity, "NativeHealth").value == 9
     assert session.world.get(entity, "NativeHealth").limit == 10
@@ -358,6 +361,9 @@ def test_system_order_enabled_forms_match_execution_and_undo(desktop):
 
 
 def test_system_source_view_does_not_execute_and_failed_reload_has_diagnostics(desktop, tmp_path):
+    from PySide6.QtWidgets import QApplication
+    from simworld.editor.gui_source_activation import SourceActivationDialog
+
     app, session = desktop, desktop.session
     source = tmp_path / "native_probe.py"
     source.write_text("from simworld import system\n@system\ndef native_probe(world):\n    world.resources['executed'] = True\n")
@@ -373,7 +379,39 @@ def test_system_source_view_does_not_execute_and_failed_reload_has_diagnostics(d
     assert app._source_dialog.isVisible()
     app._source_dialog.close()
     source.write_text("this is invalid python !!!\n")
-    window.reload_plugin()
+    errors, reviewed = [], []
+    timer, watchdog = QTimer(), QTimer()
+    timer.setSingleShot(True)
+    watchdog.setSingleShot(True)
+
+    def review():
+        dialog = QApplication.activeModalWidget()
+        try:
+            assert isinstance(dialog, SourceActivationDialog)
+            assert dialog.plan.path == source and dialog.saved_text.toPlainText() == source.read_text()
+            reviewed.append(dialog.plan)
+            QTest.mouseClick(dialog.reload_button, Qt.MouseButton.LeftButton)
+        except Exception as error:
+            errors.append(error)
+            if dialog is not None:
+                dialog.reject()
+
+    def timeout():
+        errors.append(AssertionError('Source activation review did not complete.'))
+        dialog = QApplication.activeModalWidget()
+        if dialog is not None:
+            dialog.reject()
+
+    timer.timeout.connect(review)
+    watchdog.timeout.connect(timeout)
+    timer.start(0)
+    watchdog.start(10000)
+    try:
+        QTest.mouseClick(window.reload_button, Qt.MouseButton.LeftButton)
+        assert reviewed and not errors, errors
+    finally:
+        timer.stop()
+        watchdog.stop()
     assert "invalid syntax" in window.diagnostics.toPlainText()
     assert "native_probe" in session.world._systems
 

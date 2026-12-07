@@ -134,7 +134,7 @@ def test_reload_preserves_enabled_flags_and_only_edited_orders(tmp_path):
     world.scheduler.ordered()
     path.write_text(textwrap.dedent('''
         from simworld import system
-        @system(order=7)
+        @system(order=5)
         def edited(world):
             world.resources.setdefault("execution", []).append("edited")
         @system(order=20)
@@ -151,7 +151,7 @@ def test_reload_preserves_enabled_flags_and_only_edited_orders(tmp_path):
     world.reload_plugin("plugin:toxin")
     assert world.module_enabled("plugin:toxin") is False
     edited = world.scheduler.get("edited")
-    assert edited.order == 99 and edited.base_order == 7
+    assert edited.order == 99 and edited.base_order == 5
     declared = world.scheduler.get("declared")
     assert declared.order == declared.base_order == 20
     assert world.scheduler.get("disabled").enabled is False

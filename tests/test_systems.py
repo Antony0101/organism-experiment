@@ -24,6 +24,7 @@ def test_system_definition_defaults_and_decorator_metadata_preserve_function():
     assert definition.order == 3 and definition.base_order == 3
     assert definition.reads == ("Position",) and definition.writes == ("Appearance",)
     assert definition.every == 2 and definition.enabled and definition.module is None
+    assert definition.base_stage == "update" and definition.base_every == 2
     assert definition.doc == "Update the world."
     plain = SystemDef("plain", update)
     assert plain.reads == plain.writes == ()
@@ -94,10 +95,12 @@ def test_explicit_system_registration_copies_overrides_and_module_origin():
 
     definition = SystemDef("update", update, order=7)
     world._current_module = "example"
-    registered = world.add_system(definition, name="custom", order=9, every=3)
+    registered = world.add_system(definition, name="custom", stage="late", order=9, every=3)
     assert world._systems["custom"] is registered
     assert registered.module == "example"
-    assert registered.base_order == 7 and registered.order == 9 and registered.every == 3
+    assert registered.base_order == registered.order == 9
+    assert registered.base_stage == registered.stage == "late" and registered.base_every == registered.every == 3
+    assert definition.base_order == 7 and definition.base_stage == "update" and definition.base_every == 1
     assert definition.name == "update" and definition.order == 7 and definition.module is None
     assert world.add_system(update, name="plain").fn is update
     with pytest.raises(TypeError):

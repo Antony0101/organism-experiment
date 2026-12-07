@@ -17,7 +17,7 @@ from .fields import coerce_value
 __all__ = ["Brush", "brush_cells", "PaintLayer", "PaintCells", "FillLayerRegion", "DefineLayer", "SetLayerProperty"]
 __all__ += ["DefineTerrain", "EditTerrain"]
 __all__ += ["SetWorldSetting", "SetResourceValue"]
-__all__ += ["SetModuleEnabled", "SetSystemEnabled", "SetSystemOrder"]
+__all__ += ["SetModuleEnabled", "SetSystemEnabled", "SetSystemOrder", "SetSystemStage", "SetSystemEvery"]
 __all__ += ["DefinePrefab", "DefinePrefabFromEntity", "DeletePrefab", "SpawnPrefab"]
 
 
@@ -541,6 +541,68 @@ class SetSystemOrder(Command):
         if not isinstance(newer, SetSystemOrder) or self.name != newer.name:
             return False
         self.order = newer.order
+        return True
+
+
+class SetSystemStage(Command):
+    """Assign an existing stage without replacing/re-registering a system."""
+
+    label = "Edit system stage"
+
+    def __init__(self, system, stage):
+        if not isinstance(stage, str):
+            raise ValidationError("System stage must name an existing scheduler stage.")
+        self.name, self.stage = system, stage
+        self.merge_key = ("system-stage", system)
+
+    def do(self, world):
+        definition = world.scheduler.get(self.name)
+        if self.stage not in world.scheduler.stages:
+            raise ValidationError(f"Unknown stage {self.stage!r}. Choose an existing scheduler stage.")
+        self.old = definition.stage
+        self.noop = self.old == self.stage
+        if not self.noop:
+            definition.stage = self.stage
+            world.scheduler._sorted = None
+
+    def undo(self, world):
+        world.scheduler.get(self.name).stage = self.old
+        world.scheduler._sorted = None
+
+    def merge(self, newer):
+        if not isinstance(newer, SetSystemStage) or self.name != newer.name:
+            return False
+        self.stage = newer.stage
+        return True
+
+
+class SetSystemEvery(Command):
+    """Set an editor frequency; source definitions retain legacy engine rules."""
+
+    label = "Edit system frequency"
+
+    def __init__(self, system, every):
+        if type(every) is not int or every < 1:
+            raise ValidationError("System frequency must be a positive Python integer, not a boolean or fraction.")
+        self.name, self.every = system, every
+        self.merge_key = ("system-every", system)
+
+    def do(self, world):
+        definition = world.scheduler.get(self.name)
+        self.old = definition.every
+        self.noop = self.old == self.every
+        if not self.noop:
+            definition.every = self.every
+            world.scheduler._sorted = None
+
+    def undo(self, world):
+        world.scheduler.get(self.name).every = self.old
+        world.scheduler._sorted = None
+
+    def merge(self, newer):
+        if not isinstance(newer, SetSystemEvery) or self.name != newer.name:
+            return False
+        self.every = newer.every
         return True
 
 

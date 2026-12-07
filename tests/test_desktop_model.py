@@ -25,7 +25,7 @@ def test_mode_availability_and_headless_import():
                     "assert not any(n.startswith(('PySide6','dearpygui','pygame')) for n in sys.modules)"], check=True)
 
 
-def test_schema_preflight_rejects_loss_prefabs_and_python_types(clean_components):
+def test_schema_preflight_supports_explicit_loss_scene_prefabs_and_rejects_python_types(clean_components):
     from simworld.editor.desktop_model import schema_preflight
     from simworld.editor.schema import ComponentSchema, FieldSchema
     from simworld.registry import COMPONENTS
@@ -34,12 +34,9 @@ def test_schema_preflight_rejects_loss_prefabs_and_python_types(clean_components
     original = ComponentSchema("NativeStats", [FieldSchema("speed", "float", 4)])
     session.define_schema(original)
     session.create_entity([COMPONENTS.get("NativeStats").cls()])
-    with pytest.raises(ValidationError):
-        schema_preflight(session, ComponentSchema("NativeStats", [FieldSchema("speed", "float", 0, max=2)]))
-    with pytest.raises(ValidationError):
-        schema_preflight(session, ComponentSchema("NativeStats", []))
+    assert schema_preflight(session, ComponentSchema("NativeStats", [FieldSchema("speed", "float", 0, max=2)])) == 1
+    assert schema_preflight(session, ComponentSchema("NativeStats", [])) == 1
     session.world.define_prefab("stats", {"NativeStats": {"speed": 2}})
-    with pytest.raises(ValidationError, match="prefab"):
-        schema_preflight(session, original)
+    assert schema_preflight(session, original) == 1
     with pytest.raises(SchemaError):
         schema_preflight(session, ComponentSchema("Position", []))

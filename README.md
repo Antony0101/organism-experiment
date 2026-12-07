@@ -5,7 +5,7 @@ components that hold their data, and write systems that update them over time.
 NumPy grids represent terrain and fields such as food or heat. The engine can
 render a world as text or save a PNG without opening a window.
 
-The project is being built incrementally from [BLUEPRINT.md](BLUEPRINT.md). It
+The project was built incrementally from [BLUEPRINT.md](BLUEPRINT.md). It
 includes a headless scene editor, an optional Dear PyGui application and a new
 optional Qt frontend with independent desktop editor windows.
 
@@ -13,12 +13,23 @@ optional Qt frontend with independent desktop editor windows.
 
 The **Editor v2 native desktop milestone (EV2-001–023)** is complete. Open
 independent Entities, Components, Systems and World windows through the
-[Qt desktop frontend](#independent-desktop-editor-windows). **EV2-001–063 of 100**
+[Qt desktop frontend](#independent-desktop-editor-windows). **EV2-001–100 of 100**
 are complete, including policy correctness, recoverable saves, startup recovery,
 guided world creation, portable scenes, workspace presets and direct painting
 previews, region/box selection, group moves/snapping, guided entity creation,
-prefab batches and seeded terrain preview/Apply. The remaining 37
-Editor v2 steps are separate follow-up work.
+prefab batches, seeded terrain preview/Apply, validated instance fields, resets,
+atomic multi-edit, component copy/paste, readable entity references, typed Brain
+configuration, structured rule conditions/actions, reviewed schema migration,
+undoable system stage/frequency edits, retained project Python buffers with
+syntax checks/file Save, reviewed templates/activation and actual system
+observations/profiling, complete hierarchy browsing with bounded row ranges,
+keyboard workflows and readable font/theme preferences. Native scaling and
+accessibility exposure are probed within recorded limits.
+The [local release handoff](plans/editor-v2/release-handoff.md)
+records the fresh 3,702-test pass, isolated installations, measured interaction
+limits and configurations that remain unverified.
+The [desktop user guide](docs/desktop-guide.md) explains the delivered controls,
+draft/save boundaries, source activation and recovery.
 
 **Steps 001–194 of 194 are complete. The Phase 0–10 gates have passed.** The current
 engine supports entities, components, scheduling, deferred
@@ -658,17 +669,57 @@ the candidate. The generation seed is separate from the simulation seed.
 | Window | Current editing controls |
 | --- | --- |
 | Simulation | World viewport, selection/dragging, pan/zoom, paint/spawn tool routing, Play/Pause/Step/Stop and shared Undo/Redo; scene File actions |
-| Entities | Search full entity IDs/names; create, duplicate, rename, parent and delete; add/remove component instances and edit their serialized fields |
-| Components | Inspect type fields/defaults/constraints/ownership/usages and Python source; draft, apply or delete supported user data schemas |
-| Systems | Inspect effective ordering, stage/frequency and module gates; edit enabled/order/module-enabled settings; view Python source and explicitly reload a plugin |
+| Entities | Search IDs/names and instance fields; create/duplicate/name/parent/delete; edit/reset fields, multi-edit shared values, copy/paste component data, repair references and configure Brain policies/conditions/actions |
+| Components | Inspect type fields/defaults/constraints/ownership/usages and Python source; review migrations before applying or deleting supported user data schemas |
+| Systems | Edit enabled/order/stage/frequency/module gates; preview next-pass eligibility; inspect Python source, draft/save owned project plugins and explicitly reload a plugin |
 | World | Edit supported settings and JSON resources, layer/terrain definitions and properties; preview/apply seeded terrain; choose paint layers/terrain, brushes and numeric overlays |
 
 Field text is a draft: **Enter** or **Apply** commits it; **Discard** reloads the
 current value. Switching windows preserves pending edits. A stale target or base
 value produces a conflict rather than overwriting newer data. File → Save All
 review lists pending drafts across windows before saving the authored scene.
-Closing an auxiliary editor resolves its drafts; closing Simulation or choosing
-Quit checks all drafts and unsaved scene data. Cancel keeps the editor open.
+Closing an auxiliary editor resolves its scene-form drafts. Python buffers have
+their own lifecycle: hiding/closing them retains their text, and scene Save All
+does not save Python. Closing Simulation or choosing Quit reviews unsaved source
+buffers separately from scene drafts and unsaved scene data. Cancel keeps the
+editor open.
+
+Entities browses the complete hierarchy with branch expansion, name/full-ID
+and required-component filters, plus match/context/total counts. At most 400 Qt
+rows are materialized in one range; Earlier/Later, First row, Reveal primary and
+full-model keyboard navigation reach the rest without dropping hidden selections.
+
+**Escape** in a field discards only that field draft. Text Undo stays local;
+Delete/Duplicate shortcuts require viewport or entity-hierarchy focus. Custom
+dialogs use explicit Enter/default behavior. **Edit → Display preferences…**
+offers Light/High contrast and 8–22 point fonts, saved separately from the scene.
+Scrollable layouts preserve pending text, focus, caret and local Undo.
+
+Entities shows common component fields first and validates beside each input.
+**Reset field** and **Reset component** use registered defaults; required fields
+without defaults and readonly/runtime fields explain their exclusions. Select
+several entities to see shared values, **mixed** values and missing-component
+counts. **Edit all** validates every target and creates one Undo.
+
+**Copy/Paste component data** reviews a versioned JSON payload before changing
+an existing component. Runtime caches are excluded. Entity references clear by
+default; preserving them requires live full IDs from the same document.
+Reference fields also offer **Choose target**, **Frame target** and **Clear**.
+**Configure Brain** provides typed built-in parameters and a marked Advanced JSON
+fallback for custom policies. For Rule brains, **Edit rule conditions** edits
+existing comparisons/AND clauses while retaining actions and aliases. Accept the
+condition draft, then Apply the Brain form to commit one undoable change.
+**Edit rule actions / examples** adds typed built-in requests, supported brain
+delegates and example rules without executing them. Both child dialogs update
+the parent draft; outer Apply creates the scene edit. Earlier matching rules
+take priority, so an Always rule can hide later examples.
+
+Component schema Apply/Delete first reviews affected live instances, scene
+prefabs, default/type changes and possible data loss. A changed schema or usage
+requires a fresh review. Supported migrations preserve exact Undo/Redo
+identities; affected persisted project prefab files and invalid carried values
+reject before mutation. Python-owned component types show their owner and
+source rather than exposing a generated-schema editor.
 
 Launching without a target offers **Welcome** after any recovery review. Choose
 **Create world** for dimensions, seed and an empty or moving-agent template,
@@ -701,10 +752,27 @@ edits now invalidate stale behavior lazily, and undo/redo preserves captured
 policy state. Scene files save configuration rather than running policy caches;
 see the [policy-cache contract](plans/editor-v2/policy-cache-contract.md).
 
-System stage/frequency and Python source remain read-only here; source viewing
-does not execute code, while Reload explicitly activates trusted saved Python.
-Schema changes involving prefabs, populated field removal, invalid carried
-values or unsupported entity-reference defaults are rejected before mutation.
+System stage/frequency edits use scene Undo/Redo and persist as versioned source
+overrides. Compatible plugin reload retains them; a changed default for an edited
+property, changed owner or missing overridden system rejects reload. The next-pass
+preview uses committed values and explains system/module/frequency gates.
+
+**Edit selected plugin source** opens a separate text buffer for a loaded regular
+Python file directly in the current project's `plugins/` directory. Typing changes
+no disk file or running code. **Check syntax** compiles without executing; **Save
+source** (or Ctrl+S in that buffer) atomically replaces that file after validation.
+External edits require review of the captured disk version before replacing it
+or adopting it. Source Save has no scene Undo and does not mark scene edits saved.
+The buffer shows separate baseline, disk and applied-code identities. Reload is
+the explicit action that executes trusted saved Python; saving never activates
+it. Old-document buffers remain available read-only for copying or discarding.
+**Create custom system** previews a unique project plugin template and opens the
+created file in a retained buffer. **Reload** reviews exact saved source before
+activation. With unsaved text, choose **Save and Reload**, **Reload reviewed saved
+disk** while retaining the buffer, or Cancel. First activation executes only the
+selected file. Component replacement or removal of systems explains any cleared
+incompatible scene history.
+
 Scene/project saves now journal all affected scene, layer, schema and metadata
 files and recover an interrupted commit before loading. Edit-only recovery
 captures run after two quiet seconds and never mark the scene clean or overwrite
@@ -737,6 +805,33 @@ overall and 17 new direct-authoring groups. See the inspected
 [group movement](docs/artifacts/editor-v2-group-translation-preview.png),
 [prefab batch](docs/artifacts/editor-v2-prefab-batch-ghost.png) and
 [terrain generation](docs/artifacts/editor-v2-generation-noise.png) captures.
+The [EV2-064–073 inspector batch](plans/editor-v2/inspector-batch-verification.json)
+passed **3,056 tests, zero skips, in 269.77s**, with **57 native Qt workflow groups**, including seven new physical-input groups.
+The [EV2-077 inspector phase gate](plans/editor-v2/inspector-phase-verification.json)
+passed **3,161 tests with zero failures/skips**, including **74 native assertion
+groups across six probes**. That total includes seven repeated earlier inspector
+flows. The [EV2-074–083 batch record](plans/editor-v2/systems-batch-verification.json)
+records the subsequent system/source checks and their limits. The batch passed
+**3,362 tests, zero failures/skips, in 410.01s**. Inspected
+[schedule](docs/artifacts/editor-v2-system-schedule.png) and
+[source-buffer](docs/artifacts/editor-v2-source-buffer.png) layouts are offscreen
+Qt captures. The [EV2-087 system-authoring gate](plans/editor-v2/system-authoring-phase-verification.json)
+passed **3,534 tests, zero failures/skips, in 483.06s**, including 88 native
+assertion groups across seven probes. Fourteen new groups cover physical source
+authoring/activation, schedule edits, observed execution and saved-scene reopening.
+The total includes seven repeated earlier inspector assertions.
+The [EV2-084–093 batch](plans/editor-v2/authoring-scale-batch-verification.json)
+passed **3,693 tests, zero failures/skips, in 607.66s**, with 102 native assertion groups across nine
+fresh reports. These include the same seven accessibility groups at DPR 1 and
+emulated uniform DPR 1.5. Qt and external private-bus AT-SPI objects are observed;
+screen-reader usability and physical mixed/dual-monitor configurations remain
+NOT RUN. The [interaction baseline](plans/editor-v2/interaction-baseline.md)
+retains pre-hierarchy timings and source rather than claiming an unmeasured speedup.
+The final [EV2-099 regression gate](plans/editor-v2/release-regression-verification.json)
+passed **3,702 tests, zero failures/skips, in 624.51s**. Fresh isolated core,
+desktop and retained Dear PyGui wheel installs passed; a separate actual-xcb
+lifetime stress run passed four checks. The [release handoff](plans/editor-v2/release-handoff.md)
+links the new audits, measured no-change performance decision and native captures.
 Physical dual-monitor,
 mixed-DPI and other-platform behavior are not established by single-screen or
 offscreen checks. See the [desktop developer documentation](docs/developer-guide.md#optional-native-desktop-application)
@@ -907,7 +1002,8 @@ in tests/conftest.py with the blueprint's terrain definitions.
 
 | Document | Use it for |
 | --- | --- |
-| [Developer reference PDF](docs/simworld-developer-reference.pdf) | A printable explanation of the current engine/editor and a complete public interface catalog; [sources and rebuild instructions](docs/reference/README.md) |
+| [Developer reference PDF](docs/simworld-developer-reference.pdf) | Dated printable engine/editor snapshot and public interface catalog; current desktop changes are in the developer guide; [sources and rebuild instructions](docs/reference/README.md) |
+| [Desktop user guide](docs/desktop-guide.md) | Independent windows, instance/type editing, shared Undo, source Save/Reload, Preview/Restore, drafts and recovery |
 | [Developer guide](docs/developer-guide.md) | Architecture, runnable examples, API behavior, internal data flow and implementation limits |
 | [Behavior guide](docs/behavior-guide.md) | Actions, automatic policies, declarative rules, module loading and field updates |
 | [Persistence guide](docs/persistence-guide.md) | Save/load APIs, v1 data layout, exact continuation, registered code and format boundaries |

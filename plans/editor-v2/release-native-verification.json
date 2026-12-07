@@ -1,0 +1,4658 @@
+{
+  "step": "EV2-097",
+  "result": "PASS",
+  "command": "/tmp/simworld-native-tools/run-native-x11 env QT_QPA_PLATFORM=offscreen .venv/bin/python -m pytest tests/test_desktop_native.py tests/test_workspace_native.py tests/test_authoring_native.py tests/test_authoring_phase_native.py tests/test_inspector_batch_native.py tests/test_inspector_phase_native.py tests/test_system_authoring_native.py tests/test_accessibility_native.py --override-ini=addopts= -q --tb=short --basetemp=out/editor-v2/release097-native",
+  "pytest": {
+    "passed": 10,
+    "failed": 0,
+    "skipped": 0,
+    "seconds": 302.22
+  },
+  "native_reports": 9,
+  "native_assertion_groups": 102,
+  "count_interpretation": "Nine newly executed native reports. Includes repeated inspector flows and two scale variants; groups are not unique feature counts. One additional pytest check tests timeout/process-group cleanup without native UI.",
+  "log": {
+    "path": "out/editor-v2/release097-native.log",
+    "sha256": "c9d4f07ea5be4f7b508723769a082063ccc7dd2788c7b6b8b93b1bc981ac94a6"
+  },
+  "reports": [
+    {
+      "path": "out/editor-v2/release097-native/test_native_inspector_batch_wo0/result.json",
+      "sha256": "a31bc9ad3197095defc6bf79d919585a347fb62484d3bb0923b2ad5c44de34f6",
+      "report": {
+        "result": "PASS",
+        "checks": {
+          "physical_instance_search_inline_validation_open_type_and_exact_undo": "PASS",
+          "physical_field_and_component_reset_use_defaults_and_exact_undo": "PASS",
+          "physical_mixed_selection_invalid_then_atomic_common_field_edit_exact_undo": "PASS",
+          "physical_component_copy_paste_review_reference_policy_wrong_type_and_exact_undo": "PASS",
+          "physical_full_width_reference_search_frame_and_stale_rejection": "PASS",
+          "physical_typed_brains_choices_validation_decisions_stop_and_runtime_cache_undo": "PASS",
+          "physical_structured_conditions_advanced_cancel_order_draft_apply_decision_and_exact_undo": "PASS"
+        },
+        "images": {
+          "instance-inline-validation.png": "ad0b8aa9e0be0699d536f82cec9963f6db017d58ee510cea983c097bf3c8aa4d",
+          "multi-field-edit.png": "07571e68cde008363ce87d454fee1625005bb442074f09e859cfd9e54059f2b1",
+          "component-paste-review.png": "a6f3b22c05e132d8ec63ad411bc840d30bfd72084de88f08ddb9730434361ea2",
+          "full-width-reference-choice.png": "af0356d3fe028444af10e2249e10a40b4b9cd6290091b81aaa023d723435d80e",
+          "typed-brain-random_walk.png": "d9acadfe04669d04bc1a69883e9bf73bfa9875419d3bcedaad3a9edfc8b9e6d8",
+          "typed-brain-seek_field.png": "14ef1c8c971172df17d021039db52264981d2ea4e529d2d51cbc61515bb1d820",
+          "typed-brain-go_to.png": "d7d3e1f9b339d357f7e5026b7556ef24e79a91f4c886672e174364f28fb4a5d1",
+          "rule-unsupported-advanced.png": "c55d053cb3909dd79b971a4211128cdfc833abc7ee913d5ba2750bd106c45e34",
+          "structured-rule-conditions.png": "da822031968e84f59eaea7ab84a4b8aee4c22c84906bdc5e23bdea7257995dda",
+          "rule-parent-draft-before-apply.png": "068ae170000dbf270f2e927cbea381e19ed9801847d5830fa9430b57676c4a71",
+          "final-inspector.png": "50120c1c04808b298f3087ab3a827a7d26342cd69bb137e43db8cd4c5fed2ca0"
+        },
+        "Qt": "6.12.1",
+        "scope": "Supplemental EV2-064\u2013073 native batch checks; EV2-077 phase gate not claimed",
+        "input": "xdotool native X11 pointer, keyboard and focus; QTest waits only",
+        "fixture_setup": "Static instances, registered data/functions/policy and a full-width generational entity reference",
+        "physical_dual_monitor": "NOT RUN",
+        "mixed_dpi": "NOT RUN",
+        "Wayland_Windows_macOS": "NOT RUN",
+        "platform": "xcb",
+        "screens": [
+          {
+            "width": 1800,
+            "height": 1000,
+            "DPR": 1.0
+          }
+        ],
+        "last_click": {
+          "target": "QToolButton",
+          "under": "QToolButton",
+          "point": [
+            321,
+            60
+          ]
+        }
+      }
+    },
+    {
+      "path": "out/editor-v2/release097-native/test_native_inspector_phase_ac0/result.json",
+      "sha256": "4ded728b3c6273329868d88f59d06df8e1d98d44491dfa3b612218ecd4dd5166",
+      "report": {
+        "result": "PASS",
+        "checks": {
+          "physical_instance_search_inline_validation_open_type_and_exact_undo": "PASS",
+          "physical_field_and_component_reset_use_defaults_and_exact_undo": "PASS",
+          "physical_mixed_selection_invalid_then_atomic_common_field_edit_exact_undo": "PASS",
+          "physical_component_copy_paste_review_reference_policy_wrong_type_and_exact_undo": "PASS",
+          "physical_full_width_reference_search_frame_and_stale_rejection": "PASS",
+          "physical_typed_brains_choices_validation_decisions_stop_and_runtime_cache_undo": "PASS",
+          "physical_structured_conditions_advanced_cancel_order_draft_apply_decision_and_exact_undo": "PASS",
+          "physical_ordinary_int_bool_text_choice_vec2_color_validation_exact_undo_redo": "PASS",
+          "physical_parent_cycle_rejection_changes_no_data_history_or_rng": "PASS",
+          "physical_rule_actions_delegation_presets_child_outer_cancel_apply_step_stop_exact_undo_redo": "PASS",
+          "physical_migration_preview_cancel_review_apply_live_explicit_implicit_prefabs_exact_identity_order_undo_redo": "PASS",
+          "physical_schema_draft_class_replacement_visible_conflict_keep_discard": "PASS",
+          "physical_delete_type_review_cancel_apply_all_scene_usages_exact_identity_order_undo_redo": "PASS",
+          "physical_project_prefab_migration_rejection_preserves_disk_scene_and_history": "PASS",
+          "physical_python_component_source_without_sys_modules_routes_owner_without_execution": "PASS",
+          "physical_failed_plugin_reload_keeps_live_code_world_history_valid_drafts_and_diagnostics": "PASS",
+          "physical_successful_plugin_reload_retains_visible_instance_system_conflicts_keep_discard_step_stop": "PASS"
+        },
+        "images": {
+          "instance-inline-validation.png": "fb3c37ff78c235b8e913de608be713829716e53a7d2dda8c7f23c92b998c42a9",
+          "multi-field-edit.png": "07571e68cde008363ce87d454fee1625005bb442074f09e859cfd9e54059f2b1",
+          "component-paste-review.png": "c8f77163ed74c65ed888e9691726015ca2bb41b695ab50fcb85265f7b25b9419",
+          "full-width-reference-choice.png": "af0356d3fe028444af10e2249e10a40b4b9cd6290091b81aaa023d723435d80e",
+          "typed-brain-random_walk.png": "d9acadfe04669d04bc1a69883e9bf73bfa9875419d3bcedaad3a9edfc8b9e6d8",
+          "typed-brain-seek_field.png": "14ef1c8c971172df17d021039db52264981d2ea4e529d2d51cbc61515bb1d820",
+          "typed-brain-go_to.png": "d7d3e1f9b339d357f7e5026b7556ef24e79a91f4c886672e174364f28fb4a5d1",
+          "rule-unsupported-advanced.png": "c55d053cb3909dd79b971a4211128cdfc833abc7ee913d5ba2750bd106c45e34",
+          "structured-rule-conditions.png": "da822031968e84f59eaea7ab84a4b8aee4c22c84906bdc5e23bdea7257995dda",
+          "rule-parent-draft-before-apply.png": "068ae170000dbf270f2e927cbea381e19ed9801847d5830fa9430b57676c4a71",
+          "ordinary-count.png": "bccd4016ecacc2ef568f306314266a2c605c5d448e41f1c05711f01b6a13c340",
+          "ordinary-active.png": "e3a6feb91e8df6e079f07dacfc5ae59468e9d20cf020e5bb6f75751c9be73c04",
+          "ordinary-title.png": "3192f59b5283c45926e6db5da50e0db0c8bd1dd5551858ad9991a15a54b1e7e9",
+          "ordinary-mode.png": "cb46eed618c715ab25db3662b539d9924707580e87962243d8d2cbf5ff3f31a2",
+          "ordinary-vector.png": "c5bde5cf8b7637e97eee30e445978de386a463f91138347522b3948491972959",
+          "ordinary-tint.png": "d9f06797c1ea8fd434e3f7dd7cee36e006708913405aa6525a817299f82179ae",
+          "parent-cycle-rejection.png": "02e03ddc3251f234b1e188b464826652754064e445a983c37cce7a69a713d996",
+          "rule-actions-delegation-presets.png": "dea15e9977701f66958da37b7eab0a43f383f8c1a01c151827ff034a933b8ee0",
+          "rule-actions-outer-draft.png": "b26f63eb5fa38fbef22e2bd20b2fa10e09d8c2b8abd8214b89d9944b17330606",
+          "migration-preview-cancel.png": "d5f1cf1ab3efef0bef2ba7ba18f5745dff20352598554c47ba51fb12930e5bf2",
+          "schema-replacement-conflict.png": "ce6e2440fa1ce986848b70fae8069e928621bee95f522c930636c1b4efde994f",
+          "migration-delete-review.png": "de942752e451356611c092e87883c6b94c024e4b0cb92a5a5bb6ad641e434d1d",
+          "project-prefab-migration-rejected.png": "3f086f5b53ee254989c203dfe3afe98ef1f7a905113a908af2faee226b519230",
+          "python-component-owned-source.png": "d474b2870556ce2996545a5fe0076a5be7a3afeb59f0efecc89dd087c455ec9c",
+          "failed-reload-retains-valid-drafts.png": "9bd314cf17d7b167ce9f8947035c27bf5d8bdd1c264412c2f7d930674a88edd7",
+          "plugin-instance-and-system-conflicts.png": "dddc788e0ee21f4fb6f738bfd42049932a0faac133225d2eee853493a7c5f135",
+          "final-inspector-phase.png": "c1ca50a1856083f7fae9b842bef8a9bf178ad81d6af4ba9a4b4599ec1bb0f54f"
+        },
+        "Qt": "6.12.1",
+        "scope": "EV2-077 completed inspector phase acceptance: EV2-064\u2013076",
+        "input": "xdotool native X11 pointer, keyboard and focus; QTest waits only",
+        "fixture_setup": "Static instances, registered data/functions/policy and a full-width generational entity reference; typed ordinary fields; ordered migration usages/prefabs; project plugin and persisted prefab",
+        "physical_dual_monitor": "NOT RUN",
+        "mixed_dpi": "NOT RUN",
+        "Wayland_Windows_macOS": "NOT RUN",
+        "external_source_changes": "Fixture writes simulate an external editor; no Python-source authoring UI is claimed.",
+        "project_file_migrations": "Persisted project prefab usages reject migration; no automatic disk rewrite is supported.",
+        "platform": "xcb",
+        "screens": [
+          {
+            "width": 1800,
+            "height": 1000,
+            "DPR": 1.0
+          }
+        ],
+        "last_click": {
+          "target": "QToolButton",
+          "name": "",
+          "under": "QToolButton",
+          "point": [
+            321,
+            60
+          ]
+        },
+        "check_count": 17,
+        "image_count": 27
+      }
+    },
+    {
+      "path": "out/editor-v2/release097-native/test_native_scale_and_accessib0/evidence/result.json",
+      "sha256": "6af210cdedbf6a153321bae88d7ec6a933ff13574b40f838616b75a6b66b8256",
+      "report": {
+        "schema_version": 1,
+        "result": "PASS",
+        "checks": {
+          "native_move_resize_logical_physical_mapping": "PASS",
+          "offscreen_native_move_then_api_placement_recovery": "PASS",
+          "native_independent_window_focus_and_form_draft": "PASS",
+          "qt_accessible_roles_names_states_and_action_exposure": "PASS",
+          "private_atspi_export_observation": "PASS",
+          "native_escape_cancel_keeps_world_and_focus": "PASS",
+          "state_rng_order_history_and_idle_timer_neutrality": "PASS"
+        },
+        "images": {
+          "pending-field.png": {
+            "sha256": "90c1a451dfc0b7d2cec39b82ff117bf79772af0aeafb190d2c80bc7f02a95a7c",
+            "physical_size": [
+              820,
+              540
+            ],
+            "device_pixel_ratio": 1.0
+          },
+          "entities-cancelled-default-font.png": {
+            "sha256": "f38e07697679bdd515ec4cb79dd516025b8b70c8c0894a9571c6b38d0d476853",
+            "physical_size": [
+              820,
+              540
+            ],
+            "device_pixel_ratio": 1.0
+          },
+          "entities-final.png": {
+            "sha256": "6226ca5dff0b74e29d4d528b1dc633ef63bb9293a35b2cf39a9fb32b1fceb894",
+            "physical_size": [
+              820,
+              540
+            ],
+            "device_pixel_ratio": 1.0
+          },
+          "simulation-final.png": {
+            "sha256": "9af9457f9e01404847d0943d0ea0c82892fefc6cda329b41afcffe60cb9b9db2",
+            "physical_size": [
+              800,
+              560
+            ],
+            "device_pixel_ratio": 1.0
+          }
+        },
+        "input": "xdotool X11 pointer, keyboard, native window move and resize",
+        "requested_scale": 1.0,
+        "Qt": "6.12.1",
+        "PySide6": "6.12.1",
+        "physical_dual_monitor": "NOT RUN",
+        "physical_mixed_dpi": "NOT RUN",
+        "Wayland": "NOT RUN",
+        "Windows": "NOT RUN",
+        "macOS": "NOT RUN",
+        "Orca_screen_reader_acceptance": "NOT RUN",
+        "limits": [
+          "One authenticated virtual X11 screen; 1.5 is emulated uniform scale, not mixed monitor hardware.",
+          "Accessible object exposure is not screen-reader usability or accessibility certification.",
+          "Placement recovery uses the existing editor API after an actual external offscreen move.",
+          "No file dialogs, plugin execution, simulation stepping or inherited authoring workflows are replayed."
+        ],
+        "source_sha256": {
+          "tests/accessibility_native_runner.py": "1642bbe0d3f60ae94be91ef0cec99b48e2afc438ced4d8e1f446bab0b3537ad5",
+          "tests/test_accessibility_native.py": "e7e99d8895bca9f8028f836f6e0535159929729e006228da243e05a34e68352b",
+          "simworld/editor/gui_qt.py": "e04dc930f1482f1c8b251afa45114a5ccfca8d4e9d387dfda6d354cf00fafa6b",
+          "simworld/editor/gui_keyboard.py": "c28901044ae754c0749f02e8e4ac1de8fdd6eb1b479ef71aaa2062101e6db2ce",
+          "simworld/editor/gui_layout.py": "8f89561707b5fd89eb522eaa2234d447ba67daf770a8fdfe22619040087e69cd",
+          "simworld/editor/gui_appearance.py": "e8f8824967de845be1eba4bcbcc63463ec07ed447e24525cf8ab2eec2f9ceefc"
+        },
+        "native_helper_sha256": {
+          "run-native-x11": "31329847d98ce1f1309304648d76ee48b184c6d484ef4d1da302b2f27441c169",
+          "run-x11.py": "a9eef34853ddbcdade9c2da21b522b73c61b390f276d8935869ff54eaa8ea3b5",
+          "README.txt": "523f4b2068d18ccd3b3bd927f894ce67526427e20e2cc78f67dd112c3c735c62",
+          "packages.txt": "3c2c0d09269d6d5e95abe648c922ca869f6833ac2deb25457609c52afd8c4450",
+          "Xvfb-relocation.txt": "191fc9396661afb382f968b3c6dcb6697bade742b8e0d44893137e7afc68d8c3"
+        },
+        "qt_environment": {
+          "QT_QPA_PLATFORM": "xcb",
+          "QT_SCALE_FACTOR": "1",
+          "QT_FONT_DPI": "96",
+          "QT_AUTO_SCREEN_SCALE_FACTOR": "0",
+          "QT_LINUX_ACCESSIBILITY_ALWAYS_ON": "1"
+        },
+        "native_points": [
+          {
+            "target": "Simulation tool selector",
+            "logical": [
+              128,
+              194
+            ],
+            "physical": [
+              128,
+              194
+            ],
+            "dpr": 1.0
+          },
+          {
+            "target": "Position.x retained field",
+            "logical": [
+              1321,
+              903
+            ],
+            "physical": [
+              1321,
+              903
+            ],
+            "dpr": 1.0
+          }
+        ],
+        "platform": "xcb",
+        "screens": [
+          {
+            "name": "screen",
+            "geometry": [
+              0,
+              0,
+              1800,
+              1000
+            ],
+            "available_geometry": [
+              0,
+              0,
+              1800,
+              1000
+            ],
+            "device_pixel_ratio": 1.0,
+            "logical_dpi": 96.0,
+            "physical_dpi": 95.9497383859204
+          }
+        ],
+        "scale_kind": "native fixture DPR 1",
+        "native_geometry": {
+          "logical": [
+            90,
+            50,
+            820,
+            540
+          ],
+          "physical": {
+            "WINDOW": 2097166,
+            "X": 90,
+            "Y": 50,
+            "WIDTH": 820,
+            "HEIGHT": 540,
+            "SCREEN": 0
+          }
+        },
+        "placement_recovery": {
+          "method": "DesktopApp.ensure_reachable after actual xdotool offscreen move",
+          "recovered_logical_frame": [
+            980,
+            460,
+            820,
+            540
+          ],
+          "available_logical_geometry": [
+            0,
+            0,
+            1800,
+            1000
+          ]
+        },
+        "qt_accessibility": {
+          "active": false,
+          "query_only": true,
+          "objects": {
+            "entities_window": {
+              "role": "Window",
+              "role_id": 9,
+              "name": "Simworld \u2014 Entities \u2014 untitled \u2014 Edit",
+              "description": "",
+              "value": "",
+              "rect": [
+                980,
+                460,
+                820,
+                540
+              ],
+              "child_count": 3,
+              "state": {
+                "disabled": false,
+                "focusable": false,
+                "focused": false,
+                "editable": false,
+                "readOnly": false,
+                "selected": false,
+                "expanded": false,
+                "collapsed": false
+              },
+              "actions": [],
+              "action_key_bindings": {}
+            },
+            "name_filter": {
+              "role": "EditableText",
+              "role_id": 42,
+              "name": "Entity name or full ID filter",
+              "description": "Search name or complete entity ID",
+              "value": "",
+              "rect": [
+                989,
+                516,
+                788,
+                22
+              ],
+              "child_count": 0,
+              "state": {
+                "disabled": false,
+                "focusable": true,
+                "focused": false,
+                "editable": true,
+                "readOnly": false,
+                "selected": false,
+                "expanded": false,
+                "collapsed": false
+              },
+              "actions": [
+                "Set Focus"
+              ],
+              "action_key_bindings": {
+                "Set Focus": []
+              }
+            },
+            "hierarchy": {
+              "role": "Tree",
+              "role_id": 35,
+              "name": "Entity hierarchy",
+              "description": "",
+              "value": "",
+              "rect": [
+                989,
+                572,
+                788,
+                218
+              ],
+              "child_count": 8,
+              "state": {
+                "disabled": false,
+                "focusable": true,
+                "focused": false,
+                "editable": false,
+                "readOnly": false,
+                "selected": false,
+                "expanded": false,
+                "collapsed": false
+              },
+              "actions": [
+                "Set Focus"
+              ],
+              "action_key_bindings": {
+                "Set Focus": []
+              }
+            },
+            "first_row": {
+              "role": "SpinBox",
+              "role_id": 52,
+              "name": "First hierarchy row",
+              "description": "",
+              "value": "1",
+              "rect": [
+                1223,
+                796,
+                35,
+                23
+              ],
+              "child_count": 0,
+              "state": {
+                "disabled": false,
+                "focusable": true,
+                "focused": false,
+                "editable": true,
+                "readOnly": false,
+                "selected": false,
+                "expanded": false,
+                "collapsed": false
+              },
+              "actions": [
+                "Set Focus"
+              ],
+              "action_key_bindings": {
+                "Set Focus": []
+              }
+            },
+            "position_x": {
+              "role": "EditableText",
+              "role_id": 42,
+              "name": "Position.x",
+              "description": "Enter applies this field. Escape discards this field draft. Tab moves without applying.",
+              "value": "7.625",
+              "rect": [
+                1063,
+                893,
+                432,
+                22
+              ],
+              "child_count": 0,
+              "state": {
+                "disabled": false,
+                "focusable": true,
+                "focused": true,
+                "editable": true,
+                "readOnly": false,
+                "selected": false,
+                "expanded": false,
+                "collapsed": false
+              },
+              "actions": [
+                "Set Focus"
+              ],
+              "action_key_bindings": {
+                "Set Focus": []
+              }
+            },
+            "field_apply": {
+              "role": "Button",
+              "role_id": 43,
+              "name": "Apply",
+              "description": "Commit this value",
+              "value": "",
+              "rect": [
+                1501,
+                893,
+                80,
+                22
+              ],
+              "child_count": 0,
+              "state": {
+                "disabled": false,
+                "focusable": true,
+                "focused": false,
+                "editable": false,
+                "readOnly": false,
+                "selected": false,
+                "expanded": false,
+                "collapsed": false
+              },
+              "actions": [
+                "Press",
+                "Set Focus"
+              ],
+              "action_key_bindings": {
+                "Press": [
+                  ""
+                ],
+                "Set Focus": []
+              }
+            },
+            "field_discard": {
+              "role": "Button",
+              "role_id": 43,
+              "name": "Discard",
+              "description": "",
+              "value": "",
+              "rect": [
+                1587,
+                893,
+                80,
+                22
+              ],
+              "child_count": 0,
+              "state": {
+                "disabled": false,
+                "focusable": true,
+                "focused": false,
+                "editable": false,
+                "readOnly": false,
+                "selected": false,
+                "expanded": false,
+                "collapsed": false
+              },
+              "actions": [
+                "Press",
+                "Set Focus"
+              ],
+              "action_key_bindings": {
+                "Press": [
+                  ""
+                ],
+                "Set Focus": []
+              }
+            }
+          }
+        },
+        "atspi": {
+          "status": "PASS",
+          "client": "out-of-process gdbus/busctl while Qt event loop is pumped",
+          "private_runtime_verified": true,
+          "query_only": true,
+          "max_nodes": 120,
+          "max_depth": 18,
+          "nodes": [
+            {
+              "name": "Simworld EV2-093 native probe",
+              "role": "application",
+              "state_words": [
+                1124073728,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Application"
+              ],
+              "depth": 0
+            },
+            {
+              "name": "Simworld \u2014 Simulation \u2014 untitled \u2014 Edit",
+              "role": "frame",
+              "state_words": [
+                1126170880,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action"
+              ],
+              "depth": 1,
+              "actions": []
+            },
+            {
+              "name": "Simworld \u2014 Entities \u2014 untitled \u2014 Edit",
+              "role": "frame",
+              "state_words": [
+                1126170882,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action"
+              ],
+              "depth": 1,
+              "actions": []
+            },
+            {
+              "name": "Standalone \u00b7 untitled \u00b7 Unsaved scene \u00b7 edit \u00b7 idle",
+              "role": "status bar",
+              "state_words": [
+                1124073728,
+                2048
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action"
+              ],
+              "depth": 2,
+              "actions": []
+            },
+            {
+              "name": "",
+              "role": "menu bar",
+              "state_words": [
+                1124073728,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action"
+              ],
+              "depth": 2,
+              "actions": []
+            },
+            {
+              "name": "entities content",
+              "role": "filler",
+              "state_words": [
+                1124075776,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action"
+              ],
+              "depth": 2,
+              "actions": [
+                [
+                  "Set Focus",
+                  "Sets the focus",
+                  ""
+                ]
+              ]
+            },
+            {
+              "name": "",
+              "role": "filler",
+              "state_words": [
+                1124073728,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action"
+              ],
+              "depth": 3,
+              "actions": []
+            },
+            {
+              "name": "",
+              "role": "filler",
+              "state_words": [
+                1124073728,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action"
+              ],
+              "depth": 3,
+              "actions": []
+            },
+            {
+              "name": "",
+              "role": "filler",
+              "state_words": [
+                1124073728,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action"
+              ],
+              "depth": 4,
+              "actions": []
+            },
+            {
+              "name": "",
+              "role": "scroll bar",
+              "state_words": [
+                1660944640,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action",
+                "org.a11y.atspi.Value"
+              ],
+              "depth": 4,
+              "actions": [
+                [
+                  "Increase",
+                  "Increase the value",
+                  ""
+                ],
+                [
+                  "Decrease",
+                  "Decrease the value",
+                  ""
+                ]
+              ]
+            },
+            {
+              "name": "Create",
+              "role": "push button",
+              "state_words": [
+                1124075776,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action"
+              ],
+              "depth": 5,
+              "actions": [
+                [
+                  "Press",
+                  "Triggers the action",
+                  ""
+                ],
+                [
+                  "Set Focus",
+                  "Sets the focus",
+                  ""
+                ]
+              ]
+            },
+            {
+              "name": "Duplicate",
+              "role": "push button",
+              "state_words": [
+                1124075776,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action"
+              ],
+              "depth": 5,
+              "actions": [
+                [
+                  "Press",
+                  "Triggers the action",
+                  ""
+                ],
+                [
+                  "Set Focus",
+                  "Sets the focus",
+                  ""
+                ]
+              ]
+            },
+            {
+              "name": "Rename",
+              "role": "push button",
+              "state_words": [
+                1124075776,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action"
+              ],
+              "depth": 5,
+              "actions": [
+                [
+                  "Press",
+                  "Triggers the action",
+                  ""
+                ],
+                [
+                  "Set Focus",
+                  "Sets the focus",
+                  ""
+                ]
+              ]
+            },
+            {
+              "name": "Parent",
+              "role": "push button",
+              "state_words": [
+                1124075776,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action"
+              ],
+              "depth": 5,
+              "actions": [
+                [
+                  "Press",
+                  "Triggers the action",
+                  ""
+                ],
+                [
+                  "Set Focus",
+                  "Sets the focus",
+                  ""
+                ]
+              ]
+            },
+            {
+              "name": "Delete",
+              "role": "push button",
+              "state_words": [
+                1124075776,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action"
+              ],
+              "depth": 5,
+              "actions": [
+                [
+                  "Press",
+                  "Triggers the action",
+                  ""
+                ],
+                [
+                  "Set Focus",
+                  "Sets the focus",
+                  ""
+                ]
+              ]
+            },
+            {
+              "name": "Instance values \u00b7 Primary: Scale probe [4294967296]\nSelected full IDs: 4294967296",
+              "role": "label",
+              "state_words": [
+                1124073728,
+                2048
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action"
+              ],
+              "depth": 5,
+              "actions": []
+            },
+            {
+              "name": "Instance component or field filter",
+              "role": "text",
+              "state_words": [
+                1124075904,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action",
+                "org.a11y.atspi.Text",
+                "org.a11y.atspi.EditableText"
+              ],
+              "depth": 5,
+              "actions": [
+                [
+                  "Set Focus",
+                  "Sets the focus",
+                  ""
+                ]
+              ]
+            },
+            {
+              "name": "Appearance",
+              "role": "combo box",
+              "state_words": [
+                1124076288,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action"
+              ],
+              "depth": 5,
+              "actions": [
+                [
+                  "Show Menu",
+                  "Open the combo box selection popup",
+                  ""
+                ],
+                [
+                  "Press",
+                  "Open the combo box selection popup",
+                  ""
+                ]
+              ]
+            },
+            {
+              "name": "Add component",
+              "role": "push button",
+              "state_words": [
+                1107298304,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action"
+              ],
+              "depth": 5,
+              "actions": []
+            },
+            {
+              "name": "Remove component",
+              "role": "push button",
+              "state_words": [
+                1124075776,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action"
+              ],
+              "depth": 5,
+              "actions": [
+                [
+                  "Press",
+                  "Triggers the action",
+                  ""
+                ],
+                [
+                  "Set Focus",
+                  "Sets the focus",
+                  ""
+                ]
+              ]
+            },
+            {
+              "name": "Open type in Components",
+              "role": "push button",
+              "state_words": [
+                1124075776,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action"
+              ],
+              "depth": 5,
+              "actions": [
+                [
+                  "Press",
+                  "Triggers the action",
+                  ""
+                ],
+                [
+                  "Set Focus",
+                  "Sets the focus",
+                  ""
+                ]
+              ]
+            },
+            {
+              "name": "Reset component",
+              "role": "push button",
+              "state_words": [
+                1124075776,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action"
+              ],
+              "depth": 5,
+              "actions": [
+                [
+                  "Press",
+                  "Triggers the action",
+                  ""
+                ],
+                [
+                  "Set Focus",
+                  "Sets the focus",
+                  ""
+                ]
+              ]
+            },
+            {
+              "name": "Copy component data",
+              "role": "push button",
+              "state_words": [
+                1124075776,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action"
+              ],
+              "depth": 5,
+              "actions": [
+                [
+                  "Press",
+                  "Triggers the action",
+                  ""
+                ],
+                [
+                  "Set Focus",
+                  "Sets the focus",
+                  ""
+                ]
+              ]
+            },
+            {
+              "name": "Paste component data\u2026",
+              "role": "push button",
+              "state_words": [
+                1124075776,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action"
+              ],
+              "depth": 5,
+              "actions": [
+                [
+                  "Press",
+                  "Triggers the action",
+                  ""
+                ],
+                [
+                  "Set Focus",
+                  "Sets the focus",
+                  ""
+                ]
+              ]
+            },
+            {
+              "name": "Configure Brain\u2026",
+              "role": "push button",
+              "state_words": [
+                1107298304,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action"
+              ],
+              "depth": 5,
+              "actions": []
+            },
+            {
+              "name": "View component source",
+              "role": "push button",
+              "state_words": [
+                1124075776,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action"
+              ],
+              "depth": 5,
+              "actions": [
+                [
+                  "Press",
+                  "Triggers the action",
+                  ""
+                ],
+                [
+                  "Set Focus",
+                  "Sets the focus",
+                  ""
+                ]
+              ]
+            },
+            {
+              "name": "Python package: simworld.components\n/home/caspa/projects/personal/organism_experiment/simworld/components.py",
+              "role": "label",
+              "state_words": [
+                1124073728,
+                2048
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action"
+              ],
+              "depth": 5,
+              "actions": []
+            },
+            {
+              "name": "Reset uses registered defaults. ",
+              "role": "label",
+              "state_words": [
+                1124073728,
+                2048
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action"
+              ],
+              "depth": 5,
+              "actions": []
+            },
+            {
+              "name": "",
+              "role": "label",
+              "state_words": [
+                16777472,
+                2048
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action"
+              ],
+              "depth": 5,
+              "actions": []
+            },
+            {
+              "name": "",
+              "role": "table",
+              "state_words": [
+                2164263168,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action",
+                "org.a11y.atspi.Selection",
+                "org.a11y.atspi.Table"
+              ],
+              "depth": 5,
+              "actions": [
+                [
+                  "Set Focus",
+                  "Sets the focus",
+                  ""
+                ]
+              ]
+            },
+            {
+              "name": "",
+              "role": "splitter",
+              "state_words": [
+                1124073728,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action"
+              ],
+              "depth": 5,
+              "actions": []
+            },
+            {
+              "name": "",
+              "role": "panel",
+              "state_words": [
+                1124073728,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection"
+              ],
+              "depth": 6
+            },
+            {
+              "name": "Shared field",
+              "role": "column header",
+              "state_words": [
+                16777472,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component"
+              ],
+              "depth": 6
+            },
+            {
+              "name": "Selection value",
+              "role": "column header",
+              "state_words": [
+                16777472,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component"
+              ],
+              "depth": 6
+            },
+            {
+              "name": "Edit selection",
+              "role": "column header",
+              "state_words": [
+                16777472,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component"
+              ],
+              "depth": 6
+            },
+            {
+              "name": "",
+              "role": "filler",
+              "state_words": [
+                1124075776,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action"
+              ],
+              "depth": 6,
+              "actions": [
+                [
+                  "Set Focus",
+                  "Sets the focus",
+                  ""
+                ]
+              ]
+            },
+            {
+              "name": "",
+              "role": "filler",
+              "state_words": [
+                1124073728,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action"
+              ],
+              "depth": 6,
+              "actions": []
+            },
+            {
+              "name": "",
+              "role": "grip",
+              "state_words": [
+                16777472,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action"
+              ],
+              "depth": 6,
+              "actions": []
+            },
+            {
+              "name": "",
+              "role": "grip",
+              "state_words": [
+                1124073728,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action"
+              ],
+              "depth": 6,
+              "actions": []
+            },
+            {
+              "name": "",
+              "role": "filler",
+              "state_words": [
+                1124073728,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action"
+              ],
+              "depth": 7,
+              "actions": []
+            },
+            {
+              "name": "",
+              "role": "filler",
+              "state_words": [
+                1124073728,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action"
+              ],
+              "depth": 7,
+              "actions": []
+            },
+            {
+              "name": "Entity name or full ID filter",
+              "role": "text",
+              "state_words": [
+                1124075904,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action",
+                "org.a11y.atspi.Text",
+                "org.a11y.atspi.EditableText"
+              ],
+              "depth": 7,
+              "actions": [
+                [
+                  "Set Focus",
+                  "Sets the focus",
+                  ""
+                ]
+              ]
+            },
+            {
+              "name": "Required entity components",
+              "role": "text",
+              "state_words": [
+                1124075904,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action",
+                "org.a11y.atspi.Text",
+                "org.a11y.atspi.EditableText"
+              ],
+              "depth": 7,
+              "actions": [
+                [
+                  "Set Focus",
+                  "Sets the focus",
+                  ""
+                ]
+              ]
+            },
+            {
+              "name": "Expand all",
+              "role": "push button",
+              "state_words": [
+                1124075776,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action"
+              ],
+              "depth": 7,
+              "actions": [
+                [
+                  "Press",
+                  "Triggers the action",
+                  ""
+                ],
+                [
+                  "Set Focus",
+                  "Sets the focus",
+                  ""
+                ]
+              ]
+            },
+            {
+              "name": "Collapse all",
+              "role": "push button",
+              "state_words": [
+                1124075776,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action"
+              ],
+              "depth": 7,
+              "actions": [
+                [
+                  "Press",
+                  "Triggers the action",
+                  ""
+                ],
+                [
+                  "Set Focus",
+                  "Sets the focus",
+                  ""
+                ]
+              ]
+            },
+            {
+              "name": "Entity hierarchy",
+              "role": "tree",
+              "state_words": [
+                3271559424,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action",
+                "org.a11y.atspi.Selection",
+                "org.a11y.atspi.Table"
+              ],
+              "depth": 7,
+              "actions": [
+                [
+                  "Set Focus",
+                  "Sets the focus",
+                  ""
+                ]
+              ]
+            },
+            {
+              "name": "",
+              "role": "filler",
+              "state_words": [
+                1124073728,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action"
+              ],
+              "depth": 7,
+              "actions": []
+            },
+            {
+              "name": "Hierarchy row range",
+              "role": "scroll bar",
+              "state_words": [
+                16793856,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action",
+                "org.a11y.atspi.Value"
+              ],
+              "depth": 7,
+              "actions": [
+                [
+                  "Increase",
+                  "Increase the value",
+                  ""
+                ],
+                [
+                  "Decrease",
+                  "Decrease the value",
+                  ""
+                ]
+              ]
+            },
+            {
+              "name": "Showing rows 1\u20131 of 1. Scroll within this range; use Earlier/Later or First row to browse the complete result.",
+              "role": "label",
+              "state_words": [
+                1124073728,
+                2048
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action"
+              ],
+              "depth": 7,
+              "actions": []
+            },
+            {
+              "name": "Hierarchy results",
+              "role": "label",
+              "state_words": [
+                1124073728,
+                2048
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action"
+              ],
+              "depth": 7,
+              "actions": []
+            },
+            {
+              "name": "",
+              "role": "filler",
+              "state_words": [
+                1124073728,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action"
+              ],
+              "depth": 8,
+              "actions": []
+            },
+            {
+              "name": "",
+              "role": "scroll bar",
+              "state_words": [
+                1660944640,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action",
+                "org.a11y.atspi.Value"
+              ],
+              "depth": 8,
+              "actions": [
+                [
+                  "Increase",
+                  "Increase the value",
+                  ""
+                ],
+                [
+                  "Decrease",
+                  "Decrease the value",
+                  ""
+                ]
+              ]
+            },
+            {
+              "name": "Entity",
+              "role": "column header",
+              "state_words": [
+                1124073728,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component"
+              ],
+              "depth": 8
+            },
+            {
+              "name": "Full ID",
+              "role": "column header",
+              "state_words": [
+                1124073728,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component"
+              ],
+              "depth": 8
+            },
+            {
+              "name": "Branch",
+              "role": "column header",
+              "state_words": [
+                1124073728,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component"
+              ],
+              "depth": 8
+            },
+            {
+              "name": "Filter",
+              "role": "column header",
+              "state_words": [
+                1124073728,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection"
+              ],
+              "depth": 8
+            },
+            {
+              "name": "Scale probe",
+              "role": "tree item",
+              "state_words": [
+                1405098240,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action",
+                "org.a11y.atspi.TableCell"
+              ],
+              "depth": 8,
+              "actions": [
+                [
+                  "Toggle",
+                  "Toggles the state",
+                  ""
+                ]
+              ]
+            },
+            {
+              "name": "4294967296",
+              "role": "tree item",
+              "state_words": [
+                1405094144,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action",
+                "org.a11y.atspi.TableCell"
+              ],
+              "depth": 8,
+              "actions": [
+                [
+                  "Toggle",
+                  "Toggles the state",
+                  ""
+                ]
+              ]
+            },
+            {
+              "name": "\u2014",
+              "role": "tree item",
+              "state_words": [
+                1405094144,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action",
+                "org.a11y.atspi.TableCell"
+              ],
+              "depth": 8,
+              "actions": [
+                [
+                  "Toggle",
+                  "Toggles the state",
+                  ""
+                ]
+              ]
+            },
+            {
+              "name": "",
+              "role": "tree item",
+              "state_words": [
+                297797888,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action",
+                "org.a11y.atspi.TableCell"
+              ],
+              "depth": 8,
+              "actions": [
+                [
+                  "Toggle",
+                  "Toggles the state",
+                  ""
+                ]
+              ]
+            },
+            {
+              "name": "Earlier rows",
+              "role": "push button",
+              "state_words": [
+                1107298304,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action"
+              ],
+              "depth": 8,
+              "actions": []
+            },
+            {
+              "name": "Later rows",
+              "role": "push button",
+              "state_words": [
+                1107298304,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action"
+              ],
+              "depth": 8,
+              "actions": []
+            },
+            {
+              "name": "First row",
+              "role": "label",
+              "state_words": [
+                1124073728,
+                2048
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action"
+              ],
+              "depth": 8,
+              "actions": []
+            },
+            {
+              "name": "First hierarchy row",
+              "role": "spin box",
+              "state_words": [
+                1124075904,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action",
+                "org.a11y.atspi.Text",
+                "org.a11y.atspi.EditableText",
+                "org.a11y.atspi.Value"
+              ],
+              "depth": 8,
+              "actions": [
+                [
+                  "Set Focus",
+                  "Sets the focus",
+                  ""
+                ],
+                [
+                  "Increase",
+                  "Increase the value",
+                  ""
+                ],
+                [
+                  "Decrease",
+                  "Decrease the value",
+                  ""
+                ]
+              ]
+            },
+            {
+              "name": "Reveal primary",
+              "role": "push button",
+              "state_words": [
+                1124075776,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action"
+              ],
+              "depth": 8,
+              "actions": [
+                [
+                  "Press",
+                  "Triggers the action",
+                  ""
+                ],
+                [
+                  "Set Focus",
+                  "Sets the focus",
+                  ""
+                ]
+              ]
+            },
+            {
+              "name": "Position \u2014 instance values",
+              "role": "label",
+              "state_words": [
+                1124073728,
+                2048
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action"
+              ],
+              "depth": 9,
+              "actions": []
+            },
+            {
+              "name": "",
+              "role": "filler",
+              "state_words": [
+                1124073728,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action"
+              ],
+              "depth": 9,
+              "actions": []
+            },
+            {
+              "name": "",
+              "role": "filler",
+              "state_words": [
+                1124073728,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action"
+              ],
+              "depth": 9,
+              "actions": []
+            },
+            {
+              "name": "Appearance \u2014 instance values",
+              "role": "label",
+              "state_words": [
+                1124073728,
+                2048
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action"
+              ],
+              "depth": 9,
+              "actions": []
+            },
+            {
+              "name": "",
+              "role": "filler",
+              "state_words": [
+                1124073728,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action"
+              ],
+              "depth": 9,
+              "actions": []
+            },
+            {
+              "name": "",
+              "role": "filler",
+              "state_words": [
+                1124073728,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action"
+              ],
+              "depth": 9,
+              "actions": []
+            },
+            {
+              "name": "Position.x",
+              "role": "label",
+              "state_words": [
+                1124073728,
+                2048
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action"
+              ],
+              "depth": 10,
+              "actions": []
+            }
+          ],
+          "action_query_errors": [],
+          "screen_reader_acceptance": "NOT RUN"
+        },
+        "large_font_presentation_api": {
+          "method": "AppearancePreferences.apply('high_contrast', 22)",
+          "focus_retained": true,
+          "accessible_field": {
+            "role": "EditableText",
+            "role_id": 42,
+            "name": "Position.x",
+            "description": "Enter applies this field. Escape discards this field draft. Tab moves without applying.",
+            "value": "2",
+            "rect": [
+              1145,
+              896,
+              899,
+              42
+            ],
+            "child_count": 0,
+            "state": {
+              "disabled": false,
+              "focusable": true,
+              "focused": true,
+              "editable": true,
+              "readOnly": false,
+              "selected": false,
+              "expanded": false,
+              "collapsed": false
+            },
+            "actions": [
+              "Set Focus"
+            ],
+            "action_key_bindings": {
+              "Set Focus": []
+            }
+          },
+          "font_points": 22,
+          "widget_font_points": {
+            "input": 22,
+            "field_label": 22,
+            "styled_error": 22,
+            "styled_header": 22
+          },
+          "focus_viewports": [
+            {
+              "scroll_area": "ValueForm",
+              "center": [
+                604,
+                69
+              ],
+              "viewport": [
+                1338,
+                329
+              ],
+              "center_visible": true
+            },
+            {
+              "scroll_area": "entities_content",
+              "center": [
+                614,
+                417
+              ],
+              "viewport": [
+                806,
+                440
+              ],
+              "center_visible": true
+            }
+          ],
+          "world_unchanged": true
+        },
+        "invariants": {
+          "fingerprint_order_rng_history_dirty_selection_unchanged": true,
+          "world_tick": 0,
+          "mode": "edit",
+          "shared_controllers": 1,
+          "simulation_timers": 1,
+          "active_app_qtimers": 0,
+          "controller_advance_calls": 0,
+          "constructed_roles": [
+            "Simulation",
+            "Entities"
+          ]
+        },
+        "check_count": 7,
+        "image_count": 4
+      }
+    },
+    {
+      "path": "out/editor-v2/release097-native/test_native_scale_and_accessib1/evidence/result.json",
+      "sha256": "776e591cfcad186aa86ba5c84512d49f5f79475b5dc84d10c1461f1ebb6e74aa",
+      "report": {
+        "schema_version": 1,
+        "result": "PASS",
+        "checks": {
+          "native_move_resize_logical_physical_mapping": "PASS",
+          "offscreen_native_move_then_api_placement_recovery": "PASS",
+          "native_independent_window_focus_and_form_draft": "PASS",
+          "qt_accessible_roles_names_states_and_action_exposure": "PASS",
+          "private_atspi_export_observation": "PASS",
+          "native_escape_cancel_keeps_world_and_focus": "PASS",
+          "state_rng_order_history_and_idle_timer_neutrality": "PASS"
+        },
+        "images": {
+          "pending-field.png": {
+            "sha256": "d5ab6e87676c30e3c0137b89e382a1a56afb6ebb41f44aecfee74c9e04a0f728",
+            "physical_size": [
+              1230,
+              810
+            ],
+            "device_pixel_ratio": 1.5
+          },
+          "entities-cancelled-default-font.png": {
+            "sha256": "98b2a65571dd0bf961556ccb5af10a1f31e1ab2536a60a2396647b6161237823",
+            "physical_size": [
+              1230,
+              810
+            ],
+            "device_pixel_ratio": 1.5
+          },
+          "entities-final.png": {
+            "sha256": "60b27e2e7a7b93cd1cadbec420866efda10227058bd4e0f13a1eb0f0789cc45f",
+            "physical_size": [
+              1230,
+              810
+            ],
+            "device_pixel_ratio": 1.5
+          },
+          "simulation-final.png": {
+            "sha256": "918c870eb455aa12024bf622e75f3dec6045fed9d2c99fbe957fde81ece76f48",
+            "physical_size": [
+              1200,
+              840
+            ],
+            "device_pixel_ratio": 1.5
+          }
+        },
+        "input": "xdotool X11 pointer, keyboard, native window move and resize",
+        "requested_scale": 1.5,
+        "Qt": "6.12.1",
+        "PySide6": "6.12.1",
+        "physical_dual_monitor": "NOT RUN",
+        "physical_mixed_dpi": "NOT RUN",
+        "Wayland": "NOT RUN",
+        "Windows": "NOT RUN",
+        "macOS": "NOT RUN",
+        "Orca_screen_reader_acceptance": "NOT RUN",
+        "limits": [
+          "One authenticated virtual X11 screen; 1.5 is emulated uniform scale, not mixed monitor hardware.",
+          "Accessible object exposure is not screen-reader usability or accessibility certification.",
+          "Placement recovery uses the existing editor API after an actual external offscreen move.",
+          "No file dialogs, plugin execution, simulation stepping or inherited authoring workflows are replayed."
+        ],
+        "source_sha256": {
+          "tests/accessibility_native_runner.py": "1642bbe0d3f60ae94be91ef0cec99b48e2afc438ced4d8e1f446bab0b3537ad5",
+          "tests/test_accessibility_native.py": "e7e99d8895bca9f8028f836f6e0535159929729e006228da243e05a34e68352b",
+          "simworld/editor/gui_qt.py": "e04dc930f1482f1c8b251afa45114a5ccfca8d4e9d387dfda6d354cf00fafa6b",
+          "simworld/editor/gui_keyboard.py": "c28901044ae754c0749f02e8e4ac1de8fdd6eb1b479ef71aaa2062101e6db2ce",
+          "simworld/editor/gui_layout.py": "8f89561707b5fd89eb522eaa2234d447ba67daf770a8fdfe22619040087e69cd",
+          "simworld/editor/gui_appearance.py": "e8f8824967de845be1eba4bcbcc63463ec07ed447e24525cf8ab2eec2f9ceefc"
+        },
+        "native_helper_sha256": {
+          "run-native-x11": "31329847d98ce1f1309304648d76ee48b184c6d484ef4d1da302b2f27441c169",
+          "run-x11.py": "a9eef34853ddbcdade9c2da21b522b73c61b390f276d8935869ff54eaa8ea3b5",
+          "README.txt": "523f4b2068d18ccd3b3bd927f894ce67526427e20e2cc78f67dd112c3c735c62",
+          "packages.txt": "3c2c0d09269d6d5e95abe648c922ca869f6833ac2deb25457609c52afd8c4450",
+          "Xvfb-relocation.txt": "191fc9396661afb382f968b3c6dcb6697bade742b8e0d44893137e7afc68d8c3"
+        },
+        "qt_environment": {
+          "QT_QPA_PLATFORM": "xcb",
+          "QT_SCALE_FACTOR": "1.5",
+          "QT_FONT_DPI": "96",
+          "QT_AUTO_SCREEN_SCALE_FACTOR": "0",
+          "QT_LINUX_ACCESSIBILITY_ALWAYS_ON": "1"
+        },
+        "native_points": [
+          {
+            "target": "Simulation tool selector",
+            "logical": [
+              128,
+              194
+            ],
+            "physical": [
+              192,
+              291
+            ],
+            "dpr": 1.5
+          },
+          {
+            "target": "Position.x retained field",
+            "logical": [
+              721,
+              570
+            ],
+            "physical": [
+              1082,
+              855
+            ],
+            "dpr": 1.5
+          }
+        ],
+        "platform": "xcb",
+        "screens": [
+          {
+            "name": "screen",
+            "geometry": [
+              0,
+              0,
+              1200,
+              667
+            ],
+            "available_geometry": [
+              0,
+              0,
+              1200,
+              667
+            ],
+            "device_pixel_ratio": 1.5,
+            "logical_dpi": 96.0,
+            "physical_dpi": 63.982467100047565
+          }
+        ],
+        "scale_kind": "emulated uniform DPR 1.5",
+        "native_geometry": {
+          "logical": [
+            90,
+            50,
+            820,
+            540
+          ],
+          "physical": {
+            "WINDOW": 2097166,
+            "X": 135,
+            "Y": 75,
+            "WIDTH": 1230,
+            "HEIGHT": 810,
+            "SCREEN": 0
+          }
+        },
+        "placement_recovery": {
+          "method": "DesktopApp.ensure_reachable after actual xdotool offscreen move",
+          "recovered_logical_frame": [
+            380,
+            127,
+            820,
+            540
+          ],
+          "available_logical_geometry": [
+            0,
+            0,
+            1200,
+            667
+          ]
+        },
+        "qt_accessibility": {
+          "active": false,
+          "query_only": true,
+          "objects": {
+            "entities_window": {
+              "role": "Window",
+              "role_id": 9,
+              "name": "Simworld \u2014 Entities \u2014 untitled \u2014 Edit",
+              "description": "",
+              "value": "",
+              "rect": [
+                380,
+                127,
+                820,
+                540
+              ],
+              "child_count": 3,
+              "state": {
+                "disabled": false,
+                "focusable": false,
+                "focused": false,
+                "editable": false,
+                "readOnly": false,
+                "selected": false,
+                "expanded": false,
+                "collapsed": false
+              },
+              "actions": [],
+              "action_key_bindings": {}
+            },
+            "name_filter": {
+              "role": "EditableText",
+              "role_id": 42,
+              "name": "Entity name or full ID filter",
+              "description": "Search name or complete entity ID",
+              "value": "",
+              "rect": [
+                389,
+                183,
+                788,
+                22
+              ],
+              "child_count": 0,
+              "state": {
+                "disabled": false,
+                "focusable": true,
+                "focused": false,
+                "editable": true,
+                "readOnly": false,
+                "selected": false,
+                "expanded": false,
+                "collapsed": false
+              },
+              "actions": [
+                "Set Focus"
+              ],
+              "action_key_bindings": {
+                "Set Focus": []
+              }
+            },
+            "hierarchy": {
+              "role": "Tree",
+              "role_id": 35,
+              "name": "Entity hierarchy",
+              "description": "",
+              "value": "",
+              "rect": [
+                389,
+                239,
+                788,
+                218
+              ],
+              "child_count": 8,
+              "state": {
+                "disabled": false,
+                "focusable": true,
+                "focused": false,
+                "editable": false,
+                "readOnly": false,
+                "selected": false,
+                "expanded": false,
+                "collapsed": false
+              },
+              "actions": [
+                "Set Focus"
+              ],
+              "action_key_bindings": {
+                "Set Focus": []
+              }
+            },
+            "first_row": {
+              "role": "SpinBox",
+              "role_id": 52,
+              "name": "First hierarchy row",
+              "description": "",
+              "value": "1",
+              "rect": [
+                623,
+                463,
+                35,
+                23
+              ],
+              "child_count": 0,
+              "state": {
+                "disabled": false,
+                "focusable": true,
+                "focused": false,
+                "editable": true,
+                "readOnly": false,
+                "selected": false,
+                "expanded": false,
+                "collapsed": false
+              },
+              "actions": [
+                "Set Focus"
+              ],
+              "action_key_bindings": {
+                "Set Focus": []
+              }
+            },
+            "position_x": {
+              "role": "EditableText",
+              "role_id": 42,
+              "name": "Position.x",
+              "description": "Enter applies this field. Escape discards this field draft. Tab moves without applying.",
+              "value": "7.625",
+              "rect": [
+                463,
+                560,
+                432,
+                22
+              ],
+              "child_count": 0,
+              "state": {
+                "disabled": false,
+                "focusable": true,
+                "focused": true,
+                "editable": true,
+                "readOnly": false,
+                "selected": false,
+                "expanded": false,
+                "collapsed": false
+              },
+              "actions": [
+                "Set Focus"
+              ],
+              "action_key_bindings": {
+                "Set Focus": []
+              }
+            },
+            "field_apply": {
+              "role": "Button",
+              "role_id": 43,
+              "name": "Apply",
+              "description": "Commit this value",
+              "value": "",
+              "rect": [
+                901,
+                560,
+                80,
+                22
+              ],
+              "child_count": 0,
+              "state": {
+                "disabled": false,
+                "focusable": true,
+                "focused": false,
+                "editable": false,
+                "readOnly": false,
+                "selected": false,
+                "expanded": false,
+                "collapsed": false
+              },
+              "actions": [
+                "Press",
+                "Set Focus"
+              ],
+              "action_key_bindings": {
+                "Press": [
+                  ""
+                ],
+                "Set Focus": []
+              }
+            },
+            "field_discard": {
+              "role": "Button",
+              "role_id": 43,
+              "name": "Discard",
+              "description": "",
+              "value": "",
+              "rect": [
+                987,
+                560,
+                80,
+                22
+              ],
+              "child_count": 0,
+              "state": {
+                "disabled": false,
+                "focusable": true,
+                "focused": false,
+                "editable": false,
+                "readOnly": false,
+                "selected": false,
+                "expanded": false,
+                "collapsed": false
+              },
+              "actions": [
+                "Press",
+                "Set Focus"
+              ],
+              "action_key_bindings": {
+                "Press": [
+                  ""
+                ],
+                "Set Focus": []
+              }
+            }
+          }
+        },
+        "atspi": {
+          "status": "PASS",
+          "client": "out-of-process gdbus/busctl while Qt event loop is pumped",
+          "private_runtime_verified": true,
+          "query_only": true,
+          "max_nodes": 120,
+          "max_depth": 18,
+          "nodes": [
+            {
+              "name": "Simworld EV2-093 native probe",
+              "role": "application",
+              "state_words": [
+                1124073728,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Application"
+              ],
+              "depth": 0
+            },
+            {
+              "name": "Simworld \u2014 Simulation \u2014 untitled \u2014 Edit",
+              "role": "frame",
+              "state_words": [
+                1126170880,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action"
+              ],
+              "depth": 1,
+              "actions": []
+            },
+            {
+              "name": "Simworld \u2014 Entities \u2014 untitled \u2014 Edit",
+              "role": "frame",
+              "state_words": [
+                1126170882,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action"
+              ],
+              "depth": 1,
+              "actions": []
+            },
+            {
+              "name": "Standalone \u00b7 untitled \u00b7 Unsaved scene \u00b7 edit \u00b7 idle",
+              "role": "status bar",
+              "state_words": [
+                1124073728,
+                2048
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action"
+              ],
+              "depth": 2,
+              "actions": []
+            },
+            {
+              "name": "",
+              "role": "menu bar",
+              "state_words": [
+                1124073728,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action"
+              ],
+              "depth": 2,
+              "actions": []
+            },
+            {
+              "name": "entities content",
+              "role": "filler",
+              "state_words": [
+                1124075776,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action"
+              ],
+              "depth": 2,
+              "actions": [
+                [
+                  "Set Focus",
+                  "Sets the focus",
+                  ""
+                ]
+              ]
+            },
+            {
+              "name": "",
+              "role": "filler",
+              "state_words": [
+                1124073728,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action"
+              ],
+              "depth": 3,
+              "actions": []
+            },
+            {
+              "name": "",
+              "role": "filler",
+              "state_words": [
+                1124073728,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action"
+              ],
+              "depth": 3,
+              "actions": []
+            },
+            {
+              "name": "",
+              "role": "filler",
+              "state_words": [
+                1124073728,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action"
+              ],
+              "depth": 4,
+              "actions": []
+            },
+            {
+              "name": "",
+              "role": "scroll bar",
+              "state_words": [
+                1660944640,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action",
+                "org.a11y.atspi.Value"
+              ],
+              "depth": 4,
+              "actions": [
+                [
+                  "Increase",
+                  "Increase the value",
+                  ""
+                ],
+                [
+                  "Decrease",
+                  "Decrease the value",
+                  ""
+                ]
+              ]
+            },
+            {
+              "name": "Create",
+              "role": "push button",
+              "state_words": [
+                1124075776,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action"
+              ],
+              "depth": 5,
+              "actions": [
+                [
+                  "Press",
+                  "Triggers the action",
+                  ""
+                ],
+                [
+                  "Set Focus",
+                  "Sets the focus",
+                  ""
+                ]
+              ]
+            },
+            {
+              "name": "Duplicate",
+              "role": "push button",
+              "state_words": [
+                1124075776,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action"
+              ],
+              "depth": 5,
+              "actions": [
+                [
+                  "Press",
+                  "Triggers the action",
+                  ""
+                ],
+                [
+                  "Set Focus",
+                  "Sets the focus",
+                  ""
+                ]
+              ]
+            },
+            {
+              "name": "Rename",
+              "role": "push button",
+              "state_words": [
+                1124075776,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action"
+              ],
+              "depth": 5,
+              "actions": [
+                [
+                  "Press",
+                  "Triggers the action",
+                  ""
+                ],
+                [
+                  "Set Focus",
+                  "Sets the focus",
+                  ""
+                ]
+              ]
+            },
+            {
+              "name": "Parent",
+              "role": "push button",
+              "state_words": [
+                1124075776,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action"
+              ],
+              "depth": 5,
+              "actions": [
+                [
+                  "Press",
+                  "Triggers the action",
+                  ""
+                ],
+                [
+                  "Set Focus",
+                  "Sets the focus",
+                  ""
+                ]
+              ]
+            },
+            {
+              "name": "Delete",
+              "role": "push button",
+              "state_words": [
+                1124075776,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action"
+              ],
+              "depth": 5,
+              "actions": [
+                [
+                  "Press",
+                  "Triggers the action",
+                  ""
+                ],
+                [
+                  "Set Focus",
+                  "Sets the focus",
+                  ""
+                ]
+              ]
+            },
+            {
+              "name": "Instance values \u00b7 Primary: Scale probe [4294967296]\nSelected full IDs: 4294967296",
+              "role": "label",
+              "state_words": [
+                1124073728,
+                2048
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action"
+              ],
+              "depth": 5,
+              "actions": []
+            },
+            {
+              "name": "Instance component or field filter",
+              "role": "text",
+              "state_words": [
+                1124075904,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action",
+                "org.a11y.atspi.Text",
+                "org.a11y.atspi.EditableText"
+              ],
+              "depth": 5,
+              "actions": [
+                [
+                  "Set Focus",
+                  "Sets the focus",
+                  ""
+                ]
+              ]
+            },
+            {
+              "name": "Appearance",
+              "role": "combo box",
+              "state_words": [
+                1124076288,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action"
+              ],
+              "depth": 5,
+              "actions": [
+                [
+                  "Show Menu",
+                  "Open the combo box selection popup",
+                  ""
+                ],
+                [
+                  "Press",
+                  "Open the combo box selection popup",
+                  ""
+                ]
+              ]
+            },
+            {
+              "name": "Add component",
+              "role": "push button",
+              "state_words": [
+                1107298304,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action"
+              ],
+              "depth": 5,
+              "actions": []
+            },
+            {
+              "name": "Remove component",
+              "role": "push button",
+              "state_words": [
+                1124075776,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action"
+              ],
+              "depth": 5,
+              "actions": [
+                [
+                  "Press",
+                  "Triggers the action",
+                  ""
+                ],
+                [
+                  "Set Focus",
+                  "Sets the focus",
+                  ""
+                ]
+              ]
+            },
+            {
+              "name": "Open type in Components",
+              "role": "push button",
+              "state_words": [
+                1124075776,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action"
+              ],
+              "depth": 5,
+              "actions": [
+                [
+                  "Press",
+                  "Triggers the action",
+                  ""
+                ],
+                [
+                  "Set Focus",
+                  "Sets the focus",
+                  ""
+                ]
+              ]
+            },
+            {
+              "name": "Reset component",
+              "role": "push button",
+              "state_words": [
+                1124075776,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action"
+              ],
+              "depth": 5,
+              "actions": [
+                [
+                  "Press",
+                  "Triggers the action",
+                  ""
+                ],
+                [
+                  "Set Focus",
+                  "Sets the focus",
+                  ""
+                ]
+              ]
+            },
+            {
+              "name": "Copy component data",
+              "role": "push button",
+              "state_words": [
+                1124075776,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action"
+              ],
+              "depth": 5,
+              "actions": [
+                [
+                  "Press",
+                  "Triggers the action",
+                  ""
+                ],
+                [
+                  "Set Focus",
+                  "Sets the focus",
+                  ""
+                ]
+              ]
+            },
+            {
+              "name": "Paste component data\u2026",
+              "role": "push button",
+              "state_words": [
+                1124075776,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action"
+              ],
+              "depth": 5,
+              "actions": [
+                [
+                  "Press",
+                  "Triggers the action",
+                  ""
+                ],
+                [
+                  "Set Focus",
+                  "Sets the focus",
+                  ""
+                ]
+              ]
+            },
+            {
+              "name": "Configure Brain\u2026",
+              "role": "push button",
+              "state_words": [
+                1107298304,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action"
+              ],
+              "depth": 5,
+              "actions": []
+            },
+            {
+              "name": "View component source",
+              "role": "push button",
+              "state_words": [
+                1124075776,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action"
+              ],
+              "depth": 5,
+              "actions": [
+                [
+                  "Press",
+                  "Triggers the action",
+                  ""
+                ],
+                [
+                  "Set Focus",
+                  "Sets the focus",
+                  ""
+                ]
+              ]
+            },
+            {
+              "name": "Python package: simworld.components\n/home/caspa/projects/personal/organism_experiment/simworld/components.py",
+              "role": "label",
+              "state_words": [
+                1124073728,
+                2048
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action"
+              ],
+              "depth": 5,
+              "actions": []
+            },
+            {
+              "name": "Reset uses registered defaults. ",
+              "role": "label",
+              "state_words": [
+                1124073728,
+                2048
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action"
+              ],
+              "depth": 5,
+              "actions": []
+            },
+            {
+              "name": "",
+              "role": "label",
+              "state_words": [
+                16777472,
+                2048
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action"
+              ],
+              "depth": 5,
+              "actions": []
+            },
+            {
+              "name": "",
+              "role": "table",
+              "state_words": [
+                2164263168,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action",
+                "org.a11y.atspi.Selection",
+                "org.a11y.atspi.Table"
+              ],
+              "depth": 5,
+              "actions": [
+                [
+                  "Set Focus",
+                  "Sets the focus",
+                  ""
+                ]
+              ]
+            },
+            {
+              "name": "",
+              "role": "splitter",
+              "state_words": [
+                1124073728,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action"
+              ],
+              "depth": 5,
+              "actions": []
+            },
+            {
+              "name": "",
+              "role": "panel",
+              "state_words": [
+                1124073728,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection"
+              ],
+              "depth": 6
+            },
+            {
+              "name": "Shared field",
+              "role": "column header",
+              "state_words": [
+                16777472,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component"
+              ],
+              "depth": 6
+            },
+            {
+              "name": "Selection value",
+              "role": "column header",
+              "state_words": [
+                16777472,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component"
+              ],
+              "depth": 6
+            },
+            {
+              "name": "Edit selection",
+              "role": "column header",
+              "state_words": [
+                16777472,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component"
+              ],
+              "depth": 6
+            },
+            {
+              "name": "",
+              "role": "filler",
+              "state_words": [
+                1124075776,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action"
+              ],
+              "depth": 6,
+              "actions": [
+                [
+                  "Set Focus",
+                  "Sets the focus",
+                  ""
+                ]
+              ]
+            },
+            {
+              "name": "",
+              "role": "filler",
+              "state_words": [
+                1124073728,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action"
+              ],
+              "depth": 6,
+              "actions": []
+            },
+            {
+              "name": "",
+              "role": "grip",
+              "state_words": [
+                16777472,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action"
+              ],
+              "depth": 6,
+              "actions": []
+            },
+            {
+              "name": "",
+              "role": "grip",
+              "state_words": [
+                1124073728,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action"
+              ],
+              "depth": 6,
+              "actions": []
+            },
+            {
+              "name": "",
+              "role": "filler",
+              "state_words": [
+                1124073728,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action"
+              ],
+              "depth": 7,
+              "actions": []
+            },
+            {
+              "name": "",
+              "role": "filler",
+              "state_words": [
+                1124073728,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action"
+              ],
+              "depth": 7,
+              "actions": []
+            },
+            {
+              "name": "Entity name or full ID filter",
+              "role": "text",
+              "state_words": [
+                1124075904,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action",
+                "org.a11y.atspi.Text",
+                "org.a11y.atspi.EditableText"
+              ],
+              "depth": 7,
+              "actions": [
+                [
+                  "Set Focus",
+                  "Sets the focus",
+                  ""
+                ]
+              ]
+            },
+            {
+              "name": "Required entity components",
+              "role": "text",
+              "state_words": [
+                1124075904,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action",
+                "org.a11y.atspi.Text",
+                "org.a11y.atspi.EditableText"
+              ],
+              "depth": 7,
+              "actions": [
+                [
+                  "Set Focus",
+                  "Sets the focus",
+                  ""
+                ]
+              ]
+            },
+            {
+              "name": "Expand all",
+              "role": "push button",
+              "state_words": [
+                1124075776,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action"
+              ],
+              "depth": 7,
+              "actions": [
+                [
+                  "Press",
+                  "Triggers the action",
+                  ""
+                ],
+                [
+                  "Set Focus",
+                  "Sets the focus",
+                  ""
+                ]
+              ]
+            },
+            {
+              "name": "Collapse all",
+              "role": "push button",
+              "state_words": [
+                1124075776,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action"
+              ],
+              "depth": 7,
+              "actions": [
+                [
+                  "Press",
+                  "Triggers the action",
+                  ""
+                ],
+                [
+                  "Set Focus",
+                  "Sets the focus",
+                  ""
+                ]
+              ]
+            },
+            {
+              "name": "Entity hierarchy",
+              "role": "tree",
+              "state_words": [
+                3271559424,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action",
+                "org.a11y.atspi.Selection",
+                "org.a11y.atspi.Table"
+              ],
+              "depth": 7,
+              "actions": [
+                [
+                  "Set Focus",
+                  "Sets the focus",
+                  ""
+                ]
+              ]
+            },
+            {
+              "name": "",
+              "role": "filler",
+              "state_words": [
+                1124073728,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action"
+              ],
+              "depth": 7,
+              "actions": []
+            },
+            {
+              "name": "Hierarchy row range",
+              "role": "scroll bar",
+              "state_words": [
+                16793856,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action",
+                "org.a11y.atspi.Value"
+              ],
+              "depth": 7,
+              "actions": [
+                [
+                  "Increase",
+                  "Increase the value",
+                  ""
+                ],
+                [
+                  "Decrease",
+                  "Decrease the value",
+                  ""
+                ]
+              ]
+            },
+            {
+              "name": "Showing rows 1\u20131 of 1. Scroll within this range; use Earlier/Later or First row to browse the complete result.",
+              "role": "label",
+              "state_words": [
+                1124073728,
+                2048
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action"
+              ],
+              "depth": 7,
+              "actions": []
+            },
+            {
+              "name": "Hierarchy results",
+              "role": "label",
+              "state_words": [
+                1124073728,
+                2048
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action"
+              ],
+              "depth": 7,
+              "actions": []
+            },
+            {
+              "name": "",
+              "role": "filler",
+              "state_words": [
+                1124073728,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action"
+              ],
+              "depth": 8,
+              "actions": []
+            },
+            {
+              "name": "",
+              "role": "scroll bar",
+              "state_words": [
+                1660944640,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action",
+                "org.a11y.atspi.Value"
+              ],
+              "depth": 8,
+              "actions": [
+                [
+                  "Increase",
+                  "Increase the value",
+                  ""
+                ],
+                [
+                  "Decrease",
+                  "Decrease the value",
+                  ""
+                ]
+              ]
+            },
+            {
+              "name": "Entity",
+              "role": "column header",
+              "state_words": [
+                1124073728,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component"
+              ],
+              "depth": 8
+            },
+            {
+              "name": "Full ID",
+              "role": "column header",
+              "state_words": [
+                1124073728,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component"
+              ],
+              "depth": 8
+            },
+            {
+              "name": "Branch",
+              "role": "column header",
+              "state_words": [
+                1124073728,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component"
+              ],
+              "depth": 8
+            },
+            {
+              "name": "Filter",
+              "role": "column header",
+              "state_words": [
+                1124073728,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection"
+              ],
+              "depth": 8
+            },
+            {
+              "name": "Scale probe",
+              "role": "tree item",
+              "state_words": [
+                1405098240,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action",
+                "org.a11y.atspi.TableCell"
+              ],
+              "depth": 8,
+              "actions": [
+                [
+                  "Toggle",
+                  "Toggles the state",
+                  ""
+                ]
+              ]
+            },
+            {
+              "name": "4294967296",
+              "role": "tree item",
+              "state_words": [
+                1405094144,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action",
+                "org.a11y.atspi.TableCell"
+              ],
+              "depth": 8,
+              "actions": [
+                [
+                  "Toggle",
+                  "Toggles the state",
+                  ""
+                ]
+              ]
+            },
+            {
+              "name": "\u2014",
+              "role": "tree item",
+              "state_words": [
+                1405094144,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action",
+                "org.a11y.atspi.TableCell"
+              ],
+              "depth": 8,
+              "actions": [
+                [
+                  "Toggle",
+                  "Toggles the state",
+                  ""
+                ]
+              ]
+            },
+            {
+              "name": "",
+              "role": "tree item",
+              "state_words": [
+                297797888,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action",
+                "org.a11y.atspi.TableCell"
+              ],
+              "depth": 8,
+              "actions": [
+                [
+                  "Toggle",
+                  "Toggles the state",
+                  ""
+                ]
+              ]
+            },
+            {
+              "name": "Earlier rows",
+              "role": "push button",
+              "state_words": [
+                1107298304,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action"
+              ],
+              "depth": 8,
+              "actions": []
+            },
+            {
+              "name": "Later rows",
+              "role": "push button",
+              "state_words": [
+                1107298304,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action"
+              ],
+              "depth": 8,
+              "actions": []
+            },
+            {
+              "name": "First row",
+              "role": "label",
+              "state_words": [
+                1124073728,
+                2048
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action"
+              ],
+              "depth": 8,
+              "actions": []
+            },
+            {
+              "name": "First hierarchy row",
+              "role": "spin box",
+              "state_words": [
+                1124075904,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action",
+                "org.a11y.atspi.Text",
+                "org.a11y.atspi.EditableText",
+                "org.a11y.atspi.Value"
+              ],
+              "depth": 8,
+              "actions": [
+                [
+                  "Set Focus",
+                  "Sets the focus",
+                  ""
+                ],
+                [
+                  "Increase",
+                  "Increase the value",
+                  ""
+                ],
+                [
+                  "Decrease",
+                  "Decrease the value",
+                  ""
+                ]
+              ]
+            },
+            {
+              "name": "Reveal primary",
+              "role": "push button",
+              "state_words": [
+                1124075776,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action"
+              ],
+              "depth": 8,
+              "actions": [
+                [
+                  "Press",
+                  "Triggers the action",
+                  ""
+                ],
+                [
+                  "Set Focus",
+                  "Sets the focus",
+                  ""
+                ]
+              ]
+            },
+            {
+              "name": "Position \u2014 instance values",
+              "role": "label",
+              "state_words": [
+                1124073728,
+                2048
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action"
+              ],
+              "depth": 9,
+              "actions": []
+            },
+            {
+              "name": "",
+              "role": "filler",
+              "state_words": [
+                1124073728,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action"
+              ],
+              "depth": 9,
+              "actions": []
+            },
+            {
+              "name": "",
+              "role": "filler",
+              "state_words": [
+                1124073728,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action"
+              ],
+              "depth": 9,
+              "actions": []
+            },
+            {
+              "name": "Appearance \u2014 instance values",
+              "role": "label",
+              "state_words": [
+                1124073728,
+                2048
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action"
+              ],
+              "depth": 9,
+              "actions": []
+            },
+            {
+              "name": "",
+              "role": "filler",
+              "state_words": [
+                1124073728,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action"
+              ],
+              "depth": 9,
+              "actions": []
+            },
+            {
+              "name": "",
+              "role": "filler",
+              "state_words": [
+                1124073728,
+                0
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action"
+              ],
+              "depth": 9,
+              "actions": []
+            },
+            {
+              "name": "Position.x",
+              "role": "label",
+              "state_words": [
+                1124073728,
+                2048
+              ],
+              "interfaces": [
+                "org.a11y.atspi.Accessible",
+                "org.a11y.atspi.Collection",
+                "org.a11y.atspi.Component",
+                "org.a11y.atspi.Action"
+              ],
+              "depth": 10,
+              "actions": []
+            }
+          ],
+          "action_query_errors": [],
+          "screen_reader_acceptance": "NOT RUN"
+        },
+        "large_font_presentation_api": {
+          "method": "AppearancePreferences.apply('high_contrast', 22)",
+          "focus_retained": true,
+          "accessible_field": {
+            "role": "EditableText",
+            "role_id": 42,
+            "name": "Position.x",
+            "description": "Enter applies this field. Escape discards this field draft. Tab moves without applying.",
+            "value": "2",
+            "rect": [
+              545,
+              563,
+              899,
+              42
+            ],
+            "child_count": 0,
+            "state": {
+              "disabled": false,
+              "focusable": true,
+              "focused": true,
+              "editable": true,
+              "readOnly": false,
+              "selected": false,
+              "expanded": false,
+              "collapsed": false
+            },
+            "actions": [
+              "Set Focus"
+            ],
+            "action_key_bindings": {
+              "Set Focus": []
+            }
+          },
+          "font_points": 22,
+          "widget_font_points": {
+            "input": 22,
+            "field_label": 22,
+            "styled_error": 22,
+            "styled_header": 22
+          },
+          "focus_viewports": [
+            {
+              "scroll_area": "ValueForm",
+              "center": [
+                604,
+                69
+              ],
+              "viewport": [
+                1338,
+                329
+              ],
+              "center_visible": true
+            },
+            {
+              "scroll_area": "entities_content",
+              "center": [
+                614,
+                417
+              ],
+              "viewport": [
+                806,
+                440
+              ],
+              "center_visible": true
+            }
+          ],
+          "world_unchanged": true
+        },
+        "invariants": {
+          "fingerprint_order_rng_history_dirty_selection_unchanged": true,
+          "world_tick": 0,
+          "mode": "edit",
+          "shared_controllers": 1,
+          "simulation_timers": 1,
+          "active_app_qtimers": 0,
+          "controller_advance_calls": 0,
+          "constructed_roles": [
+            "Simulation",
+            "Entities"
+          ]
+        },
+        "check_count": 7,
+        "image_count": 4
+      }
+    },
+    {
+      "path": "out/editor-v2/release097-native/test_native_supplemental_paint0/result.json",
+      "sha256": "6956841e6c83a41457c8aba0927e1b07da8f5fe6e9427344faf6fbc1c644c4cb",
+      "report": {
+        "result": "PASS",
+        "checks": {
+          "physical_brush_hover_visible_ghost_state_rng_history_neutral": "PASS",
+          "physical_eyedropper_reads_value_without_layer_history_or_rng_change": "PASS",
+          "physical_rectangle_preview_one_entry_exact_undo_redo": "PASS",
+          "physical_rectangle_escape_preserves_data_rng_history_and_redo": "PASS",
+          "physical_long_line_connected_preview_one_entry_exact_undo_redo": "PASS",
+          "physical_focus_change_cancels_shape_without_history_entry": "PASS",
+          "physical_window_resize_cancels_shape_without_data_or_history_change": "PASS"
+        },
+        "images": {
+          "brush-footprint.png": "ee774b1550d9b3ec2aea56ba12b796dd374a3463c4aac7f52410008a54ff3680",
+          "sampled-value.png": "3efd204e9d149ed18f3983a3a2fbaafa1b4f4d95753313548480c0d5f85d5feb",
+          "rectangle-preview.png": "999864d32da88cf9638e6f781f05c8380e0759f78b79d82f0fc35629399976ce",
+          "line-preview.png": "7f0746ce24f3f4c93a57a75562a609d33eabd0ebfd1a312b576f2233c533326e",
+          "authoring-final.png": "04c209b41e12b3529592a33ae1ae8bb58d1e2e97a30535b1870563b770526c1e",
+          "final-window.png": "04c209b41e12b3529592a33ae1ae8bb58d1e2e97a30535b1870563b770526c1e"
+        },
+        "Qt": "6.12.1",
+        "scope": "Supplemental EV2-049\u2013053; EV2-063 acceptance gate not claimed",
+        "input": "xdotool native X11 keyboard, pointer, focus and window resize; QTest waits only",
+        "physical_dual_monitor": "NOT RUN",
+        "mixed_dpi": "NOT RUN",
+        "other_operating_systems": "NOT RUN",
+        "platform": "xcb",
+        "screens": [
+          {
+            "width": 1800,
+            "height": 1000,
+            "DPR": 1.0
+          }
+        ],
+        "baseline_layer_sha256": "2cfa394d736a9e53ee678fc78f7bd01c6cb9703b591aba8328ce800ea2545eb9",
+        "final_layer_sha256": "2cfa394d736a9e53ee678fc78f7bd01c6cb9703b591aba8328ce800ea2545eb9"
+      }
+    },
+    {
+      "path": "out/editor-v2/release097-native/test_native_system_authoring_a0/result.json",
+      "sha256": "149a286f15017db8130397f6add6d1c9ee6ff25025d0e3f9d4552b7f818fd654",
+      "report": {
+        "result": "PASS",
+        "checks": {
+          "physical_template_cancel_name_conflict_create_file_only_no_registration": "PASS",
+          "physical_syntax_check_and_failed_valid_source_save_never_execute_or_dirty_scene": "PASS",
+          "physical_created_buffer_hide_reopen_retention_and_local_ctrl_s_source_only": "PASS",
+          "physical_external_change_cancel_and_use_reviewed_disk_no_execution": "PASS",
+          "physical_external_overwrite_and_stale_review_digest_rejection_preserve_text_file_world": "PASS",
+          "physical_first_activation_cancel_stale_digest_guard_and_explicit_saved_code_load": "PASS",
+          "physical_stage_frequency_apply_validation_cross_window_exact_undo_redo": "PASS",
+          "physical_step_observes_actual_run_frequency_skip_profile_reset_and_exact_stop_retention": "PASS",
+          "physical_system_and_module_disabled_actual_gates_restore_and_exact_undo": "PASS",
+          "physical_runtime_activation_failure_preserves_registrations_history_world_and_applied_hash": "PASS",
+          "physical_incompatible_source_schedule_override_activation_rejects_without_partial_changes": "PASS",
+          "physical_pending_save_and_reload_and_reload_saved_disk_keep_source_versions_distinct": "PASS",
+          "physical_class_replacement_history_boundary_retains_visible_field_system_conflicts_keep_discard": "PASS",
+          "physical_scene_save_all_and_reopen_persist_schedule_execute_saved_code_keep_old_buffer_readonly": "PASS"
+        },
+        "images": {
+          "template-before-cancel.png": "e8d7a2a1bc99f5b16579589f92e85245a020dd2d09d89a81c5815ec8503daf51",
+          "source-syntax-failure.png": "b11c57dc6cecea1f1af5a5482dbbabe5136933f986c84b5489673901f41a86f2",
+          "source-valid-saved-unapplied.png": "ee947b16fde259ca225af11874291fc6af165e2f90427b7a9e794dee0fd9ffa4",
+          "external-review-cancel-3.png": "6457ab7c21c5fe14f0d40700cee77b54309253a6011b80ca86361108c68f1491",
+          "external-review-reload-4.png": "6457ab7c21c5fe14f0d40700cee77b54309253a6011b80ca86361108c68f1491",
+          "external-review-overwrite-5.png": "960e7cb884960b6b62bbe84da2ecc5ecbdc2432b7309fca017059cac55293e15",
+          "external-review-overwrite-6.png": "459dd8d270a1e36c1f895e9e55bafb217aacbb5df681fd9d14c4eebfa5dd7c13",
+          "source-stale-external-review-rejected.png": "1af1b1aebbf62f1ac0fb0fefab81f4423278b227a95384ec5d937e88ae752e8c",
+          "external-review-overwrite-8.png": "293e5c45e40999fc4a97c5f902e17b576d1fb21dca3edde6c44cb94897667df2",
+          "activation-stale-reviewed-file-rejected.png": "c4dab6162ccb64c1eceaeb889884bf9a736ef9408cd87f4af4da60150d1eb33c",
+          "first-explicit-activation.png": "b86b8a1f433790d8780d9702a70e649eabffc7e7bf8aac2727ad0aa2a3d50e86",
+          "external-review-reload-11.png": "1da5e460ad9cbd2fc595f39da336ff61a184c9954c7d2b987fa11ff830311c64",
+          "schedule-stage-frequency-and-eligibility.png": "ff40e2c1f59cf8410707de13b1ad9a22ac70d5cdd1219c09be6752bd6356b52b",
+          "actual-run-frequency-skip-profiler-paused.png": "6b7c7b0c2f3a6a38b53587cfe0ffd54f189d9308f9f1876965ce5268df3b8b03",
+          "activation-runtime-failure-retained-live-code.png": "f7d6ca21facba218b459fefaeaede3f59a32bf34d3d3628e601c17ec10048fcc",
+          "activation-source-baseline-override-conflict.png": "cf55a232ec2d87de551c99036e23d8d4e8b920e26543511de616dfe054236e30",
+          "activation-reviewed-disk-retains-unsaved-buffer.png": "de16d254e15969fea5cca2ee3f379d58ce9d57ffe07d3b77f4d5a74cfae29a5b",
+          "reload-class-replacement-visible-conflicts.png": "1fc7aefefc020aeab3cce408a444d303054c59690a3f58ab3e306f760c9811c3",
+          "scene-save-all-leaves-python-buffer-unsaved.png": "48c3db0bba4e226276019adee6d7b993f3976ef3cc8fc3b2fc3048a8ca6ed4f9",
+          "reopened-authored-schedule-and-actual-execution.png": "0763a222394a021fae479605aae572c31c8ff94ff7b2ca15ca01d622449e8b00",
+          "final-system-authoring.png": "0763a222394a021fae479605aae572c31c8ff94ff7b2ca15ca01d622449e8b00"
+        },
+        "Qt": "6.12.1",
+        "scope": "EV2-087 system authoring acceptance for EV2-078\u2013086; new groups only",
+        "input": "xdotool native X11 pointer, keyboard and focus; QTest waits only",
+        "fixture_setup": "Static project, native_fixture component/system, two entities, uint64 sentinel layer and seeded RNG; initial scene saved before claimed actions",
+        "external_source_changes": "Explicit fixture writes only simulate an external editor or race; all claimed authored template/source/schedule changes use native input",
+        "physical_dual_monitor": "NOT RUN",
+        "mixed_dpi": "NOT RUN",
+        "Wayland_Windows_macOS": "NOT RUN",
+        "platform": "xcb",
+        "screens": [
+          {
+            "width": 1800,
+            "height": 1000,
+            "DPR": 1.0
+          }
+        ],
+        "last_click": {
+          "target": "QToolButton",
+          "name": "",
+          "under": "QToolButton",
+          "point": [
+            311,
+            50
+          ]
+        },
+        "check_count": 14,
+        "image_count": 21,
+        "final_source_sha256": "404a9b03f9b21a39518d845c557a5399c56ce5067cc6291019dd01796efd7416"
+      }
+    },
+    {
+      "path": "out/editor-v2/release097-native/test_real_direct_authoring_pha0/result.json",
+      "sha256": "179029de097e2984d7adb507053ec2025504b8ca1347fc50508ce94b4be08421",
+      "report": {
+        "result": "PASS",
+        "checks": {
+          "physical_region_selection_neutral_fill_one_exact_undo_redo": "PASS",
+          "physical_region_escape_preserves_prior_selection_world_history_and_redo": "PASS",
+          "physical_point_box_and_shift_additive_selection_are_state_neutral": "PASS",
+          "physical_group_drag_detached_preview_shared_delta_one_exact_undo_redo": "PASS",
+          "physical_group_escape_preserves_world_rng_allocator_history_and_redo": "PASS",
+          "physical_group_focus_change_cancels_without_partial_edit": "PASS",
+          "physical_group_window_resize_cancels_without_partial_edit": "PASS",
+          "physical_group_capture_release_outside_commits_one_bounded_exact_edit": "PASS",
+          "physical_snap_on_off_primary_center_preserves_group_offsets": "PASS",
+          "physical_guided_marker_creator_cancel_and_confirm_exact_allocator_undo": "PASS",
+          "physical_advanced_component_choice_creates_one_valid_undoable_entity": "PASS",
+          "physical_prefab_hover_ghost_neutral_and_click_matches_one_exact_edit": "PASS",
+          "physical_prefab_count_spacing_snapped_batch_one_exact_allocator_rng_undo_redo": "PASS",
+          "physical_rejected_prefab_batch_allocates_nothing_and_preserves_redo": "PASS",
+          "physical_noise_repeat_seed_preview_neutral_controls_invalidate_apply_exact_undo_redo": "PASS",
+          "physical_blobs_repeat_seed_preview_neutral_controls_invalidate_apply_exact_undo_redo": "PASS",
+          "physical_generation_close_discards_candidate_without_history_or_rng_change": "PASS"
+        },
+        "images": {
+          "region-selection.png": "a5603bdc4eeaba55fa2a132da029d84e72409a04cba67ce9db606b7150db3ac0",
+          "box-additive-selection.png": "91968feb442eb23ab16d4ce9ee3b2c48b9cc53f8c2ebd84cd4322bd497807c15",
+          "group-translation-preview.png": "86a8ce50ad87447d4b1a8f445044ce703e6981ff30ec223f81bf8db95c4fc1f4",
+          "entity-creator-marker.png": "ed555b53214213840835b5602c8c99a071ddf83b4c32aa5c23395ad7a966514f",
+          "entity-creator-advanced.png": "dbbdcefd04578ba4de6007a212f922d3f4ee1fa680366d9aca9a1c08526737da",
+          "prefab-single-ghost.png": "c749aae6888ded4430a001435212d8dfe50e972c64829972e859929e2b853b63",
+          "prefab-batch-ghost.png": "9d35e319d55a02b30b923c2b67df62dee8ef29df09f9bf226a87bf3a2edb0fd1",
+          "generation-noise.png": "144a4a403222390f06b9d56bdc5d8b823605e8a83a1f5cdb5997e69ead820d94",
+          "generation-blobs.png": "8b81e7ccc98d303087fffa509f3b597b9c8a20ccf4491f2fe8c75f0cc8fd0f37",
+          "authoring-phase-final.png": "4684f8ae847c65b602bd93e2a96e43778675f4636dfb6e9edda6e972e9bd471c",
+          "final-window.png": "4684f8ae847c65b602bd93e2a96e43778675f4636dfb6e9edda6e972e9bd471c"
+        },
+        "Qt": "6.12.1",
+        "scope": "EV2-063 real gestures for EV2-054\u2013062 direct authoring",
+        "input": "xdotool native X11 pointer, keyboard, focus and window resize; QTest waits only",
+        "fixture_setup": "Static terrain/layer/prefab/entity definitions; seeded live RNG advanced before opening editor",
+        "physical_dual_monitor": "NOT RUN",
+        "mixed_dpi": "NOT RUN",
+        "Wayland_Windows_macOS": "NOT RUN",
+        "large_scene_latency": "NOT CERTIFIED",
+        "platform": "xcb",
+        "screens": [
+          {
+            "width": 1800,
+            "height": 1000,
+            "DPR": 1.0
+          }
+        ],
+        "last_click": {
+          "target": "QPushButton",
+          "under": "QPushButton",
+          "point": [
+            998,
+            752
+          ]
+        },
+        "final_data_sha256": "c5fca32ba66490adc25da6a56122d879309af8ff9fcdbc53e2f37bc87d8d2b2c",
+        "unrelated_uint64_sha256": "5c2253ec9b454790928c2d23e89bbd2e0e0c9a8b207ec7070c2304b4a2c61b49"
+      }
+    },
+    {
+      "path": "out/editor-v2/release097-native/test_real_five_window_desktop_0/result.json",
+      "sha256": "757efe1711553a8ff96371da10ab219c89615d815a97a9afb5aa507005d15baa",
+      "report": {
+        "result": "PASS",
+        "checks": {
+          "five_native_handles_independent_move_one_session": "PASS",
+          "physical_viewport_shared_full_id_selection": "PASS",
+          "physical_instance_edit_cross_window_undo": "PASS",
+          "physical_text_focus_guards_and_window_switch": "PASS",
+          "physical_capture_outside_release_escape_exact_undo": "PASS",
+          "physical_user_type_draft_apply": "PASS",
+          "physical_uncommitted_schema_cell_close_cancel": "PASS",
+          "physical_system_world_forms": "PASS",
+          "wm_auxiliary_close_reopen_same_document": "PASS",
+          "physical_terrain_palette_brush_paint_undo": "PASS",
+          "physical_modes_one_timer_restore_and_wm_close_cancel": "PASS",
+          "wm_each_editor_draft_cancel_before_hide": "PASS",
+          "wm_repeated_closes_one_decision_final_editor_lifetime": "PASS",
+          "failed_save_preserves_dirty_and_scene_reopen_system_overrides": "PASS",
+          "physical_brain_configuration_decision_undo_redo": "PASS",
+          "physical_repeated_step_stop_stateful_policy_rng_order": "PASS",
+          "physical_failed_save_preserves_authored_scene": "PASS",
+          "physical_interrupted_recovery_keep_dismiss_restore_shared_identity": "PASS"
+        },
+        "input": "xdotool X11 pointer/keyboard and WM_DELETE_WINDOW ClientMessage",
+        "Qt": "6.12.1",
+        "physical_dual_monitor": "NOT RUN",
+        "mixed_dpi": "NOT RUN",
+        "Wayland_Windows_macOS": "NOT RUN",
+        "platform": "xcb",
+        "screens": [
+          {
+            "geometry": [
+              0,
+              0,
+              1800,
+              1000
+            ],
+            "DPR": 1.0
+          }
+        ],
+        "handles": {
+          "Simulation": 2097159,
+          "Entities": 2097166,
+          "Components": 2097168,
+          "Systems": 2097170,
+          "World": 2097172
+        },
+        "last_click": {
+          "target": "QPushButton",
+          "under": "QPushButton",
+          "under_window": "Unsaved authored scene",
+          "point": [
+            530,
+            366
+          ],
+          "x11": "X=530\nY=366\nSCREEN=0\nWINDOW=2097263"
+        },
+        "last_toolbar": {
+          "name": "stop",
+          "enabled": true,
+          "point": [
+            311,
+            50
+          ]
+        },
+        "interrupted_writer": {
+          "exit_code": 73,
+          "boundary": "member.layers.npz",
+          "restored_version": 11
+        }
+      }
+    },
+    {
+      "path": "out/editor-v2/release097-native/test_real_project_workspace_wo0/result.json",
+      "sha256": "ec47234fbff9d2cbd1a6a63a02be3eda7ca1fd9e2818c7338c6a2485be61ab86",
+      "report": {
+        "result": "PASS",
+        "checks": {
+          "physical_project_folder_picker": "PASS",
+          "physical_world_wizard_preserves_project": "PASS",
+          "physical_save_as_picker_shared_five_window_identity": "PASS",
+          "physical_moved_project_reopen_without_original_path": "PASS",
+          "physical_plugin_execution_and_shared_mode_restore": "PASS",
+          "physical_reload_executes_moved_plugin_source": "PASS",
+          "physical_picker_replacement_cancel_preserves_raw_draft_and_document": "PASS",
+          "physical_scene_picker_cancel_preserves_document": "PASS"
+        },
+        "input": "xdotool X11 pointer and keyboard; actual unmodified QFileDialog",
+        "Qt": "6.12.1",
+        "fixture_setup": [
+          "ProjectManager.create(empty project folder)",
+          "write trusted project plugin",
+          "rename project directory",
+          "edit moved plugin source"
+        ],
+        "physical_dual_monitor": "NOT RUN",
+        "mixed_dpi": "NOT RUN",
+        "other_operating_systems": "NOT RUN",
+        "platform": "xcb",
+        "screens": [
+          {
+            "width": 1800,
+            "height": 1000,
+            "DPR": 1.0
+          }
+        ],
+        "last_modal": {
+          "class": "QFileDialog",
+          "title": "Open scene or world",
+          "step": 0
+        },
+        "pickers": [
+          {
+            "caption": "Open project folder containing project.json",
+            "path": "/home/caspa/projects/personal/organism_experiment/out/editor-v2/release097-native/test_real_project_workspace_wo0/original-project",
+            "mode": "Directory",
+            "filters": [
+              "All Files (*)"
+            ]
+          },
+          {
+            "caption": "Save authored scene as",
+            "path": "/home/caspa/projects/personal/organism_experiment/out/editor-v2/release097-native/test_real_project_workspace_wo0/original-project/scenes/workspace.scene.json",
+            "mode": "AnyFile",
+            "filters": [
+              "Scene (*.scene.json *.scene.json.gz)",
+              "JSON world (*.json *.json.gz)"
+            ]
+          },
+          {
+            "caption": "Open project folder containing project.json",
+            "path": "/home/caspa/projects/personal/organism_experiment/out/editor-v2/release097-native/test_real_project_workspace_wo0/moved-project",
+            "mode": "Directory",
+            "filters": [
+              "All Files (*)"
+            ]
+          },
+          {
+            "caption": "Open scene or world",
+            "path": "/home/caspa/projects/personal/organism_experiment/out/editor-v2/release097-native/test_real_project_workspace_wo0/moved-project/scenes/workspace.scene.json",
+            "mode": "ExistingFile",
+            "filters": [
+              "Scene/world (*.json *.json.gz)",
+              "All files (*)"
+            ]
+          }
+        ],
+        "identity_states": [
+          {
+            "scene": "/home/caspa/projects/personal/organism_experiment/out/editor-v2/release097-native/test_real_project_workspace_wo0/original-project/scenes/workspace.scene.json",
+            "project": "/home/caspa/projects/personal/organism_experiment/out/editor-v2/release097-native/test_real_project_workspace_wo0/original-project",
+            "mode": "edit",
+            "titles": {
+              "Simulation": "Simworld \u2014 Simulation \u2014 workspace - Native workspace \u2014 Edit",
+              "Entities": "Simworld \u2014 Entities \u2014 workspace - Native workspace \u2014 Edit",
+              "Components": "Simworld \u2014 Components \u2014 workspace - Native workspace \u2014 Edit",
+              "Systems": "Simworld \u2014 Systems \u2014 workspace - Native workspace \u2014 Edit",
+              "World": "Simworld \u2014 World \u2014 workspace - Native workspace \u2014 Edit"
+            }
+          },
+          {
+            "scene": "/home/caspa/projects/personal/organism_experiment/out/editor-v2/release097-native/test_real_project_workspace_wo0/moved-project/scenes/workspace.scene.json",
+            "project": "/home/caspa/projects/personal/organism_experiment/out/editor-v2/release097-native/test_real_project_workspace_wo0/moved-project",
+            "mode": "edit",
+            "titles": {
+              "Simulation": "Simworld \u2014 Simulation \u2014 workspace - Native workspace \u2014 Edit",
+              "Entities": "Simworld \u2014 Entities \u2014 workspace - Native workspace \u2014 Edit",
+              "Components": "Simworld \u2014 Components \u2014 workspace - Native workspace \u2014 Edit",
+              "Systems": "Simworld \u2014 Systems \u2014 workspace - Native workspace \u2014 Edit",
+              "World": "Simworld \u2014 World \u2014 workspace - Native workspace \u2014 Edit"
+            }
+          },
+          {
+            "scene": "/home/caspa/projects/personal/organism_experiment/out/editor-v2/release097-native/test_real_project_workspace_wo0/moved-project/scenes/workspace.scene.json",
+            "project": "/home/caspa/projects/personal/organism_experiment/out/editor-v2/release097-native/test_real_project_workspace_wo0/moved-project",
+            "mode": "paused",
+            "titles": {
+              "Simulation": "Simworld \u2014 Simulation \u2014 workspace - Native workspace \u2014 Paused preview",
+              "Entities": "Simworld \u2014 Entities \u2014 workspace - Native workspace \u2014 Paused preview",
+              "Components": "Simworld \u2014 Components \u2014 workspace - Native workspace \u2014 Paused preview",
+              "Systems": "Simworld \u2014 Systems \u2014 workspace - Native workspace \u2014 Paused preview",
+              "World": "Simworld \u2014 World \u2014 workspace - Native workspace \u2014 Paused preview"
+            }
+          },
+          {
+            "scene": "/home/caspa/projects/personal/organism_experiment/out/editor-v2/release097-native/test_real_project_workspace_wo0/moved-project/scenes/workspace.scene.json",
+            "project": "/home/caspa/projects/personal/organism_experiment/out/editor-v2/release097-native/test_real_project_workspace_wo0/moved-project",
+            "mode": "edit",
+            "titles": {
+              "Simulation": "Simworld \u2014 Simulation \u2014 workspace - Native workspace \u2014 Edit",
+              "Entities": "Simworld \u2014 Entities \u2014 workspace - Native workspace \u2014 Edit",
+              "Components": "Simworld \u2014 Components \u2014 workspace - Native workspace \u2014 Edit",
+              "Systems": "Simworld \u2014 Systems \u2014 workspace - Native workspace \u2014 Edit",
+              "World": "Simworld \u2014 World \u2014 workspace - Native workspace \u2014 Edit"
+            }
+          },
+          {
+            "scene": "/home/caspa/projects/personal/organism_experiment/out/editor-v2/release097-native/test_real_project_workspace_wo0/moved-project/scenes/workspace.scene.json",
+            "project": "/home/caspa/projects/personal/organism_experiment/out/editor-v2/release097-native/test_real_project_workspace_wo0/moved-project",
+            "mode": "edit",
+            "titles": {
+              "Simulation": "Simworld \u2014 Simulation \u2014 workspace* - Native workspace \u2014 Edit",
+              "Entities": "Simworld \u2014 Entities \u2014 workspace* - Native workspace \u2014 Edit",
+              "Components": "Simworld \u2014 Components \u2014 workspace* - Native workspace \u2014 Edit",
+              "Systems": "Simworld \u2014 Systems \u2014 workspace* - Native workspace \u2014 Edit",
+              "World": "Simworld \u2014 World \u2014 workspace* - Native workspace \u2014 Edit"
+            }
+          },
+          {
+            "scene": "/home/caspa/projects/personal/organism_experiment/out/editor-v2/release097-native/test_real_project_workspace_wo0/moved-project/scenes/workspace.scene.json",
+            "project": "/home/caspa/projects/personal/organism_experiment/out/editor-v2/release097-native/test_real_project_workspace_wo0/moved-project",
+            "mode": "edit",
+            "titles": {
+              "Simulation": "Simworld \u2014 Simulation \u2014 workspace* - Native workspace \u2014 Edit",
+              "Entities": "Simworld \u2014 Entities \u2014 workspace* - Native workspace \u2014 Edit",
+              "Components": "Simworld \u2014 Components \u2014 workspace* - Native workspace \u2014 Edit",
+              "Systems": "Simworld \u2014 Systems \u2014 workspace* - Native workspace \u2014 Edit",
+              "World": "Simworld \u2014 World \u2014 workspace* - Native workspace \u2014 Edit"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "images": {
+    "out/editor-v2/release097-native/test_native_inspector_batch_wo0/structured-rule-conditions.png": "da822031968e84f59eaea7ab84a4b8aee4c22c84906bdc5e23bdea7257995dda",
+    "out/editor-v2/release097-native/test_native_inspector_batch_wo0/typed-brain-random_walk.png": "d9acadfe04669d04bc1a69883e9bf73bfa9875419d3bcedaad3a9edfc8b9e6d8",
+    "out/editor-v2/release097-native/test_native_inspector_batch_wo0/rule-parent-draft-before-apply.png": "068ae170000dbf270f2e927cbea381e19ed9801847d5830fa9430b57676c4a71",
+    "out/editor-v2/release097-native/test_native_inspector_batch_wo0/typed-brain-seek_field.png": "14ef1c8c971172df17d021039db52264981d2ea4e529d2d51cbc61515bb1d820",
+    "out/editor-v2/release097-native/test_native_inspector_batch_wo0/component-paste-review.png": "a6f3b22c05e132d8ec63ad411bc840d30bfd72084de88f08ddb9730434361ea2",
+    "out/editor-v2/release097-native/test_native_inspector_batch_wo0/rule-unsupported-advanced.png": "c55d053cb3909dd79b971a4211128cdfc833abc7ee913d5ba2750bd106c45e34",
+    "out/editor-v2/release097-native/test_native_inspector_batch_wo0/typed-brain-go_to.png": "d7d3e1f9b339d357f7e5026b7556ef24e79a91f4c886672e174364f28fb4a5d1",
+    "out/editor-v2/release097-native/test_native_inspector_batch_wo0/full-width-reference-choice.png": "af0356d3fe028444af10e2249e10a40b4b9cd6290091b81aaa023d723435d80e",
+    "out/editor-v2/release097-native/test_native_inspector_batch_wo0/final-inspector.png": "50120c1c04808b298f3087ab3a827a7d26342cd69bb137e43db8cd4c5fed2ca0",
+    "out/editor-v2/release097-native/test_native_inspector_batch_wo0/multi-field-edit.png": "07571e68cde008363ce87d454fee1625005bb442074f09e859cfd9e54059f2b1",
+    "out/editor-v2/release097-native/test_native_inspector_batch_wo0/instance-inline-validation.png": "ad0b8aa9e0be0699d536f82cec9963f6db017d58ee510cea983c097bf3c8aa4d",
+    "out/editor-v2/release097-native/test_native_inspector_phase_ac0/structured-rule-conditions.png": "da822031968e84f59eaea7ab84a4b8aee4c22c84906bdc5e23bdea7257995dda",
+    "out/editor-v2/release097-native/test_native_inspector_phase_ac0/ordinary-mode.png": "cb46eed618c715ab25db3662b539d9924707580e87962243d8d2cbf5ff3f31a2",
+    "out/editor-v2/release097-native/test_native_inspector_phase_ac0/migration-preview-cancel.png": "d5f1cf1ab3efef0bef2ba7ba18f5745dff20352598554c47ba51fb12930e5bf2",
+    "out/editor-v2/release097-native/test_native_inspector_phase_ac0/typed-brain-random_walk.png": "d9acadfe04669d04bc1a69883e9bf73bfa9875419d3bcedaad3a9edfc8b9e6d8",
+    "out/editor-v2/release097-native/test_native_inspector_phase_ac0/migration-delete-review.png": "de942752e451356611c092e87883c6b94c024e4b0cb92a5a5bb6ad641e434d1d",
+    "out/editor-v2/release097-native/test_native_inspector_phase_ac0/ordinary-count.png": "bccd4016ecacc2ef568f306314266a2c605c5d448e41f1c05711f01b6a13c340",
+    "out/editor-v2/release097-native/test_native_inspector_phase_ac0/python-component-owned-source.png": "d474b2870556ce2996545a5fe0076a5be7a3afeb59f0efecc89dd087c455ec9c",
+    "out/editor-v2/release097-native/test_native_inspector_phase_ac0/schema-replacement-conflict.png": "ce6e2440fa1ce986848b70fae8069e928621bee95f522c930636c1b4efde994f",
+    "out/editor-v2/release097-native/test_native_inspector_phase_ac0/ordinary-tint.png": "d9f06797c1ea8fd434e3f7dd7cee36e006708913405aa6525a817299f82179ae",
+    "out/editor-v2/release097-native/test_native_inspector_phase_ac0/rule-actions-outer-draft.png": "b26f63eb5fa38fbef22e2bd20b2fa10e09d8c2b8abd8214b89d9944b17330606",
+    "out/editor-v2/release097-native/test_native_inspector_phase_ac0/rule-parent-draft-before-apply.png": "068ae170000dbf270f2e927cbea381e19ed9801847d5830fa9430b57676c4a71",
+    "out/editor-v2/release097-native/test_native_inspector_phase_ac0/typed-brain-seek_field.png": "14ef1c8c971172df17d021039db52264981d2ea4e529d2d51cbc61515bb1d820",
+    "out/editor-v2/release097-native/test_native_inspector_phase_ac0/ordinary-title.png": "3192f59b5283c45926e6db5da50e0db0c8bd1dd5551858ad9991a15a54b1e7e9",
+    "out/editor-v2/release097-native/test_native_inspector_phase_ac0/parent-cycle-rejection.png": "02e03ddc3251f234b1e188b464826652754064e445a983c37cce7a69a713d996",
+    "out/editor-v2/release097-native/test_native_inspector_phase_ac0/ordinary-active.png": "e3a6feb91e8df6e079f07dacfc5ae59468e9d20cf020e5bb6f75751c9be73c04",
+    "out/editor-v2/release097-native/test_native_inspector_phase_ac0/final-inspector-phase.png": "c1ca50a1856083f7fae9b842bef8a9bf178ad81d6af4ba9a4b4599ec1bb0f54f",
+    "out/editor-v2/release097-native/test_native_inspector_phase_ac0/project-prefab-migration-rejected.png": "3f086f5b53ee254989c203dfe3afe98ef1f7a905113a908af2faee226b519230",
+    "out/editor-v2/release097-native/test_native_inspector_phase_ac0/component-paste-review.png": "c8f77163ed74c65ed888e9691726015ca2bb41b695ab50fcb85265f7b25b9419",
+    "out/editor-v2/release097-native/test_native_inspector_phase_ac0/rule-unsupported-advanced.png": "c55d053cb3909dd79b971a4211128cdfc833abc7ee913d5ba2750bd106c45e34",
+    "out/editor-v2/release097-native/test_native_inspector_phase_ac0/typed-brain-go_to.png": "d7d3e1f9b339d357f7e5026b7556ef24e79a91f4c886672e174364f28fb4a5d1",
+    "out/editor-v2/release097-native/test_native_inspector_phase_ac0/failed-reload-retains-valid-drafts.png": "9bd314cf17d7b167ce9f8947035c27bf5d8bdd1c264412c2f7d930674a88edd7",
+    "out/editor-v2/release097-native/test_native_inspector_phase_ac0/full-width-reference-choice.png": "af0356d3fe028444af10e2249e10a40b4b9cd6290091b81aaa023d723435d80e",
+    "out/editor-v2/release097-native/test_native_inspector_phase_ac0/ordinary-vector.png": "c5bde5cf8b7637e97eee30e445978de386a463f91138347522b3948491972959",
+    "out/editor-v2/release097-native/test_native_inspector_phase_ac0/rule-actions-delegation-presets.png": "dea15e9977701f66958da37b7eab0a43f383f8c1a01c151827ff034a933b8ee0",
+    "out/editor-v2/release097-native/test_native_inspector_phase_ac0/multi-field-edit.png": "07571e68cde008363ce87d454fee1625005bb442074f09e859cfd9e54059f2b1",
+    "out/editor-v2/release097-native/test_native_inspector_phase_ac0/plugin-instance-and-system-conflicts.png": "dddc788e0ee21f4fb6f738bfd42049932a0faac133225d2eee853493a7c5f135",
+    "out/editor-v2/release097-native/test_native_inspector_phase_ac0/instance-inline-validation.png": "fb3c37ff78c235b8e913de608be713829716e53a7d2dda8c7f23c92b998c42a9",
+    "out/editor-v2/release097-native/test_native_scale_and_accessib0/evidence/pending-field.png": "90c1a451dfc0b7d2cec39b82ff117bf79772af0aeafb190d2c80bc7f02a95a7c",
+    "out/editor-v2/release097-native/test_native_scale_and_accessib0/evidence/entities-cancelled-default-font.png": "f38e07697679bdd515ec4cb79dd516025b8b70c8c0894a9571c6b38d0d476853",
+    "out/editor-v2/release097-native/test_native_scale_and_accessib0/evidence/simulation-final.png": "9af9457f9e01404847d0943d0ea0c82892fefc6cda329b41afcffe60cb9b9db2",
+    "out/editor-v2/release097-native/test_native_scale_and_accessib0/evidence/entities-final.png": "6226ca5dff0b74e29d4d528b1dc633ef63bb9293a35b2cf39a9fb32b1fceb894",
+    "out/editor-v2/release097-native/test_native_scale_and_accessib1/evidence/pending-field.png": "d5ab6e87676c30e3c0137b89e382a1a56afb6ebb41f44aecfee74c9e04a0f728",
+    "out/editor-v2/release097-native/test_native_scale_and_accessib1/evidence/entities-cancelled-default-font.png": "98b2a65571dd0bf961556ccb5af10a1f31e1ab2536a60a2396647b6161237823",
+    "out/editor-v2/release097-native/test_native_scale_and_accessib1/evidence/simulation-final.png": "918c870eb455aa12024bf622e75f3dec6045fed9d2c99fbe957fde81ece76f48",
+    "out/editor-v2/release097-native/test_native_scale_and_accessib1/evidence/entities-final.png": "60b27e2e7a7b93cd1cadbec420866efda10227058bd4e0f13a1eb0f0789cc45f",
+    "out/editor-v2/release097-native/test_native_supplemental_paint0/line-preview.png": "7f0746ce24f3f4c93a57a75562a609d33eabd0ebfd1a312b576f2233c533326e",
+    "out/editor-v2/release097-native/test_native_supplemental_paint0/sampled-value.png": "3efd204e9d149ed18f3983a3a2fbaafa1b4f4d95753313548480c0d5f85d5feb",
+    "out/editor-v2/release097-native/test_native_supplemental_paint0/authoring-final.png": "04c209b41e12b3529592a33ae1ae8bb58d1e2e97a30535b1870563b770526c1e",
+    "out/editor-v2/release097-native/test_native_supplemental_paint0/rectangle-preview.png": "999864d32da88cf9638e6f781f05c8380e0759f78b79d82f0fc35629399976ce",
+    "out/editor-v2/release097-native/test_native_supplemental_paint0/final-window.png": "04c209b41e12b3529592a33ae1ae8bb58d1e2e97a30535b1870563b770526c1e",
+    "out/editor-v2/release097-native/test_native_supplemental_paint0/brush-footprint.png": "ee774b1550d9b3ec2aea56ba12b796dd374a3463c4aac7f52410008a54ff3680",
+    "out/editor-v2/release097-native/test_native_system_authoring_a0/activation-runtime-failure-retained-live-code.png": "f7d6ca21facba218b459fefaeaede3f59a32bf34d3d3628e601c17ec10048fcc",
+    "out/editor-v2/release097-native/test_native_system_authoring_a0/external-review-overwrite-5.png": "960e7cb884960b6b62bbe84da2ecc5ecbdc2432b7309fca017059cac55293e15",
+    "out/editor-v2/release097-native/test_native_system_authoring_a0/external-review-overwrite-6.png": "459dd8d270a1e36c1f895e9e55bafb217aacbb5df681fd9d14c4eebfa5dd7c13",
+    "out/editor-v2/release097-native/test_native_system_authoring_a0/activation-stale-reviewed-file-rejected.png": "c4dab6162ccb64c1eceaeb889884bf9a736ef9408cd87f4af4da60150d1eb33c",
+    "out/editor-v2/release097-native/test_native_system_authoring_a0/source-stale-external-review-rejected.png": "1af1b1aebbf62f1ac0fb0fefab81f4423278b227a95384ec5d937e88ae752e8c",
+    "out/editor-v2/release097-native/test_native_system_authoring_a0/external-review-cancel-3.png": "6457ab7c21c5fe14f0d40700cee77b54309253a6011b80ca86361108c68f1491",
+    "out/editor-v2/release097-native/test_native_system_authoring_a0/source-syntax-failure.png": "b11c57dc6cecea1f1af5a5482dbbabe5136933f986c84b5489673901f41a86f2",
+    "out/editor-v2/release097-native/test_native_system_authoring_a0/reopened-authored-schedule-and-actual-execution.png": "0763a222394a021fae479605aae572c31c8ff94ff7b2ca15ca01d622449e8b00",
+    "out/editor-v2/release097-native/test_native_system_authoring_a0/external-review-overwrite-8.png": "293e5c45e40999fc4a97c5f902e17b576d1fb21dca3edde6c44cb94897667df2",
+    "out/editor-v2/release097-native/test_native_system_authoring_a0/activation-reviewed-disk-retains-unsaved-buffer.png": "de16d254e15969fea5cca2ee3f379d58ce9d57ffe07d3b77f4d5a74cfae29a5b",
+    "out/editor-v2/release097-native/test_native_system_authoring_a0/scene-save-all-leaves-python-buffer-unsaved.png": "48c3db0bba4e226276019adee6d7b993f3976ef3cc8fc3b2fc3048a8ca6ed4f9",
+    "out/editor-v2/release097-native/test_native_system_authoring_a0/external-review-reload-11.png": "1da5e460ad9cbd2fc595f39da336ff61a184c9954c7d2b987fa11ff830311c64",
+    "out/editor-v2/release097-native/test_native_system_authoring_a0/reload-class-replacement-visible-conflicts.png": "1fc7aefefc020aeab3cce408a444d303054c59690a3f58ab3e306f760c9811c3",
+    "out/editor-v2/release097-native/test_native_system_authoring_a0/activation-source-baseline-override-conflict.png": "cf55a232ec2d87de551c99036e23d8d4e8b920e26543511de616dfe054236e30",
+    "out/editor-v2/release097-native/test_native_system_authoring_a0/final-system-authoring.png": "0763a222394a021fae479605aae572c31c8ff94ff7b2ca15ca01d622449e8b00",
+    "out/editor-v2/release097-native/test_native_system_authoring_a0/schedule-stage-frequency-and-eligibility.png": "ff40e2c1f59cf8410707de13b1ad9a22ac70d5cdd1219c09be6752bd6356b52b",
+    "out/editor-v2/release097-native/test_native_system_authoring_a0/external-review-reload-4.png": "6457ab7c21c5fe14f0d40700cee77b54309253a6011b80ca86361108c68f1491",
+    "out/editor-v2/release097-native/test_native_system_authoring_a0/template-before-cancel.png": "e8d7a2a1bc99f5b16579589f92e85245a020dd2d09d89a81c5815ec8503daf51",
+    "out/editor-v2/release097-native/test_native_system_authoring_a0/source-valid-saved-unapplied.png": "ee947b16fde259ca225af11874291fc6af165e2f90427b7a9e794dee0fd9ffa4",
+    "out/editor-v2/release097-native/test_native_system_authoring_a0/actual-run-frequency-skip-profiler-paused.png": "6b7c7b0c2f3a6a38b53587cfe0ffd54f189d9308f9f1876965ce5268df3b8b03",
+    "out/editor-v2/release097-native/test_native_system_authoring_a0/first-explicit-activation.png": "b86b8a1f433790d8780d9702a70e649eabffc7e7bf8aac2727ad0aa2a3d50e86",
+    "out/editor-v2/release097-native/test_real_direct_authoring_pha0/region-selection.png": "a5603bdc4eeaba55fa2a132da029d84e72409a04cba67ce9db606b7150db3ac0",
+    "out/editor-v2/release097-native/test_real_direct_authoring_pha0/generation-noise.png": "144a4a403222390f06b9d56bdc5d8b823605e8a83a1f5cdb5997e69ead820d94",
+    "out/editor-v2/release097-native/test_real_direct_authoring_pha0/generation-blobs.png": "8b81e7ccc98d303087fffa509f3b597b9c8a20ccf4491f2fe8c75f0cc8fd0f37",
+    "out/editor-v2/release097-native/test_real_direct_authoring_pha0/authoring-phase-final.png": "4684f8ae847c65b602bd93e2a96e43778675f4636dfb6e9edda6e972e9bd471c",
+    "out/editor-v2/release097-native/test_real_direct_authoring_pha0/entity-creator-marker.png": "ed555b53214213840835b5602c8c99a071ddf83b4c32aa5c23395ad7a966514f",
+    "out/editor-v2/release097-native/test_real_direct_authoring_pha0/box-additive-selection.png": "91968feb442eb23ab16d4ce9ee3b2c48b9cc53f8c2ebd84cd4322bd497807c15",
+    "out/editor-v2/release097-native/test_real_direct_authoring_pha0/entity-creator-advanced.png": "dbbdcefd04578ba4de6007a212f922d3f4ee1fa680366d9aca9a1c08526737da",
+    "out/editor-v2/release097-native/test_real_direct_authoring_pha0/prefab-batch-ghost.png": "9d35e319d55a02b30b923c2b67df62dee8ef29df09f9bf226a87bf3a2edb0fd1",
+    "out/editor-v2/release097-native/test_real_direct_authoring_pha0/final-window.png": "4684f8ae847c65b602bd93e2a96e43778675f4636dfb6e9edda6e972e9bd471c",
+    "out/editor-v2/release097-native/test_real_direct_authoring_pha0/prefab-single-ghost.png": "c749aae6888ded4430a001435212d8dfe50e972c64829972e859929e2b853b63",
+    "out/editor-v2/release097-native/test_real_direct_authoring_pha0/group-translation-preview.png": "86a8ce50ad87447d4b1a8f445044ce703e6981ff30ec223f81bf8db95c4fc1f4",
+    "out/editor-v2/release097-native/test_real_five_window_desktop_0/entities.png": "b8b4c0dfe0c4600c3fe1d7928cf996695cc1fb5ca1da761fc8a7f6bfb84f7ce1",
+    "out/editor-v2/release097-native/test_real_five_window_desktop_0/systems.png": "31f88a748d5099cca3b9da087af19c4f9bae9cb5bd9aeebb630e936787094065",
+    "out/editor-v2/release097-native/test_real_five_window_desktop_0/recovery-restored.png": "197a2dacd466714442aaa159a29ffe668aeb67a0315838099d8e11045824183b",
+    "out/editor-v2/release097-native/test_real_five_window_desktop_0/components.png": "b8aea58426311431dd8cfd0e0c2e7a0f965e1a6d3906bf5f5e50adc9bf0b638b",
+    "out/editor-v2/release097-native/test_real_five_window_desktop_0/simulation.png": "197a2dacd466714442aaa159a29ffe668aeb67a0315838099d8e11045824183b",
+    "out/editor-v2/release097-native/test_real_five_window_desktop_0/world.png": "6d876f4c5b7888fc86bc24bf71a80c085df8ead10f6c48b084ac5342d7c4d5a0",
+    "out/editor-v2/release097-native/test_real_five_window_desktop_0/recovery-catalog.png": "0b127d6dafd667f20ac26e145a4f3ef75b5b376d120df8d75b515b5d4f2e5d7a",
+    "out/editor-v2/release097-native/test_real_project_workspace_wo0/entities.png": "ff69980831cd13fa38cb1fa9200e9e3df3ae1c79e56355cd9f4868c31080f886",
+    "out/editor-v2/release097-native/test_real_project_workspace_wo0/systems.png": "f78b6cfb5932095808b6ef07299c27b2704e37b8e97d0f18fdedcdb9fc25da28",
+    "out/editor-v2/release097-native/test_real_project_workspace_wo0/picker-2.png": "caca56303d2e44c19578a50580420ce99fa62156bdbfbe9735fbc7ba734c5707",
+    "out/editor-v2/release097-native/test_real_project_workspace_wo0/picker-4.png": "9215d1f9a3ecf8dfddd6495fe2f5ed0658c232f9cce9f78d9cfb941e2ed75d21",
+    "out/editor-v2/release097-native/test_real_project_workspace_wo0/components.png": "aca6ac43d152a81bd9d9648d27ee624b075e293184139890ca933f6cf8f51f00",
+    "out/editor-v2/release097-native/test_real_project_workspace_wo0/picker-1.png": "9c2fe770ff5f2c294d4375c8a888e6c4bd1de823d99ec701ad9d3e48b70d96f8",
+    "out/editor-v2/release097-native/test_real_project_workspace_wo0/simulation.png": "40113f4826f5bf0b7b949346f61d47faa8b41498c6058ea1b63a6cae912d40b3",
+    "out/editor-v2/release097-native/test_real_project_workspace_wo0/world.png": "e6ba3e503275afef5111c53f7b98df53399171562d352b73ec5ea4343922c8b3",
+    "out/editor-v2/release097-native/test_real_project_workspace_wo0/picker-3.png": "fcf60c6645a1c086f4df2bcb7603332d34cefb9e006cce4ec62ceffc0cd6bd0e"
+  },
+  "reviewed_images": [
+    {
+      "source": "out/editor-v2/release097-native/test_real_five_window_desktop_0/recovery-restored.png",
+      "retained": "docs/artifacts/editor-v2-release097-recovered-world.png",
+      "sha256": "197a2dacd466714442aaa159a29ffe668aeb67a0315838099d8e11045824183b",
+      "visually_reviewed": true
+    },
+    {
+      "source": "out/editor-v2/release097-native/test_real_project_workspace_wo0/systems.png",
+      "retained": "docs/artifacts/editor-v2-release097-systems.png",
+      "sha256": "f78b6cfb5932095808b6ef07299c27b2704e37b8e97d0f18fdedcdb9fc25da28",
+      "visually_reviewed": true
+    },
+    {
+      "source": "out/editor-v2/release097-native/test_native_inspector_phase_ac0/migration-delete-review.png",
+      "retained": "docs/artifacts/editor-v2-release097-type-deletion-review.png",
+      "sha256": "de942752e451356611c092e87883c6b94c024e4b0cb92a5a5bb6ad641e434d1d",
+      "visually_reviewed": true
+    },
+    {
+      "source": "out/editor-v2/release097-native/test_native_inspector_phase_ac0/schema-replacement-conflict.png",
+      "retained": "docs/artifacts/editor-v2-release097-schema-conflict.png",
+      "sha256": "ce6e2440fa1ce986848b70fae8069e928621bee95f522c930636c1b4efde994f",
+      "visually_reviewed": true
+    },
+    {
+      "source": "out/editor-v2/release097-native/test_native_system_authoring_a0/source-valid-saved-unapplied.png",
+      "retained": "docs/artifacts/editor-v2-release097-saved-source.png",
+      "sha256": "ee947b16fde259ca225af11874291fc6af165e2f90427b7a9e794dee0fd9ffa4",
+      "visually_reviewed": true
+    },
+    {
+      "source": "out/editor-v2/release097-native/test_native_scale_and_accessib1/evidence/entities-final.png",
+      "retained": "docs/artifacts/editor-v2-release097-large-font-scale150.png",
+      "sha256": "60b27e2e7a7b93cd1cadbec420866efda10227058bd4e0f13a1eb0f0789cc45f",
+      "visually_reviewed": true
+    }
+  ],
+  "source_hashes_at_acceptance": {
+    "pyproject.toml": "fef0299495228142c1e173c9cb67ddeed08ed08160918fda9f175de71b8942e3",
+    "simworld/__init__.py": "0af642fb38142ffba0d290b629765ddb4e99492853a19c73ebe7650e0e1771ed",
+    "simworld/actions.py": "18e799811f828ddd2fee2e77c146b32231d74fe6acaf0c94fbbdabf225c7cf5f",
+    "simworld/brains.py": "1a91eaae1bce476f8244cdb2fa0b2bd2c01d52645c3701347669fb6491e9c43a",
+    "simworld/components.py": "a1cb9960a981a331fe3f557df3efacdf530fba239673e6986a84b5decfbe73d3",
+    "simworld/config.py": "897777a50eb8733e8fc1afb8108731f4d4b8b6c4c08a16eacfd2f5d35867d0bb",
+    "simworld/ecs.py": "3dc694690544fc1a6dc85c0d12e0bab0c7607673764c1633c8f5b3b9c6cb7441",
+    "simworld/editor/__init__.py": "e78b9c711f8bff42933031380698c5790bc62c8bc2afe1cd710152ce159ffc3e",
+    "simworld/editor/__main__.py": "c06e077b8e25e7acff96e92ad405c3de307ae6f60ed81befc29c8615e9cd823f",
+    "simworld/editor/commands.py": "6085055a6af3d76fc22bc26600d6d65294edf5c9a525f4827f8a393aa71abeac",
+    "simworld/editor/commands_authoring.py": "6192da59db20f85ca4f8626df19a1223fe4f2a06fed5f24d4e73fd4335c833c0",
+    "simworld/editor/commands_inspector.py": "d3fafb8c6ae825e3d81dac4220301d5f704f469551787879c7067767117d4f58",
+    "simworld/editor/commands_world.py": "a198ec511c9a5cc605de5f2f9f496a64aa8e1150aa41c0fb6fe91a3a4af8d165",
+    "simworld/editor/component_clipboard.py": "8a0457d7cbeb1672a1d91e1e76ac64eb63fdb3a3cc59955896ec857a7d6f84f8",
+    "simworld/editor/desktop.py": "8fe5cd957c00904739ace1e13dbcab8815ee77526c9fa08fd2578dcbce74dd04",
+    "simworld/editor/desktop_model.py": "5de86042052ba6e383a01793b08d0b998deb0f62be753c2dad3259a24855f789",
+    "simworld/editor/documents.py": "89ec664e0ca89c014d71a50beac9f3b9a505ef3e2eb1fcefd521745e62cd007e",
+    "simworld/editor/editor_actions.py": "7b436810c1f6c2bc9615651b8d8b107c981aa1217ea457ae8f84f190888d5f9f",
+    "simworld/editor/entity_creation.py": "3413585016b9a6d73291178f2b3acfa086c7dea248842f5107464e2928e6555d",
+    "simworld/editor/errors.py": "bb2cbd78b254de010ea026298d906176c6a6d8893c4b8b5ccfcb8c6270550316",
+    "simworld/editor/fields.py": "2356052f8fae859ffafdd00974db93cbdb4cc2c450b9225d7cfefcdfbb4eaee5",
+    "simworld/editor/gui_action_search.py": "5b33a12c3c6505ebed4b2d570294b4abfa79f9e3a5903ba2c940fbd52f460de3",
+    "simworld/editor/gui_appearance.py": "e8f8824967de845be1eba4bcbcc63463ec07ed447e24525cf8ab2eec2f9ceefc",
+    "simworld/editor/gui_brain_config.py": "ad684648f66a29d2085e40bbd8443857eadb4105695228eceadf2dc70c6edb60",
+    "simworld/editor/gui_component_clipboard.py": "d5faab26d4f891e049106c90e9b72aa493c72f248bd240541178842a799e7e7f",
+    "simworld/editor/gui_dpg.py": "0f654ce0c167a447eeab671dd2c109ff2fc7005395885b7db0faf9b226ed4139",
+    "simworld/editor/gui_entity_creator.py": "4e4c6fbe21003d46966d63bfab07affd9340712285987da1e65791d354271549",
+    "simworld/editor/gui_entity_reference.py": "85bd91314b46a72e50affa9167d83fa2a6ed67b8ca51055893769591e9611299",
+    "simworld/editor/gui_keyboard.py": "c28901044ae754c0749f02e8e4ac1de8fdd6eb1b479ef71aaa2062101e6db2ce",
+    "simworld/editor/gui_layout.py": "8f89561707b5fd89eb522eaa2234d447ba67daf770a8fdfe22619040087e69cd",
+    "simworld/editor/gui_model.py": "d53d2f169f1e0d821a917b99ab1c2a384b810cdd8438db5518ab8d0f2e708e93",
+    "simworld/editor/gui_multi_fields.py": "1a9e6c12e106f7141cb32db2f112325fb53e4ca7d6f8ed02100b9491041a7c17",
+    "simworld/editor/gui_panels.py": "f3e503d153e5ae1f4a5224398d49558be88f86dd1f9ed991754a621c57cbb8c2",
+    "simworld/editor/gui_project_browser.py": "5261195b27117c49ca92ff4d5db872ebd71b9bbd71899f66569b1ed8492ddaed",
+    "simworld/editor/gui_qt.py": "e04dc930f1482f1c8b251afa45114a5ccfca8d4e9d387dfda6d354cf00fafa6b",
+    "simworld/editor/gui_recovery.py": "e2efa54bd631dc7b61301eacbb56eb2186f6e4c2142e57937ca00f9e53116b65",
+    "simworld/editor/gui_rule_actions.py": "013c5692118e01c3abd913c2025c7ccd7985b1b092bccfea29a3d086c29ec12e",
+    "simworld/editor/gui_rule_conditions.py": "bfda351ce3546d19121acee22781827053cb1ee1b9ea254f8a1d7a8da33a2d9b",
+    "simworld/editor/gui_source_activation.py": "cb4c17e60e84a72f0420a6696fce1b02b51c03f25765113fc8663b345f8350bf",
+    "simworld/editor/gui_source_editor.py": "908ba24590cebe2fe1e0c79586881a87a591441d1d20389b3071d5dfe85dadc8",
+    "simworld/editor/gui_system_observations.py": "00b0915a989b33046869c8d6dbf0d73fdb82f2827990cf0aef7aeb6d78b1609b",
+    "simworld/editor/gui_system_template.py": "a92989a06b3d345906862fba3a794897a0f70f47b50b12ba4131a300714b0f6c",
+    "simworld/editor/gui_terrain_generator.py": "e30fe22adaeb5c09c8759236c4e189ea47022aa7ea4dd29a8c963fb06b5ebc48",
+    "simworld/editor/gui_tools.py": "c5990801d13b54e4e8339e85325c41418d7921c86073a215a1d8595f9867bcb2",
+    "simworld/editor/gui_workspace.py": "cf67aade40056d85b3d6279eb32bc1045def38ab8fc105b6cdc696be57de219b",
+    "simworld/editor/hierarchy.py": "e05c10daf4b0463b0db136416c85b653cdcabf08557be2cbf477abc19bca3815",
+    "simworld/editor/hierarchy_model.py": "153422ed903af2d75006a977289625cd53a171fe7d935601a1830b41e0f7cd13",
+    "simworld/editor/hierarchy_window.py": "88c0c99e388dfff17a42d940684f891a66cbe7d36b161fca492673bbf4bbd7de",
+    "simworld/editor/inspector.py": "42da253f1a26c7b94fdbbe975117c1747d4f6b93c60c9fa493e3d35520fd8a45",
+    "simworld/editor/inspector_tools.py": "93f6665ef103ed940743fa333b3df6fac309cf0a137c63805c72aac1dcf3fe3a",
+    "simworld/editor/log.py": "421fd9fabbc8aef4af81a790066e547090b5aea98b319f3d6217f75a6fcea9d4",
+    "simworld/editor/painting_tools.py": "727e06eac01facb836c5de361722b4607e7da44d61644e81db46e8e150f6980b",
+    "simworld/editor/placement_tools.py": "57f0786f4033fbf977c7ab4a2c41cf64981c21184396f92da613cde5047378fd",
+    "simworld/editor/policy_schemas.py": "9c70bc8fe67b894905d9940995abceffa985aa2fce53f32a036b36dc13e3911f",
+    "simworld/editor/project.py": "592028a0768d9923f388adcbc2f3b153e2a303c85343bbdf376561ecb55d2d2b",
+    "simworld/editor/project_browser.py": "204282d2177f3102b53bd87c0f4b20c70f4411bc69661c22ac6943a2b9b89d4e",
+    "simworld/editor/recovery.py": "f9cacb9a0e9fbb7134083d112751bf69d2b5a40408575d96d4ae49ecb8d1b38a",
+    "simworld/editor/recovery_retention.py": "83b47b15ebabfa59ca12aafdf66028999fdf2bc84e6010fe2ff55031fcf6f114",
+    "simworld/editor/reference_tools.py": "636a5c8ea8c40a2aaa6995fdff6300c5597ace16f90b44446fdca8f346f8a95d",
+    "simworld/editor/rule_actions.py": "7bac1b73a1e475a85e06d6a29c42010113cb8aea3e2c5c812970b1a8b6aa6e34",
+    "simworld/editor/rule_conditions.py": "5aeaf1ea94ac015a31fff5be8329a3a52a70e783877b924e623d77c088946514",
+    "simworld/editor/save_transaction.py": "aee14008858cae2b9469c085d642273f447554427787ffcacc6991f319c8c716",
+    "simworld/editor/scenes.py": "6452dc8f5a0b0980a5c6e6d4e3c4fb790bc2d00c9c631442ee1b8b59b64146a2",
+    "simworld/editor/schema.py": "4d5ed87b5a3f67ba73e285edf13bedea1082a177ce15f73296e079c50c3b4ae1",
+    "simworld/editor/schema_migration.py": "324b066a85880e042c12eccfecaf8887221d15a3cb5c6a7ea7eae4203f11d3f2",
+    "simworld/editor/selection_tools.py": "91f850e9d12681b50bb02b553678fd609646a14c9276922ba2e36b4a76506a4e",
+    "simworld/editor/session.py": "c88b91b70fe23836f0bb60e786fdf76c06a3cc203ad11563c9e5b9b27735dec1",
+    "simworld/editor/source_activation.py": "63727c427236ad65027467261b6c8f75f9dbdde30dd1f24cfd489f5a6940438d",
+    "simworld/editor/source_drafts.py": "3b9184caff4ea9154ee809b13a3ab86d6550f8b5262297f2c49363feb914088f",
+    "simworld/editor/source_ownership.py": "416bc7ad87586b0e955f751efc78f58d3fc734ae4aaddf785e3cffc788a0606f",
+    "simworld/editor/state.py": "dd562c6a231ac6023157ec883911a97bc9453a923bfa65412c439107d627690b",
+    "simworld/editor/system_observations.py": "dca9fcd13a16b026fd9e63d95bc7b0b46d9755c66c99ccaf4aa3033abbc18527",
+    "simworld/editor/system_preview.py": "d8160a393427f7b88d5442120d0d50173fd418c40c9f4df94b944d9cf4a2415d",
+    "simworld/editor/system_templates.py": "5ff5ad5942ae3401842a68414241bddcd6ce8f1caef6f7a7d770f9222ee1bc94",
+    "simworld/editor/terrain_tools.py": "0a7b595fd5ded32a4205447e69f68753d27ff11e373b56281e7ce46622e42c9d",
+    "simworld/editor/viewport.py": "5ede5c52ae1587c5bf4317421f58d1ceaaa61dfef9530e9b0a33eb67d61b5889",
+    "simworld/errors.py": "f07017617d5ffdba1bcb72adf4e63fe05191cfb9cc1ff51ec63c9f590463158c",
+    "simworld/events.py": "3a5dfe21533f24e3b8c925ad4d1a2769b1bc9ae7908f52074101366754813fdb",
+    "simworld/layers.py": "cac2b13c6b355746a29103fca951b5a84e1da6ccf62d7b0d065d82585b4d4efb",
+    "simworld/modules/__init__.py": "990e5c3deedfb4dcb6009752a43c5813658722f66896fea007b0eda797b9a5ad",
+    "simworld/modules/ageing.py": "4a3fcb8beb4b1883bf6fa7e4e584b85fb4624082f8da6b72112059849c9954aa",
+    "simworld/modules/base.py": "7d52ae47b34765410a37b4ca8f807b80af1c2cee0a2fa7b92b7f1e84dc7d93fb",
+    "simworld/modules/metabolism.py": "4b00f2e89f5a513ea7a7264071a0b8bb250e9fc67ebfcaab327e288d445a4b1c",
+    "simworld/modules/movement.py": "6fb48177dde7f7286d343098b34d33fe30687258fa21c34f2a49c59a6956b726",
+    "simworld/modules/reproduction.py": "501d3eae6026110379b12a620b2189a919ab005945ac2edba023a52aa88655f2",
+    "simworld/modules/resources.py": "f31b0d881bf201a1d0761cb11964402a268c867422e5ceca8ec6d7752ded5226",
+    "simworld/modules/terrain.py": "264925aaeba3952e130f3ce9a3bc3683198997ef4e1d69c9e7c41ffe90fb1789",
+    "simworld/pathfinding.py": "b3a1ee0e1ab53e5dfa7f593dba1d74b5b5731d590fb16fd2af15a682f49245ad",
+    "simworld/plugin.py": "7021051540ac8594b337daf49d397a1e590d5622f98ccee50d21dded621f9168",
+    "simworld/registry.py": "6518906817f19a6470f29b8fa1feae847b7de2467251f3c09053c1344874f562",
+    "simworld/render.py": "0f54aae7c53f2c8911762b63ff801a2bf5f2cc25f31f13643054878fb9904d77",
+    "simworld/serialization.py": "919f223d01e9c85903ff82e939630af621a8f39841148adc152a32746a61a5f9",
+    "simworld/spatial.py": "c94e5d7137b4f643d16c47b1236891823be9445a20a291fb39ef9ef2d3335068",
+    "simworld/system_overrides.py": "644601a9b64862c518d3455f2956499e023402de9378d0f7a0212342bb557acb",
+    "simworld/systems.py": "58f940ca4a3ae6cfcc086fd9e4983bdb2262fcd466f660489e48fc26cc333028",
+    "simworld/terrain.py": "c2b47a7ef6c0fd8a5d800bb22ec76c611a7afafb38950ceacadc30c64e5952a5",
+    "simworld/world.py": "361573a1464a67f3e81f44c67008bb2e0da60865905b3bac38e41dbacb0f3fc7",
+    "simworld/worldgen.py": "77792d40fcb092c7768d3dc581802b6e452ef4b47b85fd5230a73f47051c560b",
+    "tests/accessibility_native_runner.py": "1642bbe0d3f60ae94be91ef0cec99b48e2afc438ced4d8e1f446bab0b3537ad5",
+    "tests/authoring_native_runner.py": "433cce0e99acc1fb6b7d0def13653382611a2a7a1a7894d75660c2fb87772949",
+    "tests/authoring_phase_native_runner.py": "45ced3e64355b477234e6445ebc45889e99a2c533f4d704c952686fce7af136e",
+    "tests/desktop_native_runner.py": "c71b29f35923cb1084f6f07abbc4c9869b667a835f5bcc69ab191922a7355c7b",
+    "tests/inspector_batch_native_runner.py": "80cc305cb46f58bc1b6235b48a9112f2606e4af8f9d948c6d196b39530c20567",
+    "tests/inspector_phase_native_runner.py": "6596f25a119b394fbb3f7e0cae729468469518a6b0e10eee6fec1c0db57c106c",
+    "tests/system_authoring_native_runner.py": "1b045a19aa912d3ae9ca638d3a3068a93370734b1d44f8ef554826ced3e707a4",
+    "tests/test_accessibility_native.py": "e7e99d8895bca9f8028f836f6e0535159929729e006228da243e05a34e68352b",
+    "tests/test_authoring_native.py": "1e440dde7e043a8c0a51b93353e35ba9c927befa6731673a613da00c4a7306a0",
+    "tests/test_authoring_phase_native.py": "19e7fe22a1f216600640b933c6bba533140ff418a0657550f7a85fe220606311",
+    "tests/test_desktop_native.py": "610462571d6b57b5d31915dc79ad836119d74e8c532fc6d95457230a6c234201",
+    "tests/test_inspector_batch_native.py": "dea5d9e4494d253c778f0d2a8358936103814723d9bb200ff2e28afb2a4ee7de",
+    "tests/test_inspector_phase_native.py": "b0f2ac5f92ea918caaa0a7969824cf2155f519204a80946ffb4da9c8ec887def",
+    "tests/test_system_authoring_native.py": "c0775201ed52c4242e6d5f9dfc47308ff8201275d333ab0cc9b8a034484c0923",
+    "tests/test_workspace_native.py": "2e79011f1d7ac505f6a0039f5c00aa8682c09c9ba44db6e4942d31594b234fd0",
+    "tests/workspace_native_runner.py": "44929df30286b940787d13bdba955ea737151c235abef383609771fca77a7389"
+  },
+  "platform": {
+    "observed": "Authenticated private X11/xcb, one 1800x1000 virtual screen, uniform DPR 1 and emulated 1.5",
+    "physical_dual_monitor": "NOT RUN",
+    "physical_mixed_dpi": "NOT RUN",
+    "Wayland": "NOT RUN",
+    "Windows": "NOT RUN",
+    "macOS": "NOT RUN",
+    "screen_reader_interaction": "NOT RUN",
+    "accessible_export": "Qt accessibility metadata and private AT-SPI export observed; not screen-reader certification"
+  },
+  "known_presentation_limits": [
+    "At maximum 22pt font with emulated DPR 1.5, retained content needs horizontal/vertical scrolling; compact headers/status text may truncate. Reviewed large-font capture demonstrates that limit."
+  ]
+}

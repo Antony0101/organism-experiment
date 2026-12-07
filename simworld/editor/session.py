@@ -17,7 +17,7 @@ from ..registry import COMPONENTS, FieldInfo, component_name
 from .commands import (CommandStack, CreateEntity, DuplicateEntity, RenameEntity, ReparentEntity,
                        SetField, AddComponent, RemoveComponent, delete_entity_command)
 from .commands_world import (Brush, DefinePrefabFromEntity, SpawnPrefab, DeletePrefab, SetWorldSetting,
-                             SetModuleEnabled, SetSystemEnabled, SetSystemOrder, DefineTerrain, EditTerrain,
+                             SetModuleEnabled, SetSystemEnabled, SetSystemOrder, SetSystemStage, SetSystemEvery, DefineTerrain, EditTerrain,
                              PaintLayer, FillLayerRegion)
 from .errors import EditorModeError, ValidationError, SceneError, ProjectError
 from .fields import coerce_value
@@ -320,6 +320,14 @@ class EditorSession:
     def set_system_order(self, name, order):
         self._require_edit("reorder systems")
         return self.execute(SetSystemOrder(name, order))
+
+    def set_system_stage(self, name, stage):
+        self._require_edit("change system stages")
+        return self.execute(SetSystemStage(name, stage))
+
+    def set_system_every(self, name, every):
+        self._require_edit("change system frequency")
+        return self.execute(SetSystemEvery(name, every))
 
     def define_terrain(self, name, id, move_cost=1., passable=True, color=(128, 128, 128), **props):
         self._require_edit("define terrain")
@@ -714,26 +722,54 @@ class EditorSession:
 
     def define_schema(self, schema):
         self._require_edit("define component schemas")
-        return self.execute(DefineComponentSchema(self.schemas, schema))
+        from .schema_migration import plan_schema_migration
+        plan_schema_migration(self, schema).require_supported()
+        return self.execute(DefineComponentSchema(self.schemas, schema, project=self.project))
 
     def remove_schema(self, name):
         self._require_edit("remove component schemas")
-        return self.execute(RemoveComponentSchema(self.schemas, name))
+        from .schema_migration import plan_schema_migration
+        plan_schema_migration(self, delete=name).require_supported()
+        return self.execute(RemoveComponentSchema(self.schemas, name, project=self.project))
 
     def reload_plugin(self, name):
+        return self._activate_plugin(name)
+
+    def activate_plugin(self, plan):
+        """Execute exactly the saved Python reviewed by a bound activation plan."""
+        from .source_activation import PluginActivationPlan
+        self._require_edit("activate plugins")
+        self.history._outside_transaction()
+        if not isinstance(plan, PluginActivationPlan):
+            raise ValidationError("Review a plugin activation plan before executing Python.")
+        try:
+            source_bytes = plan._validated_source(self)
+        except Exception as exc:
+            self.log.plugin_error(plan.plugin, exc)
+            return None
+        return self._activate_plugin(plan.plugin, path=plan.path, _source_bytes=source_bytes)
+
+    def _activate_plugin(self, name, *, path=None, _source_bytes=None):
         self._require_edit("reload plugins")
         self.history._outside_transaction()
         self.pointer_up()
         classes = {key: info.cls for key, info in COMPONENTS.items()}
+        systems = set(self.world._systems)
         try:
-            result = (self.world.reload_plugin(name) if self.project is None
-                      else self.project.reload_plugin(self.world, name))
+            result = (self.world.reload_plugin(name, path=path, _source_bytes=_source_bytes) if self.project is None
+                      else self.project.reload_plugin(self.world, name, path=path, _source_bytes=_source_bytes))
         except Exception as exc:
             self.log.plugin_error(name, exc)
             return None
-        if classes != {key: info.cls for key, info in COMPONENTS.items()}:
+        classes_changed = classes != {key: info.cls for key, info in COMPONENTS.items()}
+        removed_systems = systems - self.world._systems.keys()
+        if classes_changed or removed_systems:
             self.history.clear()
-            self.log.warning("Plugin component classes changed; incompatible undo history cleared.")
+            if classes_changed:
+                self.log.warning("Plugin component classes changed; incompatible undo history cleared.")
+            if removed_systems:
+                self.log.warning("Plugin systems were removed (" + ", ".join(sorted(removed_systems))
+                                 + "); incompatible undo history cleared.")
         self._misc_dirty = True
         self._reload_serial += 1
         self.log.info(f"Reloaded plugin {name!r}")

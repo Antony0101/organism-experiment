@@ -18,8 +18,9 @@ limits and unverified paths remain in the [final report](../out/final_verificati
 ## Start here
 
 Follow-up implementation is tracked in the [Editor v2 roadmap](editor-v2/README.md):
-EV2-001–063 are complete (63/100; 37 remaining), with the starting environment and fresh checks in
-its [progress log](editor-v2/progress.md). The roadmap adds independent Entities,
+EV2-001–100 are complete (100/100; none remaining), with the starting environment and fresh checks in
+its [progress log](editor-v2/progress.md) and [local release handoff](editor-v2/release-handoff.md).
+The roadmap delivered independent Entities,
 Components, Systems and World desktop windows, shared workflows and reliable
 saving. It is separate from the completed 194-step record below.
 

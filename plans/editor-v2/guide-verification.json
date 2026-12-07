@@ -1,0 +1,83 @@
+{
+  "step": "EV2-098",
+  "result": "PASS",
+  "examples": [
+    {
+      "example": 1,
+      "exit_code": 0,
+      "code_sha256": "dc295eb5ac95d148e58f4e1b60e45a1e70b6f68551237c7bdc7eae5ee1958c3b",
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "example": 2,
+      "exit_code": 0,
+      "code_sha256": "9ee6ffb7d1742c23c04343efe6d05f004b8a2a01c615f12f486b17bf579b0251",
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "example": 3,
+      "exit_code": 0,
+      "code_sha256": "19922bddfac945873e7fc1dd2298b15f87882142ffd94e55313231ffdd5cc3da",
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "execution": "Three complete Python fences; independent subprocess and temporary working/configuration directory per example, checkout on PYTHONPATH, core/headless APIs.",
+  "tests": {
+    "passed": 19,
+    "failed": 0,
+    "skipped": 0,
+    "seconds": 0.99,
+    "command": ".venv/bin/python -m pytest tests/test_readme.py tests/test_editor_api.py tests/test_desktop_model.py --override-ini=addopts= -q --tb=short",
+    "log_sha256": "05b413cdb3bb528f1d1589733e8a5f26f08e4ede5eb856957ba72ae1aefd34ca"
+  },
+  "links": {
+    "checked": 454,
+    "missing": [],
+    "files": [
+      "README.md",
+      "plans/README.md",
+      "docs/developer-guide.md",
+      "docs/desktop-guide.md",
+      "plans/editor-v2/progress.md",
+      "plans/editor-v2/recovery-format.md",
+      "plans/editor-v2/workflow-contract.md",
+      "plans/editor-v2/01-trust.md",
+      "plans/editor-v2/host-decision.md",
+      "plans/editor-v2/00-desktop-windows.md",
+      "plans/editor-v2/performance-decision.md",
+      "plans/editor-v2/system-authoring-contract.md",
+      "plans/editor-v2/02-workspace.md",
+      "plans/editor-v2/03-authoring.md",
+      "plans/editor-v2/05-systems.md",
+      "plans/editor-v2/06-verification.md",
+      "plans/editor-v2/interaction-baseline.md",
+      "plans/editor-v2/README.md",
+      "plans/editor-v2/policy-cache-contract.md",
+      "plans/editor-v2/04-inspector.md",
+      "plans/editor-v2/save-protocol.md",
+      "plans/editor-v2/desktop-windows.md"
+    ]
+  },
+  "launch_help": ".venv/bin/python -m simworld.editor.desktop --help exited 0; delivered simworld-desktop launcher and retained DPG names verified against code.",
+  "coverage": [
+    "Each of the five windows; full hierarchy with bounded ranges",
+    "Instance values versus user type migrations and Python ownership",
+    "Pending/stale drafts, shared Undo and text-editor keyboard scope",
+    "Source buffer/baseline/disk/applied distinctions; Save All excludes Python buffers",
+    "Preview/Restore, save failure/quit outcomes and recovery exclusions",
+    "Measured stress limits; actual versus NOT RUN platform/accessibility paths; explicit deferred tools"
+  ],
+  "document_hashes_at_publication": {
+    "docs/desktop-guide.md": "1b1ee5e5541a351939a31bac541fd86dcb76afb12f431650134e184fbf5bd5ae",
+    "README.md": "0a5a722a4a00e845e2050d42bcb3bd441a2c4137512027b8ee6dabf48f0ce8e3",
+    "docs/developer-guide.md": "2e22f71c6c0fd548c7cbefe27665f79e3cba26d2184b3f38ac4f3bb82f4e8445",
+    "plans/README.md": "40463d3acad9c0bb55a3b49b18048cd28c06b377d96a41e8257a3caa9acf21e1",
+    "plans/editor-v2/README.md": "ac044c995015d9c9b7dfba859158fc0996a4680f5f711976d6121937e978b79e",
+    "plans/editor-v2/desktop-windows.md": "6d3770a85ae2103cd87d2278ab991a74391a33a7fe0bf1476da5c05ca868f8f4",
+    "plans/editor-v2/workflow-contract.md": "63f4e3f35898a9cdfd7b7d0925f0b9fe8936f424fb15e753bd854bf1ce53f2ab"
+  },
+  "pdf": "Existing developer reference PDF remains a dated earlier snapshot, explicitly linked as such; not regenerated or presented as current desktop documentation."
+}

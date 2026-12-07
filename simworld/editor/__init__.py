@@ -10,9 +10,10 @@ from .commands import (Command, Composite, CommandStack, CreateEntity, DeleteEnt
                        SetFields, SetField)
 from .commands_world import (Brush, brush_cells, PaintLayer, PaintCells, FillLayerRegion, DefineLayer, SetLayerProperty,
                              DefineTerrain, EditTerrain, SetWorldSetting, SetResourceValue, SetModuleEnabled,
-                             SetSystemEnabled, SetSystemOrder, DefinePrefab, DefinePrefabFromEntity,
+                             SetSystemEnabled, SetSystemOrder, SetSystemStage, SetSystemEvery, DefinePrefab, DefinePrefabFromEntity,
                              DeletePrefab, SpawnPrefab)
 from .commands_authoring import TranslateEntities, SpawnPrefabBatch, ApplyGeneratedTerrain, translation_preview
+from .commands_inspector import MultiSetFields
 from .schema import (SCHEMA_FORMAT, SCHEMA_FORMAT_VERSION, SCHEMA_MODULE, FIELD_TYPES,
                      FieldSchema, ComponentSchema, SchemaStore, DefineComponentSchema, RemoveComponentSchema)
 from .log import LEVELS, LogEntry, LogModel
@@ -29,9 +30,9 @@ __all__ = [
     "TreeNode", "display_name", "parent_of", "parent_map", "children_map", "children_of", "ancestors",
     "descendants", "would_cycle", "roots", "build_tree", "flatten_tree", "unique_name",
     "Command", "Composite", "CommandStack", "TranslateEntities", "SpawnPrefabBatch", "ApplyGeneratedTerrain", "translation_preview", "CreateEntity", "DeleteEntity", "DuplicateEntity", "RenameEntity",
-    "ReparentEntity", "delete_entity_command", "AddComponent", "RemoveComponent", "SetFields", "SetField",
+    "ReparentEntity", "delete_entity_command", "AddComponent", "RemoveComponent", "SetFields", "SetField", "MultiSetFields",
     "Brush", "brush_cells", "PaintLayer", "PaintCells", "FillLayerRegion", "DefineLayer", "SetLayerProperty", "DefineTerrain",
-    "EditTerrain", "SetWorldSetting", "SetResourceValue", "SetModuleEnabled", "SetSystemEnabled", "SetSystemOrder",
+    "EditTerrain", "SetWorldSetting", "SetResourceValue", "SetModuleEnabled", "SetSystemEnabled", "SetSystemOrder", "SetSystemStage", "SetSystemEvery",
     "DefinePrefab", "DefinePrefabFromEntity", "DeletePrefab", "SpawnPrefab",
     "SCHEMA_FORMAT", "SCHEMA_FORMAT_VERSION", "SCHEMA_MODULE", "FIELD_TYPES", "FieldSchema", "ComponentSchema",
     "SchemaStore", "DefineComponentSchema", "RemoveComponentSchema", "LEVELS", "LogEntry", "LogModel",

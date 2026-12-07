@@ -1,6 +1,7 @@
 # Editor v2: independent desktop editors
 
-**Status: EV2-001–063 complete (63/100); next is EV2-064, organized Entities instance editing.** See the
+**Status: complete — EV2-001–100 (100/100).** See the
+[local release handoff](release-handoff.md), [final regression gate](release-regression-verification.json) and
 [progress log](progress.md) for fresh evidence and display limitations.
 The roadmap was revised 1 December 2026 to
 incorporate the user's requirement for **independent desktop windows**, including
@@ -8,13 +9,16 @@ placement on different monitors. This supersedes the earlier panel-first draft.
 
 The [completed 194-step plan](../README.md) remains the implementation history.
 This follow-up roadmap has **100 small, sequential steps, EV2-001–EV2-100, across
-seven phases**. EV2-064–100 are unstarted; numbering changed during the initial
+seven phases**. All 100 steps are complete; numbering changed during the initial
 proposal revision. Read the [desktop window design](desktop-windows.md) for the
 detailed interactions and ownership rules.
 
 The [shared workflow contract](workflow-contract.md) fixes the window, draft,
-history, mode and close behavior for the native implementation. The current user
-batch is EV2-054–063, implemented and verified separately in sequence.
+history, mode and close behavior for the native implementation. The current
+verified steps include EV2-094–100: lifetime audits and a queued-callback fix,
+a measured performance decision, failure-boundary checks, native release
+workflows, the [desktop user guide](../../docs/desktop-guide.md), fresh installs,
+the complete regression suite and local release handoff.
 
 Launch with `.venv/bin/python -m simworld.editor.desktop`; open the four editors
 from **Window**. Installation and controls are in the [project README](../../README.md#independent-desktop-editor-windows).
@@ -42,7 +46,45 @@ preview/Apply. The dated [044–053 record](authoring-batch-verification.json)
 retains its painting evidence. The [EV2-063 phase gate](authoring-phase-verification.json)
 passed **2,640 tests, zero skips, in 200.77s**, including **50 native Qt groups**
 (17 new direct-authoring groups). Six inspected captures and current source
-hashes are recorded separately from earlier snapshots. There are 37 steps left.
+hashes are recorded separately from earlier snapshots. Instance-editing steps
+064–073 add field constraints/reset, explicit mixed selections, atomic shared
+edits, component clipboard data, full-ID reference repair, policy schemas, typed
+Brain forms and structured existing rule conditions. Their
+[batch record](inspector-batch-verification.json) is supplemental evidence.
+The dated EV2-064–073 suite passed
+**3,056 tests, zero skips, in 269.77s**, with **57 native Qt workflow groups**, including seven new physical-input groups.
+Steps 074–077 add supported rule actions/delegation/presets, reviewed schema
+migrations, Python ownership links and visible replacement conflicts. The
+[EV2-077 phase gate](inspector-phase-verification.json) records its completed
+native acceptance and full-suite evidence separately from that earlier batch.
+Steps 078–083 add reversible stage/frequency settings, compatible schedule
+persistence, next-pass eligibility, retained owned-plugin source buffers, syntax
+checks and explicit atomic source Save. The
+[systems batch record](systems-batch-verification.json) preserves the fresh
+**3,362-test pass with zero failures/skips in 410.01s**, rerunning all six native
+probes and 74 assertion groups. The subsequent
+[system-authoring phase gate](system-authoring-phase-verification.json) passed
+**3,534 tests, zero failures/skips, in 483.06s**, with 88 native assertion groups
+across seven probes. Fourteen new groups cover templates, physical source editing,
+reviewed activation, scheduling, observed execution and portable scene reopening.
+The total includes seven repeated earlier inspector assertions.
+
+The earlier [EV2-084–093 batch gate](authoring-scale-batch-verification.json)
+passed **3,693 tests, zero failures/skips, in 607.66s**. Nine fresh native reports passed 102
+assertion groups. The seven accessibility groups repeat at DPR 1/emulated
+uniform DPR 1.5; those are not physical mixed-monitor or screen-reader acceptance.
+The [interaction baseline](interaction-baseline.md) retains raw timing/memory,
+worker and frozen-source evidence. The [current performance decision](performance-decision.md)
+records a justified no-change result, raw noise/memory and exact image/state
+checks. The [native release gate](release-native-verification.json) passed 10
+pytest checks and nine fresh native reports (102 assertion groups including
+repeats). [Lifetime](lifetime-verification.json) and
+[failure-boundary](failure-boundary-verification.json) audits retain their own
+counts, sources and limits. The final [regression gate](release-regression-verification.json)
+passed **3,702 tests, zero failures/skips, in 624.51s**, including nine newly
+executed native reports. [Fresh isolated installations](installation-verification.json)
+and four actual-xcb lifetime stress checks also passed. The
+[handoff](release-handoff.md) records delivered scope and the remaining limits.
 
 ## The requested experience
 
@@ -53,7 +95,7 @@ and Play/Pause/Step/Restore. Open four editors as independent desktop windows:
 | --- | --- | --- |
 | **Entities** | Search/create/duplicate/delete/name/parent entities; add/remove their components and edit instance values; configure existing brains | Changing one entity's Position does not change the Position type |
 | **Components** | Browse registered types, defaults and constraints; create/edit user data schemas; preview migrations and affected entities/prefabs | Type definitions differ from instance values; Python-owned types have a source workflow |
-| **Systems** | Inspect execution order/module gates; edit enabled/order and, after new commands exist, stage/frequency; draft custom plugin source and explicitly activate it | Saving Python text differs from reloading executable code |
+| **Systems** | Inspect execution order/module gates and next-pass eligibility; edit enabled/order/stage/frequency; edit, syntax-check and save an existing owned plugin file | Source Save is separate from scene Save and explicit code Reload |
 | **World** | Edit supported settings/resources, layers and terrain; preview/apply generation; control viewport painting options | World data differs from viewport preferences; dimensions need an explicit resize design |
 
 All five windows show the same project, world, selection and mode. They share
@@ -132,7 +174,8 @@ blocks its milestone. Model tests alone do not prove desktop interaction.
 
 ## First complete release story
 
-By the release gate, a user should be able to:
+The delivered workflows support the following story; platform coverage is
+bounded by the handoff evidence:
 
 1. Open Entities, Components, Systems and World as independent desktop windows, and move them between available monitors.
 2. Create a world, paint terrain in the viewport and undo a whole gesture once.
@@ -143,21 +186,30 @@ By the release gate, a user should be able to:
 7. Run or step the single simulation while all authoring windows respect Preview/Paused; Restore returns to the original edit state.
 8. Close/reopen individual editors, cancel application exit with unsaved work and recover a supported interrupted edit session.
 
-The native-foundation milestone provides current supported controls. Richer
-forms, stage/frequency editing and source authoring belong to their later steps;
-their controls must not imply those capabilities exist early.
+The implementation through EV2-100 includes typed instance/behavior forms,
+reviewed schema migrations, schedule editing, retained owned-file source
+drafts/Save, reviewed custom-system templates and explicit saved-code activation.
+Systems separates next-pass eligibility from actual observed execution and
+optional timings. EV2-087 passed native system-authoring acceptance on the
+recorded single-screen X11 configuration. Steps 088–093 add retained interaction
+baselines, full hierarchy/range browsing, keyboard workflows, font/theme
+preferences and bounded native scaling/accessibility exposure checks. Physical
+mixed/dual-monitor and other-platform limitations remain explicit. EV2-094–100
+completed lifetime/failure audits, the measured no-change performance decision,
+fresh native release workflows, revised guides, isolated installations, the full
+regression gate and the [local handoff](release-handoff.md).
 
 ## Shared contracts
 
 - One controller owns one `EditorSession`, world, ordered selection, history, save identity and preview lifecycle. Views never own competing mutable world copies.
 - Scene mutations go through validated headless commands and remain atomic/undoable. Meaningful do/undo/redo checks use both `world_fingerprint` and `store_order`; runtime-policy correctness needs behavioral checks too.
 - Views bind to logical identities and session/world epochs. Undo, delete, schema migration, Stop, scene replacement and plugin reload invalidate stale callbacks and conflicting drafts.
-- Switching windows preserves drafts. Applying a draft checks its base version. Local close resolves that editor's draft; Save/replacement/Quit resolve all relevant drafts before the document action. Cancel preserves the session.
-- Scene Save, Python file Save and code Reload are distinct actions. Source saves need conflict detection and atomic file writes. Reload is explicit, Edit-only and uses documented rollback/history rules; its undo contract must never pretend disk code is scene data.
+- Switching windows preserves drafts. Applying a scene field/schema draft checks its base version; close/save/replacement decisions resolve relevant scene drafts. Python source windows instead hide and retain their buffers; document replacement keeps old buffers read-only, and Quit reviews them separately. Cancel preserves the session.
+- Scene Save/Save All, Python file Save and code Reload are distinct actions. Source Save checks syntax, ownership and reviewed disk digests, then atomically replaces one file; it never enters scene Undo/Redo or marks the scene clean. Reload is explicit, Edit-only and uses exact reviewed source bytes and the documented rollback/history rules.
 - Only Edit allows authoring. Preview/Paused are read-only across all windows; one shared bounded timer advances the simulation. Stop/Restore obey the supported snapshot/cache contract.
 - Correct Brain cache invalidation makes changed kind/params effective while preserving valid stateful snapshots. Blanket cache resets on every refresh or restoration can destroy runtime state.
 - Manual project-save scope includes scene, sidecars, schemas and affected metadata. Use a recoverable commit protocol and interrupt/fault tests; success feedback does not make separate writes atomic.
-- Autosave captures supported authored state and commits a complete recovery bundle without overwriting manual saves or altering history/dirty tokens. Unsaved Python drafts and runtime-only objects require explicit coverage/omission rules.
+- Autosave captures supported authored state and commits a complete recovery bundle without overwriting manual saves or altering history/dirty tokens. Unapplied forms, unsaved Python buffers and unsupported runtime-only objects remain explicit recovery omissions.
 - Python-owned component/system definitions stay distinct from user data schemas and world-local schedule overrides. Data schemas cannot manufacture executable behavior. Type migrations validate entities, prefabs and defaults before applying.
 - Width/height are read-only after world creation until resizing has explicit layer/entity migration semantics. Seed changes never silently imply regenerating the world.
 - Core/session/commands stay GUI-independent. Native Qt imports belong in optional frontend modules; existing DPG imports retain their frontend boundary. Preserve old scene/project loading through versioned editor metadata where necessary.
@@ -179,11 +231,13 @@ requirement, so a frontend migration is a planned decision rather than excluded.
 
 - [Current implementation and known limits](../../out/final_verification.md).
 - [Shared workflows and commands](../../simworld/editor/session.py).
-- [Current frontend lifecycle](../../simworld/editor/gui_dpg.py).
-- [Existing field/world/schema views](../../simworld/editor/gui_panels.py).
+- [Native frontend lifecycle and views](../../simworld/editor/gui_qt.py).
+- [Owned source-file dialog](../../simworld/editor/gui_source_editor.py) and [source-buffer model](../../simworld/editor/source_drafts.py).
+- [Retained DPG field/world/schema views](../../simworld/editor/gui_panels.py).
 - [Headless presentation models](../../simworld/editor/inspector.py).
 - [Viewport/rendering services](../../simworld/editor/viewport.py).
 - [Snapshot and runtime-cache behavior](../../simworld/editor/state.py).
 
-The baseline step records existing behavior and tooling; native frontend code
-has not yet been implemented. No original completed step is reopened.
+The baseline step preserves the behavior and tooling that preceded the native
+frontend. Later dated records document the delivered implementation without
+rewriting that earlier evidence. No original completed step is reopened.

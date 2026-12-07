@@ -4,6 +4,8 @@ Launch with ``python -m simworld.editor.desktop [project-or-scene]``.
 """
 from __future__ import annotations
 
+from uuid import uuid4
+
 from .session import EditorSession
 from .errors import ValidationError
 from ..registry import COMPONENTS
@@ -19,6 +21,7 @@ class DesktopController:
         self._topics = set()
         self._listeners = []
         self.epoch = 0
+        self.document_token = uuid4().hex
         self.revision = 0
         self.publications = 0
         self._world = self.session.world

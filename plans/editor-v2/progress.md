@@ -5,11 +5,22 @@ This log records work against the [100-step roadmap](README.md). The original
 history. Record actual results here; old verification results are not a new
 desktop frontend baseline.
 
-**Current: EV2-001–063 complete (63/100; 37 remaining), 3 December 2026.**
-Next: EV2-064 — organize Entities instance editing. The
-[authoring phase gate](authoring-phase-verification.json) records 2,640 passing
-tests, zero skips and 50 native Qt workflow groups. Earlier entries below retain
-their dated results and next-step statements.
+**Current: EV2-001–100 complete (100/100; 0 remaining), 7 December 2026.**
+Next: none — all 100 EV2 steps complete.
+Changes and verification are recorded sequentially below.
+The [inspector phase gate](inspector-phase-verification.json) passed
+**3,161 tests, zero failures/skips, in 400.92s**, with 74 workflow assertion groups
+across six native Qt probes. The phase probe includes seven earlier inspector
+flows and ten additional flows. System-authoring steps follow the
+[ownership contract](system-authoring-contract.md).
+
+The [EV2-074–083 batch record](systems-batch-verification.json) passed
+**3,362 tests, zero failures/skips, in 410.01s**, rerunning all six native probes
+and their 74 assertion groups. It separately labels the schedule/source layout
+captures as offscreen Qt evidence; native system authoring remains EV2-087.
+
+Earlier entries and verification files retain their dated results and next-step
+statements; each is a historical snapshot rather than current source coverage.
 
 ## EV2-001 — Record the v2 starting point
 
@@ -716,3 +727,453 @@ Added exported ApplyGeneratedTerrain and explicit native Apply with world/docume
 Completed the direct-authoring acceptance gate with 17 real xdotool/X11 workflow groups, exact world/array/allocator/RNG/store/history Undo/Redo, region Escape retention, group focus/resize/outside-release cases, creator cancellation, prefab batches and both seeded terrain recipes. The standalone wrapper passed in 38.43s; the final full suite passed 2,640 tests, zero skips, in 200.77s, including 50 native Qt workflow groups overall. Review fixed inferred Entity-reference validation before batch allocation (92 focused passes) and included commands_authoring in the public export inventory (42 focused passes). Six native captures were inspected and retained. Single-screen X11/DPR1 was verified; physical dual-monitor, mixed-DPI and other desktop platforms remain NOT RUN. Earlier verification snapshots were preserved.
 
 **Next:** EV2-064.
+
+## EV2-064
+
+**Status: complete.** 3 December 2026.
+
+Organized Entities with explicit instance identity/full IDs, Position/Appearance/Brain/Energy/Mover first, component sections, presentation-only field search and Open type in Components. Forms retain surviving rows and focus/caret/drafts; corrected a parentless Apply button that could briefly become a top-level focus target during refresh. Verified 49 organized-inspector and existing desktop Qt checks passed.
+
+**Next:** EV2-065.
+
+## EV2-065
+
+**Status: complete.** 3 December 2026.
+
+Constraints and inline errors now accompany instance fields. Invalid numeric, choice, text/container and JSON drafts retain their exact input while the valid component value and history remain unchanged. Successful correction clears errors and false conflict state. Verification: 80 focused Qt tests passed (31 validation cases, 14 organization cases and 35 desktop regressions).
+
+**Next:** EV2-066.
+
+## EV2-066
+
+**Status: complete.** 3 December 2026.
+
+Field and component Reset actions restore detached registered defaults through validated, cache-aware commands. Required fields without defaults, runtime and readonly values are explained and excluded; pending drafts are protected. Parent reset follows hierarchy validation. Verification: 13 headless reset tests and 12 Qt integration tests passed, with 80 prior inspector/desktop cases also passing; mutable defaults, constructor/factory neutrality and exact undo/redo were checked.
+
+**Next:** EV2-067.
+
+## EV2-067
+
+**Status: complete.** 3 December 2026.
+
+Multi-selection now describes every selected full ID, shared component fields, equal values versus explicit mixed values, and excluded component presence counts. The primary single-entity form is removed from multi-selection; its pending drafts remain attached to their original targets. Search is presentation-only and workspace panels remain usable. Verification: 80 focused model/widget/reset/layout cases passed (21 selection-model and 8 selection-Qt cases); a typed dictionary-key comparison regression was also checked.
+
+**Next:** EV2-068.
+
+## EV2-068
+
+**Status: complete.** 3 December 2026.
+
+Edit all opens a detached common-field dialog bound to the full ordered selection. MultiSetFields preflights every target, value, class/instance binding, reference and supported setter, with targeted rollback including a partially failing child, store order, spatial mappings, RNG and Brain policy state. One undo/redo restores independent per-entity values; existing field drafts are protected. Verification: 80 focused tests passed, including 14 headless atomic-command cases, 23 Qt multi-edit cases and public API/failure-audit checks. The audit now covers 32 concrete exported commands.
+
+**Next:** EV2-069.
+
+## EV2-069
+
+**Status: complete.** 3 December 2026.
+
+Copy/Paste component data now uses a strict versioned JSON envelope and a detached review dialog. Editable serialized fields transfer through shared coercion and MultiSetFields; runtime/readonly caches are excluded. References clear by default; explicit preservation requires live integer IDs in the same UUID-and-epoch document, preventing cross-document numeric-ID collisions. Pending/stale targets and invalid payloads reject without partial edits. Verification: 60 codec/Qt/controller checks passed, including 26 codec and 30 Qt clipboard cases; malformed envelopes, full-width IDs, Parent cycles, exact undo and actual Brain caches were exercised.
+
+**Next:** EV2-070.
+
+## EV2-070
+
+**Status: complete.** 3 December 2026.
+
+Entity-reference fields now show names with exact full IDs, searchable live-target pickers, view-only Frame, Clear and visible missing/invalid-reference repair. Parent edits retain cycle rejection and clearing removes Parent safely. No reference uses a bounded numeric widget or floating-point conversion. Fixed reference-specific False/0.0 equality so repair to integer zero is undoable without changing ordinary numeric no-op behavior. Verification: 24 Qt reference cases passed, plus 19 initial headless cases and SetFields/command-audit regressions; live IDs above 2**64, stale generations, framing neutrality and exact invalid-type undo were checked.
+
+**Next:** EV2-071.
+
+## EV2-071
+
+**Status: complete.** 3 December 2026.
+
+Versioned policy-parameter descriptions now cover exact built-in constructor parameters/defaults separately from component data schemas. Validation checks required/unknown parameters, finite values, strict booleans/integers, nullable automatic walk step, current scalar boolean/numeric layers and registered callable names. Custom or replaced built-ins use a marked finite-JSON fallback without construction. Rule envelopes/alias precedence remain intact and grammar validation executes no decisions/delegates. Verification: 110 schema/engine/rule/cache checks passed, including 77 new parameter-schema cases and independent constructor/default/registry-identity review.
+
+**Next:** EV2-072.
+
+## EV2-072
+
+**Status: complete.** 3 December 2026.
+
+Configure Brain now offers typed built-in parameters, dynamic layer/function selectors, strict boolean/numeric inputs and the distinct automatic walk step. Advanced JSON remains explicit for custom policies and unsupported current data; valid toggling preserves edits. Apply commits kind and parameters together with stale target/policy/draft checks. Unchanged forms retain omitted defaults and existing policy caches. Verification: 42 focused cases passed (36 Qt and 6 actual-behavior contracts), exercising consumption/movement/navigation, callable decisions, warmed retry/delegate state, undo/redo and repeated Step/Stop restoration.
+
+**Next:** EV2-073.
+
+## EV2-073
+
+**Status: complete.** 3 December 2026.
+
+The structured Rule conditions dialog edits supported operands, six comparison operators and ordered AND clauses with readable summaries. Existing actions, aliases, rule order, envelopes and unrelated metadata remain intact; untouched conditions retain their exact raw representation. Unsupported expressions remain visible in a read-only Advanced view. Child acceptance changes only the parent Brain draft; outer Apply performs one cache-aware command. Verification: helper/widget/parser/action/behavior checks passed, including 23 new headless and 28 Qt condition-editor cases; no browsing RNG/decisions, cancellation and actual Step/Stop/Undo/Redo were checked. EV2-074 actions/presets and EV2-077 phase acceptance remain future work.
+
+**Next:** EV2-074.
+
+## EV2-064–073 batch verification
+
+**Status: complete.** 3 December 2026.
+
+Completed and verified each of the ten steps before advancing. The final combined
+suite passed **3,056 tests, zero skips, in 269.77s**, with **57 native Qt workflow groups**, including seven new physical-input groups.
+The prior eighteen reliability, eight workspace, seven painting and seventeen
+authoring groups were rerun alongside the new seven inspector groups.
+
+The initial all-xcb process ended unexpectedly at test 2,734 without a final summary;
+no passing result is claimed for that attempt. It exposed two obsolete
+test-fixture assumptions: the legacy DPG picker used a slot-index label, and an
+older Qt native click hit a button after taller field hints clipped its input.
+Fixtures now use full-ID labels and physically resize/reveal the intended input,
+with an explicit focus assertion. Their behavior/cache/recovery assertions
+remain intact, and both focused native rechecks passed.
+
+Two additional prefab-batch widget failures appeared in the initial process,
+without a traceback before the process ended. The isolated ten-case prefab-batch
+module passed offscreen. The final full suite separates in-process widget tests
+using QT_QPA_PLATFORM=offscreen from the explicit native runners, which select
+xcb on authenticated X11.
+
+Final review also found that desktop shutdown retained owned Qt window trees.
+Cleanup now releases those owned windows; the new shutdown regression and
+related focused checks passed (61 tests), and an additional eighteen-group
+native desktop recheck passed. The interim offscreen final2 process was
+intentionally stopped around halfway, without a summary, after this source
+change so a single authoritative run could restart against the fix. No passing
+result is claimed for that superseded attempt. The result above belongs to the
+post-cleanup final3 run of the complete 3,056-test collection.
+
+Eleven native captures were opened and inspected; retained PNG hashes, current
+source/document hashes, exact commands and platform limits are in
+[inspector-batch-verification.json](inspector-batch-verification.json). The
+previous dated verification files and PDF snapshot were preserved.
+
+Roadmap audit: 73/100 complete, 27 remaining. EV2-074 actions/presets and the
+EV2-077 phase acceptance gate are not part of this batch.
+
+**Next:** EV2-074.
+
+## EV2-074
+
+**Status: complete.** 3 December 2026 (Asia/Kolkata).
+
+Added detached action/delegation forms for the existing RuleBrain grammar, ordered rule/request editing and explicit Idle, Move right and available scalar-field seeking examples. Typed requests validate registered built-in identities, finite values, layer choices and full-width live references without constructing delegates or invoking handlers. Unsupported existing requests remain read-only and may be retained/reordered without losing raw data. Accepting the child changes only the Brain draft; the existing outer Apply provides one cache-aware scene command.
+
+Verification: 54 headless action-form/parser/engine cases passed; 89 Qt action/condition/Brain cases passed, including 25 new action-form cases. Actual Step/Stop/Undo/Redo, cancellation, raw no-ops, ordering, custom fallback and the entity picker were exercised. Native phase acceptance follows at EV2-077.
+
+**Next:** EV2-075.
+
+## EV2-075
+
+**Status: complete.** 3 December 2026 (Asia/Kolkata).
+
+Added exhaustive detached user-type migration plans covering field additions/removals/conversions, defaults, every live instance and explicit/implicit scene-prefab values. Components now shows a read-only preview; the first Apply prepares review and a subsequent Apply requires the same definition/usages. Global draft resolution cannot bypass review. Deletion shows affected usages and revalidates after confirmation. Persisted project prefab usages are separately inventoried and rejected before mutation because scene Undo does not journal those files.
+
+Commands preserve old/new info/class/instance identities and ordered registry/schema/store/prefab mappings across repeated Undo/Redo. Stale reviews, malformed data, nonzero reference defaults and unsafe references reject before publication. Verification: 145 headless migration/schema/model/project/session cases passed, 67 Qt migration/desktop/file cases passed, and the existing physical five-window probe passed all 18 workflow groups (one wrapper test, 36.66s). Existing fixtures now physically review before type Apply and retain their original behavioral assertions.
+
+**Next:** EV2-076.
+
+## EV2-076
+
+**Status: complete.** 3 December 2026 (Asia/Kolkata).
+
+Added shared fresh source descriptions for Python/package definitions, generated user schemas and project/external plugins. Entities, Components and Systems now resolve the same owner/path/plugin information; plugin classes remain discoverable after their temporary Python module is removed. Source viewers are read-only and can open the owning plugin's Systems diagnostics without executing inspected code.
+
+Pending instance/system fields retain text and expose identity conflicts after replacement or reload, including fields removed from the visible form. A shared conflict indicator opens a retained-text review with explicit Keep/Discard choices. Schema drafts proactively disable Apply/Preview after class/document replacement; changed usages request a new preview while preserving the draft. Failed reload preserves live classes, world, history and otherwise-valid pending text. Verification: 63 combined source/Qt/schema/plugin cases passed in 9.22s, including 11 headless source cases and seven new Qt source/conflict cases. Native cross-window acceptance follows at EV2-077.
+
+**Next:** EV2-077.
+
+## EV2-077
+
+**Status: complete.** 4 December 2026 (Asia/Kolkata).
+
+Closed the Entities/Components phase with a fresh full-suite run: **3,161 passed, zero failures/skips, in 400.92s**. The authenticated X11 run includes 74 workflow assertion groups across six probes; the new phase probe runs 17 groups (seven earlier inspector flows plus ten additional flows), produces 27 hashed captures, and uses actual xdotool input. Five fresh captures were visually reviewed and retained. See [the dated phase record](inspector-phase-verification.json) for commands, reports, hashes and platform limits.
+
+The gate covers ordinary typed fields, Parent cycles, reference repair, action/delegation/preset drafts, reviewed type migration/deletion with explicit and implicit scene prefab usage, exact identity/order/cache Undo/Redo, persisted project-template rejection, source ownership and failed/successful reload conflict retention. Persisted prefab files remain outside scene migration/Undo and reject migration before mutation. Physical dual monitors, mixed DPI, Wayland, Windows and macOS remain NOT RUN.
+
+Regression fixes retain strict validation: the demo factory constructs replacement schemas before attaching old project templates; the DPG scenario now checks nonzero entity-default rejection before applying a valid default. Native fixtures physically reveal clipped controls before clicking. Optional GUI/native tooling can skip the native test in a default headless install; a skipped run cannot establish this phase gate. This provisioned run had no skips.
+
+**Next:** EV2-078.
+
+## EV2-078
+
+**Status: complete.** 4 December 2026 (Asia/Kolkata).
+
+Added [the system-authoring contract](system-authoring-contract.md), reviewed against scheduler, registration, scene, reload, project and desktop lifecycle interfaces. It defines existing-stage/positive-integer frequency edits; unchanged registration ties; next-pass eligibility; per-property source-baseline conflicts; versioned scene overrides; exact loaded project-plugin edit authority; detached buffer/disk/applied identities; syntax-only compile; explicit atomic file Save and later code activation.
+
+Package/built-in and external source remains inspectable read-only. Creating editable project code requires an explicit custom file/template workflow, not rewriting installed code. The shared workflow contract now identifies the intentional source-buffer retention exception to scene draft resolution. EV2-079–083 remain implementation work at this point; templates/complete activation/phase acceptance remain EV2-084–087.
+
+Verification: read-only scheduler/loader/desktop contract review and relative-link inspection; no runtime behavior changed in this documentation step.
+
+**Next:** EV2-079.
+
+## EV2-079
+
+**Status: complete.** 4 December 2026 (Asia/Kolkata).
+
+Added exported `SetSystemStage` / `SetSystemEvery` commands and Edit-only session facades. They validate before mutation, change the existing SystemDef in place, invalidate scheduler cache and preserve callable/module/seq/mapping order. Equal values preserve history/Redo; merged edits retain the first Undo and last Redo values. Frequency edits require a positive Python int, excluding bool/float/NumPy ints. Legacy engine frequencies <=1 retain their previous execution semantics and can be restored by Undo.
+
+SystemDef now tracks independent source stage/order/every baselines. World.add_system captures the effective registration after explicit overrides, without mutating decorator definitions or other worlds. Fingerprints include every; snapshots detach/restore stage/order/every with original code/definition references and invalidate cached order. Updated the 34-command coverage audit.
+
+Verification: **177 passed in 2.47s** across schedule commands, systems, command failure/no-op audit, world commands, state/snapshots/session/API, plugin migration and describe tests. Adjacent serialization/plugin-save/spatial/run coverage: **81 passed in 3.19s**. New 33-case schedule suite observes actual execution, ties/frequency/module gates, repeated exact identity/state/RNG Undo/Redo, invalid/no-op preservation, registration overrides and Step/Stop schedule rewind. Diff checks passed.
+
+**Next:** EV2-080.
+
+## EV2-080
+
+**Status: complete.** 4 December 2026 (Asia/Kolkata).
+
+Added engine-only `simworld.system_overrides` helpers to collect, prepare and apply portable overrides. Scene envelope version remains 1. New `editor.system_schedule` version 1 records only changed stage/order/every properties, their source defaults and module/function identity. `editor.system_order` remains a matching compatibility view; legacy-only scenes still load. Conflicting dual views reject. The full batch validates names, ownership, stages, values and defaults before any assignment; stale/unknown data reports the system/property.
+
+Plugin reload reconciles overrides within its registration rollback boundary and before component migration. Unedited properties adopt new source defaults; an edited property's changed default/owner, or removal of an overridden system, rejects the whole reload. Compatible overrides and enabled state survive. Rejected setup/override reconciliation restores the scheduler stage list in place, registrations and sequence counters. Arbitrary plugin in-place mutations of unrelated existing world data and external side effects retain the previously documented rollback limits.
+
+Verification: **151 passed in 4.08s** across new persistence/reload tests, scenes, plugin reload/data/save, recovery restore, save transactions, schedule commands and systems. Adjacent project/document preparation/recovery/serialization/snapshot/command-audit suites: **134 passed in 6.51s**. The 39 new cases include complete-batch rejection, malformed/versioned/legacy metadata, portable project moves, recovery, Step/Stop, legacy source frequencies and source/default/missing-system conflicts. Diff checks passed.
+
+**Next:** EV2-081.
+
+## EV2-081
+
+**Status: complete.** 4 December 2026 (Asia/Kolkata).
+
+Systems now offers existing-stage choices and a full-width integer frequency form beside enabled/order/module controls. Apply uses the new validated session commands and scene persistence; invalid input stays editable without state/history changes. Pickers update when source adds an existing stage, while retaining pending text and reload identity conflicts.
+
+The tree displays execution rank separately from the actual registration sequence. A pure `system_preview.system_execution` helper and selected-system notice explain the next pass at the current tick, with system-disabled → module-disabled → frequency-skipped → eligible precedence. Preview uses committed values, treats tick zero as due, preserves legacy intervals and draws no RNG/calls no system. Eligibility is not guaranteed execution if an earlier system interrupts or changes gates.
+
+Verification: **101 passed in 9.31s** across new schedule widget/preview tests, desktop/source-conflict tests and versioned persistence. After updating live choices for a newly added stage, the new schedule suite passed **31 tests in 2.14s**. Cases compare every preview to actual scheduler execution, retain invalid drafts, use Apply/Undo/Redo/save/reopen/Step/Stop, and observe module/system gates. Read-only review found no runtime blocker; its execution-rank label correction was applied. Native end-to-end system authoring remains EV2-087.
+
+**Next:** EV2-082.
+
+## EV2-082
+
+**Status: complete.** 4 December 2026 (Asia/Kolkata).
+
+Systems can open a separate basic Python text window for a selected loaded project plugin. `source_drafts.owned_plugin_path` checks authority without creating buffers: a regular direct .py file in the original project's real plugins directory, excluding package/external/nested/symlink paths. `SourceDraftStore` retains buffers by document ID/project root/canonical path. Typing changes detached text only; local text Undo remains separate from scene history. Window close/Escape hides and retains. Scene replacement keeps old buffers read-only for copy/discard; it never retargets their files. External-editor access rechecks authority.
+
+Every desktop window offers retained Python-buffer access and a separate unsaved count. Scene Save/Apply/Play do not resolve or save these buffers. Polling uses the existing timer. Content SHA-256 detects changes even with equal file size/mtime; statuses show buffer, disk and applied source identities. `ModuleState.applied_source_digest` is runtime-only, outside serialized options. The loader hashes exactly the compiled UTF-8 bytes, and reload publishes only after setup, override reconciliation and component migration succeed; failure retains the old applied identity.
+
+Quit separately offers Keep open/Discard/Cancel at this step, with discard deferred until scene decisions/save succeed. Syntax checking and file Save remain EV2-083.
+
+Verification: 30 headless draft cases; **80 passed in 1.58s** after loader publication staging review, including constructor-observation failure/success tests. Combined draft/widget/conflict/schedule/shutdown coverage: **83 passed** (15 new Qt cases). Root integration run: **109 passed in 11.92s** across desktop/file workflows, source drafts, session plugins and schedule forms. Checks cover history merge boundaries, local Undo/CtrlS isolation, selection/hide/close, same-mtime changes, external access, actual document replacement, Scene Save/Step, Preview read-only and deferred Quit discard after Cancel/failed save. Read-only lifecycle review and diff checks passed.
+
+**Next:** EV2-083.
+
+## EV2-083
+
+**Status: complete.** 4 December 2026 (Asia/Kolkata).
+
+Added explicit syntax-only compilation and file Save to retained project Python buffers. Check syntax and local Ctrl+S never execute source. Save validates UTF-8/syntax and fresh ownership, preserves file mode, writes/flushes/fsyncs a same-directory temporary and atomically replaces only the selected file. It adds/seals no scene-history command, reloads no code and marks no scene edits clean. Unchanged saves preserve exact original bytes/CRLF/inode/mtime. Newer buffer text arriving during a successful Save stays pending against the saved snapshot.
+
+External-file conflicts review one captured disk text/hash. Cancel changes nothing; Use reviewed disk explicitly adopts that exact version; Overwrite reviewed file requires the exact displayed digest again immediately before replacement. Missing files are not silently recreated. Ownership/document/mode changes, syntax errors and write/replace failures retain editable text and the previous file; temporary cleanup uses the original parent directory descriptor where supported, including directory-rename races. These are bounded pre-replacement checks, not cross-process compare-and-swap or a multi-file source transaction.
+
+Quit separately offers Save source files, Discard buffers, Keep open and Cancel. Source saves are individual explicit writes: an earlier success remains if a later member fails. Discard is deferred until scene decisions/save succeed. Failed syntax/Save, newer text during Save and unreviewed/changed pending buffers keep Quit open. Hiding/closing an individual buffer still retains it. Saved, disk and applied identities stay separate; activation remains an explicit Reload, with the integrated workflow planned in EV2-085.
+
+Verification: **60 headless source-draft cases**, **179 focused headless/loader/persistence cases passed in 2.97s**, and **130 combined Qt/headless cases passed in 12.14s**, including **31 source Qt cases**. These exercise nonexecution, exact-review conflicts, CRLF/no-op behavior, cleanup failures/races, retained newer edits, unchanged running code, independent scene history and Quit/partial-file-save behavior. Read-only implementation and documentation reviews found no remaining material blocker. Two inspected layout captures show schedule controls and saved-but-unapplied Python; these are offscreen Qt layout evidence, not EV2-087 native acceptance.
+
+Final combined command: `/tmp/simworld-native-tools/run-native-x11 env QT_QPA_PLATFORM=offscreen .venv/bin/python -m pytest tests --override-ini=addopts= -q --tb=short --basetemp=out/editor-v2/batch083-final` — **3,362 passed, zero failures/skips, in 410.01s**. Six fresh authenticated X11 probes passed **74 assertion groups**; this includes seven repeated earlier inspector flows. The [batch verification record](systems-batch-verification.json) retains current source hashes, reports, capture hashes and exact limits. Physical dual-monitor, mixed-DPI, Wayland, Windows and macOS remain NOT RUN; the system-authoring native gate remains EV2-087.
+
+Updated the README, developer/API documentation and current roadmap boundaries. The complete batch is EV2-074–083; **83 of 100 steps complete, 17 remain**. EV2-084 custom-system templates, EV2-085 integrated activation, EV2-086 observed execution and EV2-087 native authoring acceptance remain unstarted.
+
+**Next:** EV2-084.
+
+## EV2-084
+
+**Status: complete.** 4 December 2026 (Asia/Kolkata).
+
+Added a reviewed custom-system template workflow in Systems. A detached, frozen proposal captures document/world/project/directory identity, unique public Python identifier, existing stage and valid public API source. Cancel creates nothing. Explicit Create publishes one complete project/plugins/*.py file through a flushed/fsynced temporary and exclusive no-overwrite link, with fresh ownership/collision checks and anchored cleanup. No plugin code executes or registers, no scene command is added/sealed and scene dirty/clean state is untouched.
+
+Create opens a retained editable Python buffer using a private publication receipt bound to the actual created file. Forged/copied/unpublished plans cannot grant access; changed initial content/inode rejects before first opening. Subsequent Save retains the original buffer binding and normal external-file review. Once explicitly loaded from the same file, authority and applied identity transition to the live plugin. External-editor access now shares the same fresh created/live path guard. Package, symlink, nested and external source stays read-only.
+
+Verification: **54 new headless template cases**, **210 focused/adjacent cases passed in 3.11s**; **149 Qt/source/schedule/conflict cases passed in 14.41s**, including **20 new template Qt cases**. Checks cover actual typing/Create/Cancel/Escape/close, stale document/project/mode/transaction/ownership, portable names, collisions/races, write/flush/fsync/link failures, unchanged history/world/RNG and Save-before-activation. Read-only review found no remaining material blocker; diff checks passed. Explicit activation integration follows in EV2-085.
+
+**Next:** EV2-085.
+
+## EV2-085
+
+**Status: complete.** 5 December 2026 (Asia/Kolkata).
+
+Added reviewed activation of one selected plugin, including first activation of a new owned project file. Systems lists loaded plugins and available project plugin files; source buffers offer Reload. A frozen activation plan captures the document/world/project/directories, live registration/schedule identities and exact saved bytes/hash. Preparation and the review execute no Python. Explicit Reload validates the original binding and displayed saved digest, then the loader consumes those exact bytes rather than rereading a possibly changed file. Existing loaded external plugins remain explicitly reloadable without becoming writable.
+
+Pending buffers offer Save and Reload, Reload reviewed saved disk while retaining text, or Cancel. Save and Reload verifies that buffer text did not change, the original live/project binding still matches and saved bytes equal the reviewed text; another externally adopted version requires fresh activation review. Scene drafts are retained and invalidated visibly when their targets are replaced. Syntax/setup/ownership/review failure retains editable text and the previous applied identity.
+
+First activation reuses the registration rollback boundary: systems/events/actions/layers/modules, component/policy/function/module registries, stage order, sequence counters and plugin directories. Success records only the selected prerequisite directory; it never executes neighboring plugin files. Applied identity publishes after successful setup, override reconciliation and supported component migration. Arbitrary in-place mutations of unrelated world data and external Python effects remain outside rollback. Component replacement or removed systems clears incompatible scene history with a diagnostic; compatible same-name code-only reload retains history. Source Save remains outside scene history.
+
+Verification: **34 new headless activation cases**, fresh root run **276 passed in 5.86s** across activation, loader/reload/isolation, source buffers/templates, overrides and portable scenes; **32 new Qt activation cases** plus the source/template integration run **83 passed in 30.04s**. Separate adjacent Qt run passed 299 cases; old reload fixtures now choose the explicit review. The existing full **17-group native inspector probe passed** after physically driving its new review controls. Tests include selected-file activation without neighbors, exact reviewed execution through late disk changes, rollback, all binding drifts, syntax/write/runtime failures, retained pending/field drafts, history boundaries, fresh-project activation → relative scene Save/reopen → observed frequency. Read-only review found no remaining material blocker; diff checks passed.
+
+**Next:** EV2-086.
+
+## EV2-086
+
+**Status: complete.** 5 December 2026 (Asia/Kolkata).
+
+Systems now separates the next-pass eligibility prediction from actual observed execution. Scheduler stores one immutable last-pass record with a monotonically increasing attempt ID, captured pass tick, actual decision ticks, stage slots and ran/skipped/failed/not-reached results. It observes the real enabled/module/frequency branches and distinguishes system, system-command, event and stage-command failures. Snapshot order, gate calls, commands, dispatch, clock semantics and RNG consumption are preserved. Weak definition/function identity checks prevent a replaced implementation or reused object ID from receiving earlier execution credit without retaining removed code.
+
+A pure system_observations.system_observation helper reads records without executing, sorting or warming scheduler caches. The compact Qt panel shows version-bound outcomes, optional last measured duration and existing cumulative profiler totals by name. Profile/Reset are runtime diagnostics outside scene history and dirty state. Labels explain timing scope, failed attempts, overhead, name-based accumulation across implementations and retention after Stop/Restore. Long summaries are bounded with complete recorded detail in tooltip/accessibility text; pending scene fields/focus are not rebuilt.
+
+Verification: **21 new headless cases**; **126 focused scheduler/run/events/state/benchmark tests passed in 1.35s**. **10 new Qt cases**; **86 adjacent observation/schedule/system tests passed in 3.20s**. Covered actual traces, live gate/tick changes, all failure phases, exact profiling clock reads, safe primitive exception diagnostics without user str/repr/metaclass/equality hooks, immutable bounded/garbage-collectable records, stale/replaced/unweakrefable identities, pure queries, Preview diagnostics and retained Stop state. Read-only review found no remaining material blocker; compile/diff checks passed. Native end-to-end authoring acceptance follows in EV2-087.
+
+**Next:** EV2-087.
+
+## EV2-087
+
+**Status: complete.** 5 December 2026 (Asia/Kolkata).
+
+Passed the system-authoring native acceptance gate. A new isolated static project drives all claimed editor actions through xdotool on authenticated X11: template Cancel/name conflict/Create, retained source typing, syntax failure and valid Save without execution, hide/reopen/local Ctrl+S, external-file Cancel/Use reviewed disk/Overwrite and stale-digest rejection, first activation and stale review, stage/frequency Apply with cross-window exact Undo/Redo, actual frequency/module/system gates, Profile/Reset and exact Stop, failed setup/override activation, pending Save and Reload versus saved-disk activation, class migration/history boundaries with retained conflicts, and scene Save/reopen executing saved code while the old buffer remains read-only. Fixture construction and external actor writes are labeled separately.
+
+The new probe passed **14 groups with 21 verified PNG hashes**; its standalone wrapper passed in **53.53s**. An initial combined run passed 3,533 tests but exposed an older workspace fixture that did not confirm the new Reload review. That fixture now physically selects the reviewed saved version; its focused rerun passed in **13.25s**. Fresh complete gate: **3,534 passed, zero failures/skips, in 483.06s**. Seven fresh native probes passed **88 assertion groups**, including seven repeated earlier inspector assertions. No application runtime change was needed for the older fixture correction.
+
+The [phase verification record](system-authoring-phase-verification.json) retains exact commands/log hashes, the failed-attempt explanation, source hashes, fresh native reports and captures. Reviewed native images show saved-but-unapplied source, schedule/eligibility controls, retained unsaved text after disk activation and reopened execution. Scope remains one authenticated virtual X11 screen at 1800×1000/DPR1; physical dual monitors, mixed DPI, Wayland, Windows and macOS are NOT RUN. The runtime-failure native flow covers plugin setup/activation; scheduled-function failure paths have focused scheduler coverage. Phase F is complete; scale/accessibility work begins at EV2-088.
+
+**Next:** EV2-088.
+
+## EV2-088
+
+**Status: complete.** 5 December 2026 (Asia/Kolkata).
+
+Recorded the pre-hierarchy desktop interaction baseline with a reproducible benchmark tool and 17 focused new cases (29 adjacent cases passed in 0.70s). A three-configuration native smoke passed before the retained run. The complete retained baseline passed 27 fresh serial worker processes in 540.53s: 1k/3k/10k populations × Simulation-only, Entities-only and all-five windows × 3 repeats, 3 warmups and 10 retained samples each. Every pooled timing has 30 raw samples with median, nearest-rank p95 and min/max; import/fixture/desktop construction are separate.
+
+Reports retain actual visible/constructed handles, hidden refresh work, exact full-ID input targets, current 400-row presentation cap, actual query counts, CPU/OS/RAM/affinity/versions/DPI, xdotool/helper provenance, per-stage current/peak RSS and exact source/archive hashes. Native latency includes process startup/IPC/dispatch/paint, separately from synchronous/API/QtTest callback metrics. The measured runtime is archived before EV2-089. Source drift fails the batch; credentials, settings, recovery and unrelated files are excluded.
+
+All workers preserved world fingerprint, store order, RNG, history token, dirty state and tick 0. One shared session/controller and inactive simulation timer were verified; measured advance calls were zero and one explicit Edit timeout called advance exactly once without a tick. At 10k, all-five refresh+pending paints measured median/p95 **344.32/414.94ms**, and native Entities search including IPC **564.08/678.59ms**. Whole-worker after-sample RSS ranged 120.7–202.4 MiB, including retained correctness oracles/instrumentation; this is not per-window allocation or realtime capacity.
+
+See the [protocol/results](interaction-baseline.md) and [verification record](interaction-baseline-verification.json), including the retained source archive. Native scope is one virtual X11 screen at 1800×1000/96 DPI/DPR 1; physical multi-monitor/mixed DPI, Wayland and other operating systems remain NOT RUN. No editor runtime code changed in this step. Read-only review and retained artifact/hash checks passed.
+
+**Next:** EV2-089.
+
+## EV2-089
+
+**Status: complete.** 5 December 2026 (Asia/Kolkata).
+
+Added a complete immutable, GUI-independent hierarchy model with stable slot-order traversal, deterministic cycle-cut parents, full generational IDs and explicit total/match/context/filtered/visible/collapsed counts. Name or exact-ID filtering combines with AND component requirements; unmatched ancestors remain context without implicitly matching descendants. Unknown types create no stores. Reverse ancestor propagation handles deep paths linearly. Active filters temporarily reveal matching paths without changing caller collapse IDs.
+
+Entities now provides branch-column Expand/Collapse, Expand all/Collapse all, component/name filters and counts over the full model. Branch clicks and outside releases do not change selection. Passive rebuilds block selection signals and retain hidden selections/primary, focused field text/caret/local Undo and pending drafts. Ctrl/Shift selection retains hidden live IDs. Document replacement resets collapse state; stale-generation/item callbacks cannot target a reused slot. Visual indentation is bounded while tooltips retain actual depth. Legacy Dear PyGui hierarchy behavior is unchanged.
+
+Verification: 23 new pure cases; **91 focused hierarchy/commands/GUI-model/API cases passed in 2.62s**. **80 adjacent Qt/desktop/selection/workspace cases passed in 15.86s**; the final branch-release guard reran all **12 new Qt cases, passing in 2.65s**. Tests cover 10k depth, full models beyond 400 rows, cycles, IDs above 2**53, unknown/AND filters, temporary expansion, read neutrality and retained drafts/selection. Pure and UI read-only reviews found no material blocker. Bounded row materialization is the next step, EV2-090.
+
+**Next:** EV2-090.
+
+## EV2-090
+
+**Status: complete.** 5 December 2026 (Asia/Kolkata).
+
+Added an immutable row-window helper over the complete filtered/collapsed hierarchy, with clamped integer starts, positive limits, exact source row identities/full IDs and short tail ranges. The Qt tree now materializes at most 400 rows. Earlier/Later, one-based First row and a labeled model-range scrollbar reach the entire result, with explicit range counts; normal tree scrolling stays inside that range. Reveal primary scrolls within the current range or opens one containing the same full ID without changing selection or clearing filters/collapse.
+
+Range rebuilds preserve hidden selections and their primary, pending field objects/text/caret/local Undo, and stable full-ID anchors where possible. Ctrl/Shift selection retains off-range IDs. Per-item actions validate document, widget ownership and live generation; an old document's range request rejects. Filters position near the first direct match. A header-stretch issue caught by a real row-click test was corrected so the Branch action cannot absorb ordinary row selection.
+
+Verification: **24 new pure window cases; 59 focused helper/model/hierarchy cases passed in 1.22s**. **112 combined Qt/window/hierarchy/desktop/selection/workspace cases passed in 18.53s**, including seven new range cases and twelve retained hierarchy cases. Checks cover 10,000 entities and last-ID reachability, rows beyond the old cap, tail/empty ranges, query/context counts, off-range additive selection, retained focus/drafts, stale item/document callbacks, and delete/reparent Undo restoring supported world/order/RNG/history. Compile/diff checks passed. Explicit range navigation is documented; this step does not claim seamless full-model virtualization or a performance improvement without comparison to EV2-088.
+
+**Next:** EV2-091.
+
+## EV2-091
+
+**Status: complete.** 5 December 2026 (UTC).
+
+Defined one keyboard policy for core windows, detached dialogs and instance fields. ValueRow Enter/keypad Enter validates and commits once, retains invalid text, and Escape discards only the focused pending field. Native text Undo/Delete and multiline source Enter/local Ctrl+S stay local. Delete/Duplicate require viewport or entity-hierarchy focus; shared scene/file/search actions still pass through the single dispatcher and modal/availability guards. Modified viewport keys cannot fall through into plain tools.
+
+Added explicit focus paths, core accessible names/label buddies and full-model hierarchy arrows/Home/End/Page navigation across bounded ranges. Branch navigation retains document/full-ID/generation checks. Custom dialogs suppress incidental first-button defaults, including dynamically added buttons, while preserving deliberately marked Entity Creator Create and source-review Cancel defaults. Focused button Enter runs once; table delegates commit cells without also accepting the dialog. Qt's own file/input/message dialogs retain native behavior.
+
+Verification: **185 combined keyboard/hierarchy/desktop/source/multi-field Qt cases passed in 66.02s**. After the final dynamic-button and creator-table regressions, **all 40 keyboard cases passed in 12.34s**. Checks include keyboard Create, scene Save/Open/New Cancel, local source typing/Undo/Save, field validation/cancellation, text and modal shortcut guards, row-range seams and retained focus/drafts/world/store/RNG/history. Read-only runtime and prior range reviews found no material blocker; diff checks passed. The developer guide records the key/focus matrix. Native assistive-input and platform-boundary evidence follows in EV2-093.
+
+**Next:** EV2-092.
+
+## EV2-092
+
+**Status: complete.** 5 December 2026 (UTC).
+
+Added shared Display preferences in every native Edit menu and action search: Light/High contrast and whole-number 8–22 point fonts. The dialog stages choices and explicitly applies them, persisting only two appearance QSettings keys. Invalid saved values fall back safely; actual active/inactive/disabled, placeholder, selection and inline-feedback palette contrasts are checked. Textual diagnostics and standard disabled states remain visible. Scene commands/saves, plugin source, history, world/order/RNG/time and the single simulation clock are unaffected.
+
+The QApplication appearance service uses copied original font/palette/stylesheet and ordered live leases. Latest creation/Apply owns global presentation; closing another owner leaves it alone, closing the owner restores the latest live preferences, and closing the last restores exact originals. Existing widgets and text documents remain intact, including pending fields, source text, focus, caret/selection and local Undo.
+
+Native content now scrolls around its retained panel/splitter tree at large fonts or small windows; source actions use two columns, field labels wrap, source ownership text loses its fixed pixel cap, and tool feedback reserves two font-relative lines. Review caught a focused field falling outside the outer scroll area after growing 8→22 pt. A coalesced, QObject-bound reveal after actual range/layout updates now keeps the same focused descendant visible without refocusing/rebinding; stale focus, hidden areas and shutdown are guarded.
+
+Verification: **19 new appearance-service/dialog cases and 10 new layout cases**. Earlier adjacent run **149 passed in 45.38s**; final combined appearance/layout/keyboard/workspace/tools/schedule run **124 passed in 33.83s**, including the new focus-visibility regression. Read-only reproduction confirms both nested viewports retain the focused field after 8→22 pt, with no further material issue. Compile/diff checks passed. These are logical-font and offscreen layout checks; actual available native scaling/accessibility exposure is next, with physical mixed-DPI support not inferred from them.
+
+A subsequent read-only failure-path review reproduced an appearance lease surviving a DesktopApp constructor exception. Initialization now cleans its own partial subscriptions/timer/windows and releases the lease before re-raising the original error. Two early/late constructor regressions passed; the final appearance-service file passed **21 cases in 2.02s**, restoring exact prior presentation and live lease identities while preserving the prior editor. The existing **14-group native system-authoring probe passed again** through its wrapper in **50.85s** against the scrollable layouts. No extra simulation clock is added; focus visibility uses deferred presentation callbacks with QObject lifetimes.
+
+Visual inspection of the first EV2-093 capture exposed Qt stylesheet font caching: locally styled bold/error labels retained the old point size. Appearance now refreshes existing style caches after actual global font/palette/stylesheet changes, including restoration, without assigning explicit per-widget fonts or resetting text. Relayout also exposed an idle viewport resize calling pointer_up and sealing an unrelated history merge group; resize now finishes only active gesture/stroke/pointer/capture state. Final **23 appearance cases passed in 4.44s**, including real header/hint/error/source controls at 8→22→8 and cached theme colors. The final **148 adjacent appearance/layout/source/shutdown/viewport gesture cases passed in 36.21s**, preserving exact history state and active resize cancellation. Fresh native captures are regenerated against this correction.
+
+
+
+**Next:** EV2-093.
+
+## EV2-093
+
+**Status: complete.** 5 December 2026 (UTC).
+
+Added two isolated actual-X11 probes at DPR 1 and emulated uniform DPR 1.5. The same virtual 1800×1000 screen has logical geometry 1800×1000 and 1200×667 respectively. Real xdotool move/resize and pointer locations verify logical-to-physical coordinates. An actual external offscreen move is followed by explicitly labeled API placement recovery. Native input switches independent windows, opens/cancels a tool choice, types an instance draft and cancels only that draft with Escape.
+
+Queries record Qt accessible names/descriptions/roles/values/states/actions/key bindings, and an external gdbus/busctl client genuinely reaches the application, editor, Position.x field and action interfaces over a disposable private AT-SPI bus (72 queried nodes in each retained case). No accessible action or screen reader is driven. A separate labeled API phase applies High contrast/22 pt and observes retained focus, actual input/label/styled-error/bold-heading font sizes, focused centers inside both scroll viewports and screenshots. Field/widget caches are corrected under EV2-092, rather than treating their old-font capture as acceptance.
+
+The wrapper overrides an offscreen parent with native xcb, removes inherited bus addresses and uses a dedicated process group with TERM/KILL cleanup. A synthetic timeout test verifies descendant termination; non-POSIX paths skip explicitly. Reports retain source/helper/image hashes, native geometry/targets, toolkit and external-bus observations, and exact world/store/RNG/history/dirty/selection/time invariants. One shared controller and one inactive simulation timer remain; advances and ticks are zero.
+
+Final focused command used an authenticated private X11 helper, an intentionally offscreen test parent and a poisoned inherited AT-SPI address: **3 tests passed in 15.53s** (two native scale cases plus process cleanup). Both cases passed **7 assertion groups**, with **8 verified PNGs total**; current source guards and all invariants passed. Earlier probe-only corrections handled Qt's Button/PushButton enum alias and bounded the accessibility traversal to the relevant editor branch. No runtime code was added by this probe. The first combined run passed 3,692 cases and failed one older native workspace fixture. Its click helper did not scroll to the now-clipped Systems Reload button. The helper now scrolls existing bars using actual X11 wheel input and checks the widget under the pointer before clicking. All eight workspace workflows passed on recheck (**1 test in 14.03s**). The application runtime was unchanged. Fresh combined gate completed on **7 December 2026 (Asia/Calcutta)**: **3,693 tests passed, zero failures/skips, in 607.66s**. Nine fresh native probe reports passed **102 assertion groups**, including the seven accessibility groups repeated at DPR 1/emulated DPR 1.5 and seven earlier inspector assertions repeated by a broader probe. All 331 frozen code/config hashes match before/after the suite. The [batch verification record](authoring-scale-batch-verification.json) preserves the earlier failure and focused correction, fresh logs/reports, hashes, reviewed images and limitations. This verifies EV2-084–093 as a batch; seven release steps remain and EV2-094 is next.
+
+**NOT RUN:** physical dual monitors, physical mixed-DPI/per-monitor transitions, Orca or other screen-reader acceptance, Wayland, Windows and macOS. Actual object exposure, contrast and emulated uniform scaling do not certify accessibility or those unavailable configurations. The next seven steps are the release/lifetime/optimization/migration/install/handoff audits; EV2-094 is next.
+
+**Next:** EV2-094.
+
+## EV2-094
+
+**Status: complete.** 7 December 2026 (Asia/Calcutta).
+
+Added 30 repeated close/reopen/raise/minimize/restore cycles over four auxiliary windows, eight project replacements with a retained stale input, Cancel checks, artificial disconnected-display recovery and four shutdowns immediately after queued font relayout. The audit found and fixed a strong reference in the queued focus-reveal callback; weak references now allow final disposal.
+
+**Verification:** 49 passed, zero failures/skips, 42.92 s. One timer/advance owner, unchanged listener/action sets, stale-binding rejection and weak-reference/top-level-widget disposal checks passed. [Evidence](lifetime-verification.json). This is deterministic Qt API stress; physical display disconnection is NOT RUN.
+
+**Next:** EV2-095.
+
+## EV2-095
+
+**Status: complete.** 7 December 2026 (Asia/Calcutta).
+
+Recorded a justified **no application performance change** after nine fresh native workers (all five windows; 1k/3k/10k entities; 21 samples per metric/population). Refresh-plus-paint median/p95 was 71.15/81.99, 128.81/157.03 and 348.60/362.70 ms. Native search reached 1182.54/1283.89 ms at 10k; no realtime capacity or speedup is claimed. Full-model cache invalidation and input debounce require separate contracts.
+
+All workers preserved fingerprint/order/RNG/history/dirty/tick; all 18 supported canvas/tree image pairs were exactly equal. Raw timing noise, RSS, worker/source/image hashes and a frozen source archive are retained in the [decision and protocol](performance-decision.md) and [verification](performance-decision-verification.json). Benchmark tool checks also passed; see the linked log for the exact count.
+
+**Next:** EV2-096.
+
+## EV2-096
+
+**Status: complete.** 7 December 2026 (Asia/Calcutta).
+
+Audited supported legacy world/scene/project inputs, recovery, reviewed schema migration, schedule overrides, exact-byte source activation, source saving and plugin/save failure boundaries. Six new integration cases exercise all five open windows: supported replacements reject retained instance/type/activation/file drafts, and unsupported old/future versions preserve the current document.
+
+**Verification:** 354 passed, zero failures/skips, 53.98 s. Includes injected save checkpoints and killed-writer recovery; supported fingerprint/order/RNG comparisons; visible read-only old source text; and existing stale review/reload rollback checks. [Audit matrix, sources and exact log](failure-boundary-verification.json). Scene-v0 requires an explicit migration; arbitrary trusted-Python side effects and cross-process source-write races remain outside the documented transaction guarantees.
+
+**Next:** EV2-097.
+
+## EV2-097
+
+**Status: complete.** 7 December 2026 (Asia/Calcutta).
+
+Reran the delivered workflows with actual X11 pointer/keyboard input and unmodified native file dialogs. Entity/type/system/world edits, migration review/conflicts, source Save/Reload, scene/project files, interrupted recovery, viewport tools and shared Preview/Restore passed.
+
+**Verification:** 10 pytest checks passed, zero failures/skips, 302.22 s; nine fresh native reports contain 102 assertion groups (including repeated inspector flows and two scale variants, not 102 unique features). Six new screenshots were visually inspected and retained, with source/image hashes in the [native release evidence](release-native-verification.json). Large fonts require scrolling and can truncate compact status/header text. One virtual X11 screen and emulated uniform DPR 1.5 do not establish physical multi-monitor, screen-reader, Wayland, Windows or macOS acceptance; those paths remain NOT RUN.
+
+**Next:** EV2-098.
+
+## EV2-098
+
+**Status: complete.** 7 December 2026 (Asia/Calcutta).
+
+Published the [desktop user guide](../../docs/desktop-guide.md), updated the deep developer guide and reconciled README/design/workflow status. Covers all five windows, type versus instance editing, shared history, source buffer/disk/applied versions, Save/Reload, Preview/Restore, stale drafts, failure outcomes and recovery exclusions. Deferred tools and unverified display/platform paths are explicit; the PDF remains labeled as its earlier dated snapshot.
+
+**Verification:** three complete model examples ran independently in subprocesses/temp directories; 19 focused documentation/API checks passed in 0.99 s; 454 local Markdown links resolved; desktop launcher help and whitespace checks passed. [Publication sources and example evidence](guide-verification.json).
+
+**Next:** EV2-099.
+
+## EV2-099
+
+**Status: complete.** 7 December 2026 (Asia/Calcutta).
+
+Fresh isolated **non-editable wheel installs** passed for core-only, Qt desktop and retained Dear PyGui environments. All 97 package Python sources matched the checkout; pip checks, optional-import boundaries, launcher help/missing-Qt guidance, exact command/scene/Restore comparisons and bounded native launch/disposal passed. Fresh Qt smoke used cached 6.12.0; the main native suite used 6.12.1. [Installation evidence](installation-verification.json) retains actual versions, wheel/log hashes and the corrected deleted-timer harness attempt.
+
+**Final regression:** 3,702 passed, zero failures/skips, 624.51 s. Nine freshly rerun native reports contain 102 assertion groups, including repeats. A separate actual-xcb lifetime run passed four checks in 12.60 s. All 333 frozen code/config hashes were unchanged. [Regression command, complete reports, source guard and limits](release-regression-verification.json).
+
+**Next:** EV2-100.
+
+## EV2-100
+
+**Status: complete.** 7 December 2026 (Asia/Calcutta).
+
+Published the [local release handoff](release-handoff.md) with delivered scope, the fresh 3,702-test regression result, native workflow/lifetime evidence, isolated wheel installations, measured interaction costs, exact image/state comparisons, known limits and NOT RUN configurations. Reconciled current README/developer/window/workflow status without rewriting historical gate counts. All 100 roadmap steps now have sequential progress entries and checked plan items; no next implementation step remains.
+
+**Verification:** all 333 tested code/configuration hashes still match; the 336-file code/guide archive was checked against its internal checksums; all seven current gate records passed; the three executed guide programs remain byte-identical; current local documentation links resolve and whitespace checks pass. The [final handoff verification](release-handoff-verification.json) records the exact ledger, source/archive/document/evidence hashes and final link count. Physical mixed/dual monitors, screen-reader interaction, Wayland, Windows/macOS and other interpreter/platform matrices remain explicitly NOT RUN, with deferred tools listed separately from completed scope.
+
+**Next:** none — local release handoff recorded.

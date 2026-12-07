@@ -41,6 +41,7 @@ ACTION_CATALOG = (
     ActionSpec('welcome', 'Welcome…', '', 'Create a world, open a project or try the example.'),
     ActionSpec('browser', 'Project browser…', '', 'Browse scenes, prefabs, schemas and plugin source locations.'),
     ActionSpec('reset_layout', 'Reset workspace', '', 'Reset panel layouts and bring editor windows onto available screens.'),
+    ActionSpec('preferences', 'Display preferences…', '', 'Choose a readable font size and light or high contrast theme for the desktop.'),
     *(ActionSpec('workspace.' + name, name + ' workspace', '', 'Show the ' + name + ' window set while keeping draft windows reachable.')
       for name in ('Build', 'Inspect', 'Code')),
     ActionSpec('tool.select', 'Select tool', 'Q', 'Select entities or drag the selection together as one edit.'),

@@ -241,8 +241,8 @@ class ProjectManager:
         return [name for name in world.plugin_names()
                 if name not in stamps or self._mtime(world.modules[name].options["file"]) != stamps[name]]
 
-    def reload_plugin(self, world, name):
-        result = world.reload_plugin(name)
+    def reload_plugin(self, world, name, *, path=None, _source_bytes=None):
+        result = world.reload_plugin(name, path=path, _source_bytes=_source_bytes)
         name = name if name.startswith("plugin:") else "plugin:" + name
         self._plugin_mtimes.setdefault(world, {})[name] = self._mtime(world.modules[name].options["file"])
         return result

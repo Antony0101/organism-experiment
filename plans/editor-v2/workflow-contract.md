@@ -1,10 +1,20 @@
 # Shared desktop workflow contract
 
-EV2-002 defines the behavior to verify while implementing the
-[native desktop milestone](00-desktop-windows.md). It is a target contract, not
-a claim that the native UI already exists. The [window design](desktop-windows.md)
-explains the intended user experience; this document fixes the decisions needed
-to implement and test it.
+This contract began at EV2-002 and now reflects implementation through EV2-100.
+All 100 steps are complete; the [local release handoff](release-handoff.md) and
+[regression gate](release-regression-verification.json) record actual final results.
+The [desktop guide](../../docs/desktop-guide.md) describes the delivered workflows.
+[Lifetime](lifetime-verification.json), [failure boundaries](failure-boundary-verification.json)
+and [native release workflows](release-native-verification.json) have fresh evidence. The [window design](desktop-windows.md)
+explains the user experience, and dated verification records preserve the
+evidence for each completed milestone. The
+[systems batch record](systems-batch-verification.json) covers EV2-074–083;
+the [system-authoring native gate](system-authoring-phase-verification.json)
+passed at EV2-087 on the recorded X11 configuration.
+The subsequent [EV2-084–093 batch](authoring-scale-batch-verification.json)
+passed 3,693 tests without failures/skips and 102 native assertion groups.
+Its scale/AT-SPI observations retain explicit API-only phases and unavailable
+physical monitor, screen-reader and platform configurations.
 
 ## Document and window ownership
 
@@ -33,9 +43,15 @@ are best effort where the compositor restricts them.
   distinct action labels for Remove from entity and Delete type.
 - Python-owned types are inspected and source-linked. The schema form does not
   rewrite Python definitions. Unsupported prefab migrations reject before Apply.
-- Systems initially edits existing enabled/order and module-enabled settings.
-  Stage/frequency remain read-only until EV2-079–081; source drafting follows at
-  EV2-082–085. Reads/writes are declarations, not dependency enforcement.
+- Systems edits enabled/order, an existing scheduler stage, positive integer
+  tick frequency and module-enabled settings. These are reversible scene edits
+  with compatible saved overrides. Its next-pass eligibility preview uses the
+  current world tick and enabled/module/frequency gates; it does not execute a
+  system. Reads/writes are declarations, not dependency enforcement.
+- Owned-plugin source buffers support syntax checks and explicit file Save.
+  Reviewed templates publish one new project file without execution. Explicit
+  Reload activates exact reviewed saved bytes, with separate unsaved-buffer
+  choices. Actual observed execution/timing is separate from next-pass prediction.
 - World edits supported settings/resources and layer/terrain definitions.
   Dimensions/reserved runtime resources remain protected. Overlay preferences
   are separate from simulation data.
@@ -49,6 +65,19 @@ belongs to a focused text control; scene Undo is dispatched once when no text
 editor owns that shortcut. Delete cannot leak from typing into entity deletion.
 Separate Enter/Apply commits seal the history merge boundary; continuous gestures
 retain their deliberate merge grouping.
+
+Plain/keypad Enter validates one field once; Escape discards only its pending
+value. Delete/Duplicate shortcuts require viewport/hierarchy focus. Custom
+dialogs suppress incidental first-button defaults while retaining explicit
+Create/Cancel decisions and native table/multiline editing. Full-model hierarchy
+keys can cross the bounded row range without weakening full-ID/document guards.
+
+Appearance is desktop-only QSettings state. Light/High contrast and 8–22 point
+fonts change retained widgets in place. Scrollable content and deferred focus
+visibility do not rebind fields or invoke session edits. The shared QApplication
+uses ordered live style owners and exact original restoration, including failed
+construction cleanup. There is still only one simulation timer; presentation
+scroll callbacks never advance the world.
 
 A controller operation suppresses conflicting mutations and collects synchronous
 session notifications until the outer operation finishes. Publish refreshed
@@ -91,22 +120,24 @@ working batch-edit control.
 
 Window paint/refresh/open/close never calls `World.step` or adds another timer.
 Minimizing an auxiliary editor does not affect simulation speed. Simulation
-exceptions pause the shared session and show diagnostics. Existing snapshot
-limitations and the stale Brain cache remain explicit until their owning steps;
-this port cannot silently claim to repair them.
+exceptions pause the shared session and show diagnostics. Stop restores supported
+authored data, store order, RNG, policy state and schedule configuration under
+the snapshot/cache contract. Unsupported runtime objects and arbitrary external
+effects performed by trusted Python remain outside that guarantee.
 
 ## Save, replacement and close
 
 | Intent | Required behavior |
 | --- | --- |
 | Close a clean auxiliary editor | Hide/close only that view; keep the document and simulation alive |
-| Close an editor with a draft | Apply/Discard/Cancel; Cancel preserves the window and its text |
+| Close an editor with a scene draft | Apply/Discard/Cancel; Cancel preserves the window and its text |
 | Save scene | Resolve scene drafts, request a path if needed, save committed Edit state; failure preserves prior dirty state and remains alive |
-| Save All | Review accepted drafts/files, apply supported scene drafts, save with per-item outcomes; source is not automatically activated |
-| Save Python source, when delivered | Check conflicts and write explicitly; separate from scene dirty state and code activation |
+| Save All | Review/apply supported scene drafts and save scene/project members; Python buffers are outside this action |
+| Save Python source | Check syntax, ownership and disk conflicts, then atomically write the explicitly selected file; separate from scene dirty state and code activation |
 | Reload, when requested | Edit-only, explicit trusted-code activation; preserve documented rollback/history boundaries |
 | Play with pending scene drafts | Resolve or cancel before capturing the preview snapshot |
-| New/Open/main-window close/Quit | Resolve all drafts plus dirty scene state; Save/Discard/Cancel; failure or Cancel aborts the operation |
+| New/Open | Resolve scene drafts and dirty scene state; retain old source buffers read-only under their original document identity |
+| Main-window close/Quit | Resolve scene work and separately review unsaved source buffers; a failed save or Cancel aborts exit |
 
 Global decisions suspend conflicting actions across all windows and pause preview
 advancement. Cancel restores the previous mode/advance behavior and keeps the
@@ -114,14 +145,34 @@ pre-preview snapshot. In Preview, saving the authored scene requires returning t
 Edit under an explicit decision; no implicit adoption of simulated state.
 Force-kill/power loss is recovery scope, not cancelable-close behavior.
 
-Project multi-file save consistency and edit autosave are strengthened in the
-trust phase. The foundation must report existing disk/rollback limitations
-truthfully rather than marking a partial write clean. Unimplemented source
-drafts/autosave capabilities are not exposed as working controls.
+The [system-authoring contract](system-authoring-contract.md) specifies a scoped
+exception for Python source buffers (EV2-082–083). They have their own file dirty
+state and Save action. Closing their window hides and retains text; scene Save,
+Save All and Play never apply or save it. Document replacement retains the old
+buffer read-only under its original identity. Quit separately reviews unsaved
+source buffers with Save source files, Discard, Keep open and Cancel; Keep open
+aborts Quit and raises them. Syntax checks compile without executing Python.
+Local Ctrl+S saves only that source buffer. External-change review offers Cancel,
+Use reviewed disk or Overwrite reviewed file, with the exact reviewed digest
+rechecked before changing the buffer/file. Missing files are not recreated.
+These buffers never enter the scene draft Apply transaction or scene Undo
+history. File saves are individually atomic: earlier explicit successful writes
+remain if a later Quit save fails or is canceled, and Quit stays open if text
+remains unsaved. Buffer discards are deferred until the exit decision commits.
+Step/Play continues using applied code after a source Save. Activation review
+executes exact saved bytes only after rechecking the original live/file binding.
+Save and Reload requires the saved bytes to equal the reviewed buffer text;
+Reload reviewed saved disk retains unsaved text. Cancel changes neither version.
+
+Project multi-file save consistency and edit autosave use the completed trust
+phase's recoverable commit protocol. Recovery captures supported committed
+authoring state; unapplied forms and unsaved Python buffers are explicit
+omissions. A source Save is separate from that project transaction.
 
 ## Acceptance cases
 
-These are native milestone checks to implement alongside the owning steps:
+These checks belong to their recorded milestones, including the completed
+EV2-087 system-authoring physical-input acceptance:
 
 1. Five distinct native handles remain one session/history/timer; independent
    move/resize and available monitor/DPI behavior are recorded.
@@ -131,7 +182,10 @@ These are native milestone checks to implement alongside the owning steps:
    be undone from another window with exact fingerprint/store order.
 4. User-schema Apply/Cancel is atomic; unsupported affected prefab cases reject;
    Python-owned types cannot be overwritten by the schema form.
-5. Enabled/order/module edits match actual execution and saved-scene overrides.
+5. Enabled/order/stage/frequency/module edits match scheduler rules and
+   saved-scene overrides. The next-pass preview follows current-tick gates
+   without executing code; actual execution outcomes and optional timings are
+   recorded separately and remain visibly historical after Restore.
 6. A typed draft survives harmless window switching, but cannot apply to a
    deleted/reused entity, a replacement world or an obsolete schema class.
 7. Enter/Apply, text Undo and Delete preserve input focus without duplicate scene

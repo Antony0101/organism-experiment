@@ -1,6 +1,6 @@
 """Contextual viewport controls; tool preferences are separate from authored data."""
 from copy import deepcopy
-from PySide6.QtCore import Qt, QSize
+from PySide6.QtCore import Qt, QSize, QEvent
 from PySide6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QLabel, QComboBox,
                               QLineEdit, QDoubleSpinBox, QSpinBox, QPushButton, QSizePolicy, QCheckBox)
 from .commands_world import Brush, PaintLayer
@@ -14,6 +14,15 @@ TOOL_LABELS = {'select': 'Select', 'paint': 'Paint', 'spawn': 'Place prefab', 'e
 
 class _ToolFeedback(QLabel):
     """Reserve two lines without making canvas geometry depend on the text."""
+
+    def reserve_lines(self):
+        self.setFixedHeight(self.fontMetrics().lineSpacing() * 2 + 4)
+        self.updateGeometry()
+
+    def changeEvent(self, event):
+        super().changeEvent(event)
+        if event.type() in (QEvent.Type.FontChange, QEvent.Type.ApplicationFontChange):
+            self.reserve_lines()
 
     def sizeHint(self):
         return QSize(0, self.minimumHeight())
@@ -132,7 +141,7 @@ class ContextTools(QWidget):
         layout.addWidget(self.sample_controls)
         self.message = _ToolFeedback()
         self.message.setWordWrap(True)
-        self.message.setFixedHeight(self.message.fontMetrics().lineSpacing() * 2 + 4)
+        self.message.reserve_lines()
         self.message.setTextFormat(Qt.TextFormat.PlainText)
         layout.addWidget(self.message)
         self.tool.activated.connect(self.choose_tool)

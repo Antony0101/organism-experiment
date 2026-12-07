@@ -18,7 +18,7 @@ from ..components import Parent
 from ..errors import NotAComponentError
 from ..registry import COMPONENTS, FieldInfo, component_from_dict, component_name
 from .errors import EditorError, ValidationError
-from .fields import coerce_value
+from .fields import coerce_value, widget_kind
 from .hierarchy import children_of, descendants, display_name, parent_of, unique_name, would_cycle
 
 __all__ = ["Command", "Composite", "CommandStack", "CreateEntity", "DeleteEntity",
@@ -494,6 +494,10 @@ class SetFields(Command):
             equal = _same_configuration(old, self.new)
         else:
             equal = old == self.new
+            if equal:
+                fields = {field.name: field for field in COMPONENTS.get(self.name).fields}
+                equal = not any(widget_kind(fields[key]) == 'entity' and type(old[key]) is not int
+                                for key in self.new)
         if equal:
             self.noop = True
             return

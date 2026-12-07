@@ -1,25 +1,41 @@
 # Native desktop editor windows
 
-**EV2-001–063 delivered; later workflows below remain design targets.**
+**EV2-001–100 complete.** The [local release handoff](release-handoff.md) links
+the final regression/install evidence and explicitly unverified configurations.
+Use the [desktop user guide](../../docs/desktop-guide.md) for current controls.
+The [fresh native release workflows](release-native-verification.json),
+[lifetime audit](lifetime-verification.json) and
+[failure-boundary audit](failure-boundary-verification.json) supplement the
+earlier dated gates. The [performance decision](performance-decision.md) records
+the measured stress limit and justified no-change outcome.
 The [progress log](progress.md) and [native gate](native-verification.json) record
 the first usable frontend and its untested monitor/platform configurations.
+The [inspector phase gate](inspector-phase-verification.json) preserves the
+completed EV2-077 acceptance evidence; the
+[systems batch record](systems-batch-verification.json) records EV2-074–083.
+The [EV2-087 system-authoring gate](system-authoring-phase-verification.json)
+passed; available display/platform limits remain explicit.
+The [earlier batch record](authoring-scale-batch-verification.json) adds the
+hierarchy, keyboard, appearance and bounded accessibility checks: 3,693 passing
+tests and 102 native assertion groups across nine fresh reports. Uniform
+DPR 1.5 is emulated; physical monitor and screen-reader limits remain explicit.
 This document refines the
 [Editor v2 roadmap](README.md) around the requested workflow: keep the simulation
 viewport on one monitor and edit entities, components, systems and the world in
 independent desktop windows on other monitors.
 
-The intended result is five ordinary desktop windows belonging to one running
+The delivered frontend has five ordinary desktop windows belonging to one running
 editor: **Simulation**, **Entities**, **Components**, **Systems** and **World**.
 Each can be moved, resized, minimized and brought forward independently. Moving a
 window to another monitor must not create another simulation or another project.
 
 ## Frontend decision and prototype
 
-Recommend **PySide6 with Qt Widgets** for the first native-window prototype.
+The implemented frontend uses **PySide6 with Qt Widgets**.
 Qt documents `QMainWindow` as a top-level widget, and its close-event API allows
 the application to refuse a close before the window disappears. These are useful
-building blocks for the requested window and unsaved-work behavior; they do not
-prove this application's integration works yet.
+building blocks for the window and unsaved-work behavior; the dated native gates
+record this application's integration checks.
 [Qt QMainWindow](https://doc.qt.io/qtforpython-6/PySide6/QtWidgets/QMainWindow.html),
 [Qt QCloseEvent](https://doc.qt.io/qtforpython-6/PySide6/QtGui/QCloseEvent.html).
 
@@ -28,15 +44,14 @@ Dear PyGui explicitly distinguishes the OS viewport from its internal windows.
 Making those panels float inside that viewport would not meet this request.
 [Dear PyGui viewport documentation](https://dearpygui.readthedocs.io/en/latest/documentation/viewport.html).
 
-Before porting all controls, prove that a small PySide6 host can open the five
-native windows, move them between available monitors, share one selection and
-command history, display the current renderer's image and cancel a dirty native
-close. Record display scaling, keyboard focus, image-coordinate conversion and
-window placement behavior. A toolkit choice follows that evidence and the
-chosen dependencies' installation and distribution constraints.
+The foundation gate established five native windows sharing one selection and
+command history, renderer presentation and cancelable dirty close. Its records
+include display scaling, keyboard focus, image-coordinate conversion and
+placement evidence. Physical dual-monitor/mixed-DPI and unavailable platforms
+remain NOT RUN; later implementation does not extend those platform claims.
 
-This is a frontend migration proposal. Keep the engine, world model, headless
-editor commands, scene formats and existing tests. Reuse the viewport renderer's
+The frontend migration retains the engine, world model, headless
+editor commands, scene formats and existing tests. It reuses the viewport renderer's
 pixel output in a native image widget; map pointer coordinates through the actual
 displayed image rectangle and scale. Replacing the renderer or rewriting the
 simulation is outside this design.
@@ -114,6 +129,18 @@ added incrementally; do not silently apply the primary entity's form to every
 selected entity. Batch Apply must validate the complete target set, create one
 undo entry and preserve all previous data/history if it fails.
 
+EV2-064–073 now deliver grouped/searchable instance fields, inline validation,
+registered-default resets, explicit mixed values/exclusion counts, atomic shared
+field edits, reviewed component clipboard data and full-ID reference controls.
+Configure Brain offers built-in typed parameters and custom Advanced JSON;
+structured conditions preserve existing rule actions/aliases. Child acceptance
+changes the Brain draft only; outer Apply commits it. EV2-074–077 add action
+forms, delegation/presets, reviewed migration Apply/Delete and visible draft
+conflicts after definition replacement. The earlier
+[batch evidence](inspector-batch-verification.json) remains dated; the
+[phase gate](inspector-phase-verification.json) records the broader completed
+physical-input acceptance.
+
 Deleting an entity must not redirect a draft or watch to a new entity that reuses
 its slot. Track the full entity ID and the session/world generation. Dead or
 replaced targets make the draft stale and require a visible resolution.
@@ -140,6 +167,9 @@ instances and prefab definitions are affected. Preview added/removed fields and
 values that require defaults or conversion. Validate all affected data before
 publishing a new class or schema. Schema Apply/Delete is one atomic, undoable
 scene edit, with an explicit confirmation for destructive removal.
+Current migration scope includes live instances and explicit/implicit scene
+prefabs. Affected persisted project-prefab files are rejected before mutation;
+the editor does not silently migrate those disk files.
 
 Python-defined built-in/plugin component types remain inspectable but are not
 silently rewritten by the data-schema form. Show **Defined in Python** and an
@@ -156,49 +186,72 @@ reload. No window may continue using an obsolete class object.
 
 The Systems window answers **what runs, in what order, and where is it defined?**
 Show systems grouped by scheduler stage and their actual execution order. Each
-row exposes name, enabled state, module, frequency, documentation, reads/writes,
-source location and available timing samples. Show effective eligibility:
-disabled system, disabled owning module or a frequency-skipped tick are different
-states. Reads/writes are descriptive metadata, not enforced dependencies.
+row exposes name, enabled state, stage, numeric order, module and frequency;
+details include documentation, declared reads/writes, source and registration
+sequence. Execution rank and registration sequence are distinct. Effective
+eligibility previews the **next scheduler pass at the current world tick**:
+disabled system, disabled owning module and frequency skip are different states,
+checked in that order. Tick zero is due for every positive frequency; tick
+increments after the pass. This metadata preview executes no Python or RNG.
+Actual observed execution appears separately, with attempt/tick identity,
+ran/skipped/failed/not-reached outcomes and optional timing. Last observations
+and cumulative timing totals remain after Restore. Reads/writes are descriptive
+metadata, not enforced dependencies.
 
-Initial editable controls use the existing command contracts: enable/disable a
-system, enable/disable an installed module and change numeric order. Order is
+Current editable controls enable/disable a system or installed module and change
+numeric order, an existing stage or every-N-ticks frequency. Order is
 resolved by **stage, numeric order, then registration sequence**. A within-stage
 reorder control must display the resulting order. Crossing a stage boundary must
 not look like an ordinary reorder if it changes different execution semantics.
 
-Editing **stage** and **every N ticks** is proposed additional work, delivered
-only after all of the following exist:
-
-- Validated undoable commands: a known stage and a positive integer frequency.
-- Correct scheduler cache invalidation and visible effective execution order.
-- Versioned scene metadata for these overrides, with compatibility rules for
-  missing systems and code reload. Current order overrides alone are insufficient.
-- Snapshot/history behavior that restores the scheduling values, plus actual
-  execution and save/reopen tests.
+EV2-079–081 deliver validated Edit-only stage/frequency commands, scheduler cache
+invalidation, exact Undo/Redo and snapshot restoration. Frequency requires a
+positive Python integer; booleans, fractions and nonpositive edits reject.
+Legacy source intervals at or below one retain their every-tick engine behavior
+until explicitly edited. Versioned editor metadata persists only overridden
+stage/order/frequency properties with their expected source owner/defaults.
+Loading validates the whole batch; missing systems/stages and incompatible
+overridden source baselines reject before partial application. Compatible reload
+retains overrides, while properties without an override adopt new source defaults.
 
 The window must distinguish scene scheduling overrides from Python decorator
-defaults. Reset to code defaults is an explicit action. Module setup options
+defaults. Module setup options
 remain read-only unless a module has a validated reconfiguration contract;
 editing an options dictionary does not necessarily rerun its setup code.
 
-For executable system logic, provide a readable source view and Open in external
-editor first. A later embedded source draft can edit an explicitly chosen,
-trusted project plugin file. Display the actual path, ownership and disk-change
-status. Do not offer form-based rewriting of built-in engine files.
+Read-only source inspection remains available for Python-owned definitions.
+EV2-082–083 add retained, modeless buffers for an explicitly selected loaded
+project plugin whose authoritative file is a regular direct `.py` child of the
+current project's `plugins/` directory. Symlinks and external/package files are
+not writable through this workflow. Display the bound path, document identity,
+buffer baseline, disk and applied SHA-256 values. Selection/window changes retain
+text; document replacement retains the original buffer read-only. **Create custom
+system** reviews a unique name/stage and public API template, then publishes one
+project plugin without overwrite or execution. A private receipt grants a buffer
+only for the file actually created by that document.
 
-**Save source** writes the file after checking for external changes. It does not
-execute the new code. **Reload plugin** is a separate, explicit action, available
-while stopped, with diagnostics and the existing rollback/history rules. If a
-source draft is unsaved, offer Save and reload or Cancel before reload. A syntax
-check may report syntax errors, but it cannot certify that plugin execution is
-safe or correct. These are trusted Python plugins, with the same execution
-authority as the current loader.
+**Check syntax** compiles without executing Python. **Save source**, including
+local Ctrl+S, checks syntax, ownership and content digests, then atomically
+replaces one file while preserving its mode. External changes open a review with
+Cancel, Use reviewed disk or Overwrite reviewed file; the reviewed digest is
+rechecked before resolution. Invalid syntax, missing files, stale review tokens
+or write failure retain the buffer and prior file. Source Save changes no world,
+scene dirty state or scene Undo history, and never executes the new code.
+
+**Reload plugin** is an explicit Edit-only trusted-code action with diagnostics
+and the documented rollback/history rules. Until Reload, Step/Play uses applied
+code even when saved disk source differs. Its review offers Save and Reload,
+Reload reviewed saved disk while retaining text, or Cancel. Exact reviewed bytes
+and live bindings are rechecked; first activation loads only the selected file.
+Syntax validity does not certify plugin execution; these are trusted Python
+plugins with the current loader's execution authority.
 
 Show when disk source differs from loaded code. A successful reload may replace
 component classes and clear incompatible undo history; explain that result and
 invalidate affected drafts across all windows. A failed reload keeps the prior
-live world/registrations and reports the error. Saving a source file is a file
+live world/registrations and applied digest inside the loader's rollback boundary
+and reports the error; arbitrary Python external effects remain outside rollback.
+Saving a source file is a file
 operation, and does not pretend to be an undoable scene command.
 
 ### World window: space, terrain, layers and global data
@@ -255,15 +308,17 @@ invalidates incompatible drafts under the agreed policy-cache snapshot contract.
 ## Close, Save and Save All
 
 Closing Entities, Components, Systems or World closes only that editor window.
-If it has an unapplied draft or unsaved source, offer Apply/Save, Discard or
+If it has an unapplied scene draft, offer Apply, Discard or
 Cancel using the correct terminology. Cancel leaves the window and its contents
 alive. A clean editor window may hide and later reopen without altering the
 world, selection or simulation timer. Closing it does not save the scene or quit
-the application.
+the application. Source-buffer windows are a scoped exception: Close/Escape/Hide
+retains the detached text and a shared Python-buffers indicator reopens it.
 
-Closing Simulation, choosing Quit or replacing a scene invokes one controller
-workflow across all windows. List pending scene drafts, dirty scene data and
-unsaved source files separately. Pause simulation advancement while resolving
+Closing Simulation or choosing Quit invokes one controller workflow across all
+windows. List pending scene drafts, dirty scene data and unsaved source buffers
+separately. New/Open resolves scene work but retains old-document source buffers
+read-only. Pause simulation advancement while resolving
 the global decision; Cancel restores the previous run/pause state without losing
 the pre-preview edit snapshot. Exit is accepted only after required saves have
 succeeded or the user explicitly discards the listed work. Forced process
@@ -275,25 +330,31 @@ Use these distinct save meanings:
 | --- | --- |
 | Save scene | Save committed authored scene data. If scene drafts exist, show that they are unapplied and offer review/apply or cancel. |
 | Apply | Validate a scene draft and commit one undoable edit; it does not itself write the scene file. |
-| Save source | Write the selected plugin source file; do not reload it. |
-| Save All | Review all drafts and dirty files, Apply accepted scene drafts, then save the scene and accepted source files with per-item outcomes. |
+| Save source | Check syntax and reviewed disk state, then atomically write the selected owned plugin file; do not reload it or mark the scene clean. |
+| Save All | Review/Apply accepted scene drafts, then save scene/project members. Python buffers remain separate and unsaved. |
 | Reload plugin | Execute the explicitly requested saved trusted plugin through the existing loader; never run automatically because Save All was used. |
 
-Save All validates accepted drafts before mutation and checks source file hashes
-before overwriting externally modified files. Source Save conflict choices must
-include reviewing/reloading disk contents rather than silently replacing them.
-Keep successful scene edits undoable if later file writing fails; retain dirty
-state and failed drafts/files so the user can retry. A failure never completes
-the pending exit or scene replacement.
+Save All validates accepted scene drafts before mutation. Successful scene edits
+remain undoable if later scene writing fails; dirty state and failed drafts stay
+available for retry. A failure never completes a pending exit or replacement.
+Scene Save/Save All and Play never save/apply Python buffers.
+
+Quit separately offers Save source files, Discard buffers, Keep open and Cancel.
+Keep open aborts Quit and raises the source windows. Save resolves each file
+explicitly; failure/cancellation or remaining unsaved text aborts Quit. Earlier
+successful authorized file writes remain if a later save fails. Discards are
+deferred until the final exit decision commits, so a later scene Cancel or failed
+save retains the buffers.
 
 Saving multiple unrelated paths is not automatically an all-or-nothing filesystem
 transaction. Define staging/commit/recovery behavior for the project's owned
-scene, schema and layer members, report individual source-file outcomes, and
+scene, schema and layer members, report separate source-file outcomes, and
 test failures between writes. Do not claim that every previous file is preserved
 after every possible failure unless the implemented transaction proves it.
 Recovery captures committed authoring state separately from manual saves. If
-unapplied form/source drafts are not yet recoverable, say so visibly instead of
-implying autosave protects them.
+unapplied forms and unsaved source buffers are omitted, say so visibly instead of
+implying autosave protects them. Those buffers are not recovered by the current
+edit-recovery bundle.
 
 ## Multiple monitors and desktop behavior
 
@@ -342,10 +403,16 @@ correctness automatically.
 
 ## Acceptance story and evidence
 
-The complete desktop release should demonstrate this story. The initial native
+The following story defines the desktop acceptance scope; observed results and
+unavailable configurations are recorded in the [final handoff](release-handoff.md). The initial native
 foundation gate covers ported supported controls and shared-window behavior;
-advanced migrations, source authoring and recovery are verified after their
-respective roadmap steps, before the final release gate.
+the dated reliability and inspector gates cover their completed scopes.
+System-authoring steps 084–087 are complete: reviewed templates, exact saved-code
+activation, observed execution and their native gate. Full hierarchy browsing,
+bounded row ranges, keyboard editing and readable font/theme preferences are
+also implemented. Lifetime/failure audits, native release workflows, revised
+guides, isolated installs and the complete regression gate have passed; the
+[handoff](release-handoff.md) retains platform limits and deferred boundaries.
 
 1. Open one project and all five native windows. Put the viewport on one available
    monitor and Entities/Components/Systems/World on another. Record actual monitor
@@ -358,7 +425,8 @@ respective roadmap steps, before the final release gate.
    then undo it exactly. Built-in definitions remain clearly Python-owned.
 4. Change a supported system's order/enable state in Systems. Verify actual
    execution order and module gating, save/reopen, and see the same overrides.
-   Exercise stage/frequency only once their new contracts have been delivered.
+   Include the delivered stage/frequency commands, saved overrides and exact
+   Undo/Redo; distinguish pure next-pass eligibility from observed execution.
 5. Define terrain/layers through World forms, paint them in Simulation and undo
    one gesture. Invalid definitions preserve the previous world and history.
 6. Leave a draft open, change its target from another window, and observe a clear
@@ -381,4 +449,6 @@ Acceptance records actual PASS/FAIL/NOT RUN results, commands, toolkit versions,
 supported platforms, state/image comparisons and remaining limitations. A model
 test can establish command correctness; it cannot establish native window
 movement, focus or close behavior. A failed claimed interaction blocks that
-milestone. This document proposes that work and does not report it completed.
+milestone. Completed work is bounded by the dated records and EV2-100 status.
+All 100 steps are complete within the recorded configuration/scope; unavailable
+physical/platform paths remain explicitly NOT RUN.

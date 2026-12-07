@@ -56,6 +56,7 @@ def test_fingerprint_is_detached_canonical_and_excludes_policy_cache():
     lambda w: setattr(w._systems["brain_system"], "order", 4),
     lambda w: setattr(w._systems["brain_system"], "enabled", False),
     lambda w: setattr(w._systems["brain_system"], "stage", "late"),
+    lambda w: setattr(w._systems["brain_system"], "every", 3),
     lambda w: setattr(w._systems["brain_system"], "module", "movement"),
 ])
 def test_fingerprint_detects_simulation_state_changes(mutate):

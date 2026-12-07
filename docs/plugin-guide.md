@@ -90,8 +90,11 @@ definitions that the new source does not redeclare remain available.
 ### Keeping live data
 
 Matching systems retain their enabled flags, and the module retains its flag.
-An order edited away from the old base_order survives; otherwise the new
-declaration's order takes effect. The new base_order always records the new
+Stage/order/every values edited away from their source baselines survive only
+when the source owner and the corresponding source defaults remain unchanged.
+A changed default or removed overridden system rejects reload before component
+migration. Unedited properties adopt new defaults. Scheduler stage additions
+are restored on failure. Each new registration baseline records the effective
 source value, so later edits can still be distinguished from declarations.
 
 A redeclared layer gets fresh metadata. If its actual array dtype and complete

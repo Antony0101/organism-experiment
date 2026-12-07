@@ -142,10 +142,32 @@ class NativeCounter(Policy):
         settle()
 
     def text(row, value, enter=True, form=None):
+        focus(row.input.window())
         if form:
-            form.ensureWidgetVisible(row)
+            # Instance rows now also include constraints, reset and reference
+            # controls. Reveal the actual input rather than the taller row's
+            # lower edge, which may lie beyond a compact scroll viewport.
+            form.ensureWidgetVisible(row.input)
             settle()
+            # Source ownership rows and deferred form layout can move a target
+            # after the initial reveal. Scroll the actual viewport until its
+            # input is hit-testable, before sending any editing keystrokes.
+            for _ in range(25):
+                point = row.input.mapToGlobal(row.input.rect().center())
+                under = QApplication.widgetAt(point)
+                visible = form.viewport().rect().contains(form.viewport().mapFromGlobal(point))
+                if visible and (under is row.input or (under is not None and row.input.isAncestorOf(under))):
+                    break
+                local = form.viewport().mapFromGlobal(point)
+                centre = form.viewport().mapToGlobal(form.viewport().rect().center())
+                tool('mousemove', centre.x(), centre.y())
+                tool('click', '--repeat', 2, '--delay', 15, 4 if local.y() < 0 else 5)
+                settle()
+            else:
+                raise AssertionError(f'Native scroll could not reveal {row.input.objectName()}: '
+                                     f'viewport={form.viewport().geometry()} point={point} under={type(under).__name__}')
         click(row.input)
+        assert row.input.hasFocus(), f"Native click did not reach input {row.input.objectName()}: {report.get('last_click')}"
         tool("key", "ctrl+a")
         tool("type", "--clearmodifiers", "--delay", 8, "--", value)
         if enter:
@@ -301,6 +323,8 @@ class NativeCounter(Policy):
             tool("type", "NativeAcceptance")
             click(next(button for button in dialog.findChildren(QPushButton) if button.text() == "Add field"))
             click(next(button for button in dialog.findChildren(QPushButton) if button.text() == "Apply"))
+            assert dialog.review_plan is not None and "NativeAcceptance" not in app.session.schemas.schemas
+            click(dialog.apply_button)
             assert "NativeAcceptance" in app.session.schemas.schemas
             report["checks"]["physical_user_type_draft_apply"] = "PASS"
             for i in range(components.catalog.topLevelItemCount()):
@@ -470,6 +494,14 @@ class NativeCounter(Policy):
             # Cache behavior must change through actual inspector input. Adding
             # the component and warming its policy are fixture setup, while the
             # configuration changes and history operations enter through X11.
+            focus(entities)
+            handle = entities.workspace_splitter.handle(1)
+            point = handle.mapToGlobal(handle.rect().center())
+            tool('mousemove', point.x(), point.y())
+            tool('mousedown', 1)
+            tool('mousemove', point.x(), point.y() - 160)
+            tool('mouseup', 1)
+            settle()
             app.call(app.session.add_component, entity, Brain,
                      {"kind": "random_walk", "params": {"step": 0}})
             configuration = world.get(entity, Brain)

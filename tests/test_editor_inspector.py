@@ -18,7 +18,7 @@ def test_entity_inspector_core_order_runtime_hidden_and_addable(world):
     assert "policy" not in [f.name for f in brain.fields]
     assert set(model.addable) == set(COMPONENTS.names()) - set(world.components_of(entity))
     assert entity_choices(world)[0] == (0, "(none)")
-    assert entity_choices(world)[1] == (entity, "Agent [0]")
+    assert entity_choices(world)[1] == (entity, f"Agent [{entity}]")
     parent = next(p for p in model.components if p.name == "Parent")
     assert parent.fields[0].choices == [(0, "(none)")]
 

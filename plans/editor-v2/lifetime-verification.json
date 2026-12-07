@@ -1,0 +1,37 @@
+{
+  "step": "EV2-094",
+  "result": "PASS",
+  "command": ".venv/bin/python -m pytest tests/test_desktop_lifetime_stress.py tests/test_desktop_shutdown.py tests/test_workspace_presets.py tests/test_appearance_qt.py tests/test_appearance_layout_qt.py --override-ini=addopts= -q --tb=short",
+  "tests": {
+    "passed": 49,
+    "failed": 0,
+    "skipped": 0,
+    "seconds": 42.92
+  },
+  "stress": {
+    "reopen_close_raise_minimize_restore_cycles": 30,
+    "auxiliary_windows_per_cycle": 4,
+    "project_replacements": 8,
+    "pending_draft_queued_callback_disposals": 4,
+    "ordinary_disposal_instances": 4
+  },
+  "fix": "Queued appearance focus reveal captures weak desktop/input references; canceled Qt callback cannot retain a closed desktop.",
+  "observations": [
+    "Exactly one simulation timer and one advance per explicit timeout; listener/action sets unchanged across reuse.",
+    "Cancel preserves pending input and document; eight replacement projects reject the old row binding.",
+    "Artificial disconnected-display geometry recovers into available screen.",
+    "Weak references and top-level widget counts return to baseline after final disposal."
+  ],
+  "limits": [
+    "Qt API stress with offscreen platform; native release workflows are checked separately.",
+    "No physical display disconnection or physical multi-monitor claim."
+  ],
+  "earlier_failure": "First harness paused at an unsupplied confirmation; corrected harness then exposed retained desktop on shutdown before queued appearance work. Both were corrected before acceptance.",
+  "files": {
+    "out/editor-v2/lifetime094-fixed.log": "3a21e15f018b6390d70cf5c484539216ce931ba63d4c354f499bfabafd0a87d5",
+    "out/editor-v2/lifetime094-recheck.log": "d9ab26c89e4817c24d14cd9ed62647efcc6c02622f9754470a4e8effbacc8145",
+    "tests/test_desktop_lifetime_stress.py": "32a47c7f3df01e0aa078bfb07f85c6b6c59aab4814001a6c0f0353e5afdfe2f2",
+    "tests/test_desktop_shutdown.py": "0ce6f21e4f82b189d0c5b51934f4f5ed1fa377fcdd4db73ab3c914fdf30f4c41",
+    "simworld/editor/gui_qt.py": "e04dc930f1482f1c8b251afa45114a5ccfca8d4e9d387dfda6d354cf00fafa6b"
+  }
+}

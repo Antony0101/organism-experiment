@@ -6,7 +6,6 @@ from math import isfinite
 
 from .errors import ValidationError
 from .gui_model import format_value, parse_text_value
-from .fields import coerce_value
 
 
 def mode_description(session):
@@ -83,33 +82,7 @@ def action_availability(session):
 
 
 def schema_preflight(session, schema=None, *, delete=None):
-    """Reject unsupported migration loss before any command/registration runs."""
-    name = delete if delete is not None else schema.name
-    session.schemas.check_name_free(name)
-    world = session.world
-    affected = [key for key, spec in world.prefabs.items() if name in spec]
-    if session.project:
-        affected += ["project:" + key for key in session.project.prefab_names()
-                     if name in session.project.read_prefab(key)]
-    if affected:
-        raise ValidationError(f"{name} is used by prefabs {affected}. Prefab migration is not supported yet.")
-    instances = world._stores.get(name, {})
-    if delete is not None:
-        if name not in session.schemas.schemas:
-            raise ValidationError("Only this scene's user schemas can be deleted.")
-        return len(instances)
-    candidate, info = session.schemas._prepare(schema, define=True)
-    old = session.schemas.schemas.get(name)
-    removed = set(f.name for f in old.fields) - set(f.name for f in candidate.fields) if old else set()
-    if instances and removed:
-        raise ValidationError(f"Removing fields {sorted(removed)} would discard live data; migration is not supported yet.")
-    for field in candidate.fields:
-        if field.type == "entity" and field.default:
-            raise ValidationError("Nonzero entity-reference defaults are not supported by schema migration.")
-    for entity, instance in instances.items():
-        for field in info.fields:
-            if hasattr(instance, field.name):
-                value = coerce_value(field, getattr(instance, field.name))
-                if field.meta.get("widget") == "entity" and value and not world.is_alive(value):
-                    raise ValidationError(f"Entity {entity} has a stale reference in {field.name}.")
-    return len(instances)
+    """Keep the count API while sharing the exhaustive migration preflight."""
+    from .schema_migration import plan_schema_migration
+    plan = plan_schema_migration(session, schema, delete=delete).require_supported()
+    return len(plan.entity_ids)

@@ -108,7 +108,7 @@ def test_scene_project_dialogs_save_recents_and_cancel(tmp_path):
 
 def test_schema_dialog_validation_migration_delete_and_undo(tmp_path):
     result = run_gui(tmp_path, "schema")
-    assert result["schema"] == "pass" and result["errors"] == 1
+    assert result["schema"] == "pass" and result["errors"] == 2
 
 
 def test_plugin_reload_new_file_and_help_menus(tmp_path):

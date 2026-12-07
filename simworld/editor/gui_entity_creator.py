@@ -11,6 +11,7 @@ from .entity_creation import (creator_components, creation_fields, creation_spec
                               create_from_spec)
 from .fields import widget_kind
 from .errors import ValidationError
+from .gui_keyboard import mark_default_button
 
 
 class EntityCreatorDialog(QDialog):
@@ -43,7 +44,10 @@ class EntityCreatorDialog(QDialog):
             control.setDecimals(6)
             control.setRange(0, max(0, limit - 1e-6))
             control.setValue(max(0, min(control.maximum(), center)))
-            coordinates.addWidget(QLabel(label))
+            coordinate_label = QLabel(label)
+            coordinate_label.setBuddy(control)
+            control.setAccessibleName('Entity world ' + label)
+            coordinates.addWidget(coordinate_label)
             coordinates.addWidget(control, 1)
         form.addRow('World position', coordinates)
         layout.addLayout(form)
@@ -85,7 +89,7 @@ class EntityCreatorDialog(QDialog):
         self.cancel_button.clicked.connect(self.reject)
         buttons.addWidget(self.cancel_button)
         self.create_button = QPushButton('Create entity')
-        self.create_button.setDefault(True)
+        mark_default_button(self.create_button)
         self.create_button.setEnabled(desktop.session.mode == 'edit')
         self.create_button.clicked.connect(self.create)
         buttons.addWidget(self.create_button)

@@ -1,0 +1,1686 @@
+{
+  "schema_version": 1,
+  "result": "PASS",
+  "started_utc": "2026-12-07T06:37:04.183410+00:00",
+  "command": [
+    "/home/caspa/projects/personal/organism_experiment/.venv/bin/python",
+    "tools/desktop_interaction_benchmark.py",
+    "--output",
+    "out/editor-v2/scale095-current",
+    "--populations",
+    "1000",
+    "3000",
+    "10000",
+    "--configs",
+    "all_five",
+    "--warmup",
+    "2",
+    "--samples",
+    "7",
+    "--repeats",
+    "3",
+    "--seed",
+    "88",
+    "--archive-source"
+  ],
+  "source": {
+    "schema_version": 1,
+    "files": {
+      "benchmarks/bench.py": "92833c3c64f657ee65f58d86a8c114086b0ba62089f365c275dd1e032eb2b1f6",
+      "examples/demo_water_mud.py": "a9b341f5e56ce41a6e60c5495b4f5cade6e7e17a89e68e329855c93d26934bd4",
+      "pyproject.toml": "fef0299495228142c1e173c9cb67ddeed08ed08160918fda9f175de71b8942e3",
+      "simworld/__init__.py": "0af642fb38142ffba0d290b629765ddb4e99492853a19c73ebe7650e0e1771ed",
+      "simworld/actions.py": "18e799811f828ddd2fee2e77c146b32231d74fe6acaf0c94fbbdabf225c7cf5f",
+      "simworld/brains.py": "1a91eaae1bce476f8244cdb2fa0b2bd2c01d52645c3701347669fb6491e9c43a",
+      "simworld/components.py": "a1cb9960a981a331fe3f557df3efacdf530fba239673e6986a84b5decfbe73d3",
+      "simworld/config.py": "897777a50eb8733e8fc1afb8108731f4d4b8b6c4c08a16eacfd2f5d35867d0bb",
+      "simworld/ecs.py": "3dc694690544fc1a6dc85c0d12e0bab0c7607673764c1633c8f5b3b9c6cb7441",
+      "simworld/editor/__init__.py": "e78b9c711f8bff42933031380698c5790bc62c8bc2afe1cd710152ce159ffc3e",
+      "simworld/editor/__main__.py": "c06e077b8e25e7acff96e92ad405c3de307ae6f60ed81befc29c8615e9cd823f",
+      "simworld/editor/commands.py": "6085055a6af3d76fc22bc26600d6d65294edf5c9a525f4827f8a393aa71abeac",
+      "simworld/editor/commands_authoring.py": "6192da59db20f85ca4f8626df19a1223fe4f2a06fed5f24d4e73fd4335c833c0",
+      "simworld/editor/commands_inspector.py": "d3fafb8c6ae825e3d81dac4220301d5f704f469551787879c7067767117d4f58",
+      "simworld/editor/commands_world.py": "a198ec511c9a5cc605de5f2f9f496a64aa8e1150aa41c0fb6fe91a3a4af8d165",
+      "simworld/editor/component_clipboard.py": "8a0457d7cbeb1672a1d91e1e76ac64eb63fdb3a3cc59955896ec857a7d6f84f8",
+      "simworld/editor/desktop.py": "8fe5cd957c00904739ace1e13dbcab8815ee77526c9fa08fd2578dcbce74dd04",
+      "simworld/editor/desktop_model.py": "5de86042052ba6e383a01793b08d0b998deb0f62be753c2dad3259a24855f789",
+      "simworld/editor/documents.py": "89ec664e0ca89c014d71a50beac9f3b9a505ef3e2eb1fcefd521745e62cd007e",
+      "simworld/editor/editor_actions.py": "7b436810c1f6c2bc9615651b8d8b107c981aa1217ea457ae8f84f190888d5f9f",
+      "simworld/editor/entity_creation.py": "3413585016b9a6d73291178f2b3acfa086c7dea248842f5107464e2928e6555d",
+      "simworld/editor/errors.py": "bb2cbd78b254de010ea026298d906176c6a6d8893c4b8b5ccfcb8c6270550316",
+      "simworld/editor/fields.py": "2356052f8fae859ffafdd00974db93cbdb4cc2c450b9225d7cfefcdfbb4eaee5",
+      "simworld/editor/gui_action_search.py": "5b33a12c3c6505ebed4b2d570294b4abfa79f9e3a5903ba2c940fbd52f460de3",
+      "simworld/editor/gui_appearance.py": "e8f8824967de845be1eba4bcbcc63463ec07ed447e24525cf8ab2eec2f9ceefc",
+      "simworld/editor/gui_brain_config.py": "ad684648f66a29d2085e40bbd8443857eadb4105695228eceadf2dc70c6edb60",
+      "simworld/editor/gui_component_clipboard.py": "d5faab26d4f891e049106c90e9b72aa493c72f248bd240541178842a799e7e7f",
+      "simworld/editor/gui_dpg.py": "0f654ce0c167a447eeab671dd2c109ff2fc7005395885b7db0faf9b226ed4139",
+      "simworld/editor/gui_entity_creator.py": "4e4c6fbe21003d46966d63bfab07affd9340712285987da1e65791d354271549",
+      "simworld/editor/gui_entity_reference.py": "85bd91314b46a72e50affa9167d83fa2a6ed67b8ca51055893769591e9611299",
+      "simworld/editor/gui_keyboard.py": "c28901044ae754c0749f02e8e4ac1de8fdd6eb1b479ef71aaa2062101e6db2ce",
+      "simworld/editor/gui_layout.py": "8f89561707b5fd89eb522eaa2234d447ba67daf770a8fdfe22619040087e69cd",
+      "simworld/editor/gui_model.py": "d53d2f169f1e0d821a917b99ab1c2a384b810cdd8438db5518ab8d0f2e708e93",
+      "simworld/editor/gui_multi_fields.py": "1a9e6c12e106f7141cb32db2f112325fb53e4ca7d6f8ed02100b9491041a7c17",
+      "simworld/editor/gui_panels.py": "f3e503d153e5ae1f4a5224398d49558be88f86dd1f9ed991754a621c57cbb8c2",
+      "simworld/editor/gui_project_browser.py": "5261195b27117c49ca92ff4d5db872ebd71b9bbd71899f66569b1ed8492ddaed",
+      "simworld/editor/gui_qt.py": "e04dc930f1482f1c8b251afa45114a5ccfca8d4e9d387dfda6d354cf00fafa6b",
+      "simworld/editor/gui_recovery.py": "e2efa54bd631dc7b61301eacbb56eb2186f6e4c2142e57937ca00f9e53116b65",
+      "simworld/editor/gui_rule_actions.py": "013c5692118e01c3abd913c2025c7ccd7985b1b092bccfea29a3d086c29ec12e",
+      "simworld/editor/gui_rule_conditions.py": "bfda351ce3546d19121acee22781827053cb1ee1b9ea254f8a1d7a8da33a2d9b",
+      "simworld/editor/gui_source_activation.py": "cb4c17e60e84a72f0420a6696fce1b02b51c03f25765113fc8663b345f8350bf",
+      "simworld/editor/gui_source_editor.py": "908ba24590cebe2fe1e0c79586881a87a591441d1d20389b3071d5dfe85dadc8",
+      "simworld/editor/gui_system_observations.py": "00b0915a989b33046869c8d6dbf0d73fdb82f2827990cf0aef7aeb6d78b1609b",
+      "simworld/editor/gui_system_template.py": "a92989a06b3d345906862fba3a794897a0f70f47b50b12ba4131a300714b0f6c",
+      "simworld/editor/gui_terrain_generator.py": "e30fe22adaeb5c09c8759236c4e189ea47022aa7ea4dd29a8c963fb06b5ebc48",
+      "simworld/editor/gui_tools.py": "c5990801d13b54e4e8339e85325c41418d7921c86073a215a1d8595f9867bcb2",
+      "simworld/editor/gui_workspace.py": "cf67aade40056d85b3d6279eb32bc1045def38ab8fc105b6cdc696be57de219b",
+      "simworld/editor/hierarchy.py": "e05c10daf4b0463b0db136416c85b653cdcabf08557be2cbf477abc19bca3815",
+      "simworld/editor/hierarchy_model.py": "153422ed903af2d75006a977289625cd53a171fe7d935601a1830b41e0f7cd13",
+      "simworld/editor/hierarchy_window.py": "88c0c99e388dfff17a42d940684f891a66cbe7d36b161fca492673bbf4bbd7de",
+      "simworld/editor/inspector.py": "42da253f1a26c7b94fdbbe975117c1747d4f6b93c60c9fa493e3d35520fd8a45",
+      "simworld/editor/inspector_tools.py": "93f6665ef103ed940743fa333b3df6fac309cf0a137c63805c72aac1dcf3fe3a",
+      "simworld/editor/log.py": "421fd9fabbc8aef4af81a790066e547090b5aea98b319f3d6217f75a6fcea9d4",
+      "simworld/editor/painting_tools.py": "727e06eac01facb836c5de361722b4607e7da44d61644e81db46e8e150f6980b",
+      "simworld/editor/placement_tools.py": "57f0786f4033fbf977c7ab4a2c41cf64981c21184396f92da613cde5047378fd",
+      "simworld/editor/policy_schemas.py": "9c70bc8fe67b894905d9940995abceffa985aa2fce53f32a036b36dc13e3911f",
+      "simworld/editor/project.py": "592028a0768d9923f388adcbc2f3b153e2a303c85343bbdf376561ecb55d2d2b",
+      "simworld/editor/project_browser.py": "204282d2177f3102b53bd87c0f4b20c70f4411bc69661c22ac6943a2b9b89d4e",
+      "simworld/editor/recovery.py": "f9cacb9a0e9fbb7134083d112751bf69d2b5a40408575d96d4ae49ecb8d1b38a",
+      "simworld/editor/recovery_retention.py": "83b47b15ebabfa59ca12aafdf66028999fdf2bc84e6010fe2ff55031fcf6f114",
+      "simworld/editor/reference_tools.py": "636a5c8ea8c40a2aaa6995fdff6300c5597ace16f90b44446fdca8f346f8a95d",
+      "simworld/editor/rule_actions.py": "7bac1b73a1e475a85e06d6a29c42010113cb8aea3e2c5c812970b1a8b6aa6e34",
+      "simworld/editor/rule_conditions.py": "5aeaf1ea94ac015a31fff5be8329a3a52a70e783877b924e623d77c088946514",
+      "simworld/editor/save_transaction.py": "aee14008858cae2b9469c085d642273f447554427787ffcacc6991f319c8c716",
+      "simworld/editor/scenes.py": "6452dc8f5a0b0980a5c6e6d4e3c4fb790bc2d00c9c631442ee1b8b59b64146a2",
+      "simworld/editor/schema.py": "4d5ed87b5a3f67ba73e285edf13bedea1082a177ce15f73296e079c50c3b4ae1",
+      "simworld/editor/schema_migration.py": "324b066a85880e042c12eccfecaf8887221d15a3cb5c6a7ea7eae4203f11d3f2",
+      "simworld/editor/selection_tools.py": "91f850e9d12681b50bb02b553678fd609646a14c9276922ba2e36b4a76506a4e",
+      "simworld/editor/session.py": "c88b91b70fe23836f0bb60e786fdf76c06a3cc203ad11563c9e5b9b27735dec1",
+      "simworld/editor/source_activation.py": "63727c427236ad65027467261b6c8f75f9dbdde30dd1f24cfd489f5a6940438d",
+      "simworld/editor/source_drafts.py": "3b9184caff4ea9154ee809b13a3ab86d6550f8b5262297f2c49363feb914088f",
+      "simworld/editor/source_ownership.py": "416bc7ad87586b0e955f751efc78f58d3fc734ae4aaddf785e3cffc788a0606f",
+      "simworld/editor/state.py": "dd562c6a231ac6023157ec883911a97bc9453a923bfa65412c439107d627690b",
+      "simworld/editor/system_observations.py": "dca9fcd13a16b026fd9e63d95bc7b0b46d9755c66c99ccaf4aa3033abbc18527",
+      "simworld/editor/system_preview.py": "d8160a393427f7b88d5442120d0d50173fd418c40c9f4df94b944d9cf4a2415d",
+      "simworld/editor/system_templates.py": "5ff5ad5942ae3401842a68414241bddcd6ce8f1caef6f7a7d770f9222ee1bc94",
+      "simworld/editor/terrain_tools.py": "0a7b595fd5ded32a4205447e69f68753d27ff11e373b56281e7ce46622e42c9d",
+      "simworld/editor/viewport.py": "5ede5c52ae1587c5bf4317421f58d1ceaaa61dfef9530e9b0a33eb67d61b5889",
+      "simworld/errors.py": "f07017617d5ffdba1bcb72adf4e63fe05191cfb9cc1ff51ec63c9f590463158c",
+      "simworld/events.py": "3a5dfe21533f24e3b8c925ad4d1a2769b1bc9ae7908f52074101366754813fdb",
+      "simworld/layers.py": "cac2b13c6b355746a29103fca951b5a84e1da6ccf62d7b0d065d82585b4d4efb",
+      "simworld/modules/__init__.py": "990e5c3deedfb4dcb6009752a43c5813658722f66896fea007b0eda797b9a5ad",
+      "simworld/modules/ageing.py": "4a3fcb8beb4b1883bf6fa7e4e584b85fb4624082f8da6b72112059849c9954aa",
+      "simworld/modules/base.py": "7d52ae47b34765410a37b4ca8f807b80af1c2cee0a2fa7b92b7f1e84dc7d93fb",
+      "simworld/modules/metabolism.py": "4b00f2e89f5a513ea7a7264071a0b8bb250e9fc67ebfcaab327e288d445a4b1c",
+      "simworld/modules/movement.py": "6fb48177dde7f7286d343098b34d33fe30687258fa21c34f2a49c59a6956b726",
+      "simworld/modules/reproduction.py": "501d3eae6026110379b12a620b2189a919ab005945ac2edba023a52aa88655f2",
+      "simworld/modules/resources.py": "f31b0d881bf201a1d0761cb11964402a268c867422e5ceca8ec6d7752ded5226",
+      "simworld/modules/terrain.py": "264925aaeba3952e130f3ce9a3bc3683198997ef4e1d69c9e7c41ffe90fb1789",
+      "simworld/pathfinding.py": "b3a1ee0e1ab53e5dfa7f593dba1d74b5b5731d590fb16fd2af15a682f49245ad",
+      "simworld/plugin.py": "7021051540ac8594b337daf49d397a1e590d5622f98ccee50d21dded621f9168",
+      "simworld/registry.py": "6518906817f19a6470f29b8fa1feae847b7de2467251f3c09053c1344874f562",
+      "simworld/render.py": "0f54aae7c53f2c8911762b63ff801a2bf5f2cc25f31f13643054878fb9904d77",
+      "simworld/serialization.py": "919f223d01e9c85903ff82e939630af621a8f39841148adc152a32746a61a5f9",
+      "simworld/spatial.py": "c94e5d7137b4f643d16c47b1236891823be9445a20a291fb39ef9ef2d3335068",
+      "simworld/system_overrides.py": "644601a9b64862c518d3455f2956499e023402de9378d0f7a0212342bb557acb",
+      "simworld/systems.py": "58f940ca4a3ae6cfcc086fd9e4983bdb2262fcd466f660489e48fc26cc333028",
+      "simworld/terrain.py": "c2b47a7ef6c0fd8a5d800bb22ec76c611a7afafb38950ceacadc30c64e5952a5",
+      "simworld/world.py": "361573a1464a67f3e81f44c67008bb2e0da60865905b3bac38e41dbacb0f3fc7",
+      "simworld/worldgen.py": "77792d40fcb092c7768d3dc581802b6e452ef4b47b85fd5230a73f47051c560b",
+      "tests/test_desktop_interaction_benchmark.py": "33332b649356aa7c4a99dea56d4e5f706542fae3ba9929591e19a4187884e511",
+      "tools/desktop_host_probe.py": "a03423eaea1b776cf0b3e41f20cd07650acd1ad77be1ebfcc10f8b6b1f6b1670",
+      "tools/desktop_interaction_benchmark.py": "4aaf103a86a467d553e483b020d75eb01462407f7583cb3df552b8dd1524786f"
+    },
+    "native_helpers": [
+      {
+        "path": "/tmp/simworld-native-tools/run-native-x11",
+        "sha256": "31329847d98ce1f1309304648d76ee48b184c6d484ef4d1da302b2f27441c169"
+      },
+      {
+        "path": "/tmp/simworld-native-tools/run-x11.py",
+        "sha256": "a9eef34853ddbcdade9c2da21b522b73c61b390f276d8935869ff54eaa8ea3b5"
+      },
+      {
+        "path": "/tmp/simworld-native-tools/README.txt",
+        "sha256": "523f4b2068d18ccd3b3bd927f894ce67526427e20e2cc78f67dd112c3c735c62"
+      },
+      {
+        "path": "/tmp/simworld-native-tools/packages.txt",
+        "sha256": "3c2c0d09269d6d5e95abe648c922ca869f6833ac2deb25457609c52afd8c4450"
+      },
+      {
+        "path": "/tmp/simworld-native-tools/Xvfb-relocation.txt",
+        "sha256": "191fc9396661afb382f968b3c6dcb6697bade742b8e0d44893137e7afc68d8c3"
+      }
+    ],
+    "git_head": "d3240e71ba5bc3c132bf947a7988cd034e1794c9",
+    "git_source_status": "M simworld/editor/__init__.py\n M simworld/editor/commands.py\n M simworld/editor/commands_world.py\n M simworld/editor/desktop.py\n M simworld/editor/desktop_model.py\n M simworld/editor/editor_actions.py\n M simworld/editor/gui_entity_creator.py\n M simworld/editor/gui_qt.py\n M simworld/editor/gui_tools.py\n M simworld/editor/inspector.py\n M simworld/editor/project.py\n M simworld/editor/scenes.py\n M simworld/editor/schema.py\n M simworld/editor/session.py\n M simworld/editor/state.py\n M simworld/modules/base.py\n M simworld/systems.py\n M simworld/world.py\n?? simworld/editor/commands_inspector.py\n?? simworld/editor/component_clipboard.py\n?? simworld/editor/gui_appearance.py\n?? simworld/editor/gui_brain_config.py\n?? simworld/editor/gui_component_clipboard.py\n?? simworld/editor/gui_entity_reference.py\n?? simworld/editor/gui_keyboard.py\n?? simworld/editor/gui_layout.py\n?? simworld/editor/gui_multi_fields.py\n?? simworld/editor/gui_rule_actions.py\n?? simworld/editor/gui_rule_conditions.py\n?? simworld/editor/gui_source_activation.py\n?? simworld/editor/gui_source_editor.py\n?? simworld/editor/gui_system_observations.py\n?? simworld/editor/gui_system_template.py\n?? simworld/editor/hierarchy_model.py\n?? simworld/editor/hierarchy_window.py\n?? simworld/editor/inspector_tools.py\n?? simworld/editor/policy_schemas.py\n?? simworld/editor/reference_tools.py\n?? simworld/editor/rule_actions.py\n?? simworld/editor/rule_conditions.py\n?? simworld/editor/schema_migration.py\n?? simworld/editor/selection_tools.py\n?? simworld/editor/source_activation.py\n?? simworld/editor/source_drafts.py\n?? simworld/editor/source_ownership.py\n?? simworld/editor/system_observations.py\n?? simworld/editor/system_preview.py\n?? simworld/editor/system_templates.py\n?? simworld/system_overrides.py\n?? tests/test_desktop_interaction_benchmark.py\n?? tools/desktop_interaction_benchmark.py",
+    "archive_sha256": "b2e1449fcd9f3409534a75c239912daa96572b55821fdb9dc7592abd849197c8"
+  },
+  "protocol": {
+    "populations": [
+      1000,
+      3000,
+      10000
+    ],
+    "configs": [
+      "all_five"
+    ],
+    "repeats": 3,
+    "samples_per_worker": 7,
+    "warmup_cycles_per_worker": 2,
+    "seed": 88,
+    "execution": "serial fresh subprocess per case/repeat",
+    "p95": "nearest rank ceil(.95*N), no interpolation",
+    "native_deadline_seconds": 30,
+    "rss_units": "KiB; Linux /proc/self/status VmRSS current and resource.ru_maxrss process peak"
+  },
+  "workers": [
+    {
+      "path": "1000-all_five-r1.json",
+      "sha256": "55faf139a78949ed09a61c223e0a15c7b41eb18b13f4520b0f43dbcd6f0d07bb",
+      "population": 1000,
+      "config": "all_five",
+      "repeat": 1
+    },
+    {
+      "path": "1000-all_five-r2.json",
+      "sha256": "e81a962735c489fce2184fa0db189b62bd67249989324120d28c7b8feed77ed3",
+      "population": 1000,
+      "config": "all_five",
+      "repeat": 2
+    },
+    {
+      "path": "1000-all_five-r3.json",
+      "sha256": "72be8fd73431f48173a90c1d6d07fdd0dc210839f1d49fb2b392133c00f7a2d4",
+      "population": 1000,
+      "config": "all_five",
+      "repeat": 3
+    },
+    {
+      "path": "3000-all_five-r1.json",
+      "sha256": "35e40f0e82c642f3e9d86d717caeac30d42e35cf81bc3ca300178761183a3c76",
+      "population": 3000,
+      "config": "all_five",
+      "repeat": 1
+    },
+    {
+      "path": "3000-all_five-r2.json",
+      "sha256": "d6aed3599a503eba539109250e32921ff3cfaca408a7d840fc6f976e8a097794",
+      "population": 3000,
+      "config": "all_five",
+      "repeat": 2
+    },
+    {
+      "path": "3000-all_five-r3.json",
+      "sha256": "4190765997e74a5799e7d7f96277a9ee369f1481c3cd6130b8ae1819d0e316d1",
+      "population": 3000,
+      "config": "all_five",
+      "repeat": 3
+    },
+    {
+      "path": "10000-all_five-r1.json",
+      "sha256": "7445c82107920954d1f3c5e4483ad62aeed90ff661726a25e7e9e61c0ea1ff0c",
+      "population": 10000,
+      "config": "all_five",
+      "repeat": 1
+    },
+    {
+      "path": "10000-all_five-r2.json",
+      "sha256": "3d9a829c07cdfed6d9f96f93ecb3244729d6c7eb22dbb38ba50d1cd868f6a3d7",
+      "population": 10000,
+      "config": "all_five",
+      "repeat": 2
+    },
+    {
+      "path": "10000-all_five-r3.json",
+      "sha256": "5719b9f5f598ee3bc6425d4061efce963f15b7ac1b5b60ed52758d29cfbe9193",
+      "population": 10000,
+      "config": "all_five",
+      "repeat": 3
+    }
+  ],
+  "cases": [
+    {
+      "population": 1000,
+      "config": "all_five",
+      "metrics": {
+        "refresh_sync_ms": {
+          "unit": "ms",
+          "raw": [
+            20.140856,
+            21.009099,
+            21.31856,
+            20.172635,
+            20.550394,
+            20.991114,
+            35.811483,
+            20.757616,
+            21.276216,
+            21.774256,
+            25.858894,
+            20.397306,
+            27.37823,
+            25.037847,
+            54.17507,
+            22.643179,
+            21.674491,
+            21.956974,
+            21.592685,
+            21.262213,
+            22.099708
+          ],
+          "n": 21,
+          "median": 21.592685,
+          "p95": 35.811483,
+          "min": 20.140856,
+          "max": 54.17507
+        },
+        "refresh_pending_paint_ms": {
+          "unit": "ms",
+          "raw": [
+            70.969955,
+            81.860479,
+            69.171302,
+            77.112836,
+            68.156643,
+            73.867131,
+            81.986645,
+            74.262827,
+            70.24679,
+            68.05041,
+            71.728525,
+            68.273238,
+            96.486354,
+            71.14799,
+            79.562229,
+            77.60205,
+            69.294785,
+            76.953393,
+            67.621978,
+            71.073263,
+            69.310731
+          ],
+          "n": 21,
+          "median": 71.14799,
+          "p95": 81.986645,
+          "min": 67.621978,
+          "max": 96.486354
+        },
+        "session_select_api_ms": {
+          "unit": "ms",
+          "raw": [
+            40.464926,
+            66.368312,
+            39.995476,
+            52.835988,
+            40.757658,
+            72.635663,
+            49.477049,
+            47.470565,
+            51.609098,
+            54.699054,
+            51.493233,
+            42.514372,
+            74.421408,
+            41.07322,
+            54.863503,
+            62.466747,
+            41.508431,
+            51.048347,
+            41.077925,
+            74.411879,
+            40.751381
+          ],
+          "n": 21,
+          "median": 51.048347,
+          "p95": 74.411879,
+          "min": 39.995476,
+          "max": 74.421408
+        },
+        "entities_search_hit_ms": {
+          "unit": "ms",
+          "raw": [
+            11.635675,
+            18.158611,
+            11.450976,
+            14.546133,
+            12.483651,
+            14.839236,
+            10.770255,
+            10.419038,
+            14.302665,
+            10.975118,
+            13.939819,
+            10.985244,
+            13.766811,
+            10.870622,
+            10.83545,
+            15.648513,
+            10.991206,
+            14.72733,
+            11.741196,
+            14.0461,
+            11.091828
+          ],
+          "n": 21,
+          "median": 11.741196,
+          "p95": 15.648513,
+          "min": 10.419038,
+          "max": 18.158611
+        },
+        "entities_search_clear_ms": {
+          "unit": "ms",
+          "raw": [
+            39.784805,
+            33.307995,
+            20.713486,
+            22.921369,
+            18.875309,
+            23.155234,
+            19.66912,
+            38.820599,
+            22.695881,
+            19.455697,
+            20.789076,
+            19.331739,
+            22.801767,
+            18.530699,
+            49.566621,
+            24.047742,
+            18.858164,
+            22.582888,
+            18.99143,
+            22.523533,
+            18.572499
+          ],
+          "n": 21,
+          "median": 22.523533,
+          "p95": 39.784805,
+          "min": 18.530699,
+          "max": 49.566621
+        },
+        "entities_select_qt_mouse_ms": {
+          "unit": "ms",
+          "raw": [
+            47.086946,
+            66.819278,
+            51.226054,
+            46.552817,
+            55.795867,
+            45.942036,
+            73.373123,
+            45.215118,
+            47.115773,
+            49.373885,
+            44.762903,
+            47.793213,
+            46.924018,
+            67.671194,
+            52.990655,
+            54.411475,
+            47.82253,
+            47.394773,
+            49.581778,
+            44.775502,
+            66.31716
+          ],
+          "n": 21,
+          "median": 47.82253,
+          "p95": 67.671194,
+          "min": 44.762903,
+          "max": 73.373123
+        },
+        "native_entities_search_ipc_ms": {
+          "unit": "ms",
+          "raw": [
+            176.283993,
+            204.117366,
+            203.415503,
+            190.343566,
+            176.762653,
+            180.958277,
+            183.582408,
+            180.018378,
+            200.847177,
+            214.556005,
+            178.220924,
+            181.965286,
+            200.841284,
+            183.846244,
+            206.238439,
+            257.480003,
+            206.541624,
+            193.727576,
+            187.041316,
+            188.589368,
+            200.084096
+          ],
+          "n": 21,
+          "median": 190.343566,
+          "p95": 214.556005,
+          "min": 176.283993,
+          "max": 257.480003
+        },
+        "native_viewport_fit_ipc_ms": {
+          "unit": "ms",
+          "raw": [
+            39.93647,
+            39.623203,
+            44.443795,
+            41.863012,
+            39.965114,
+            46.050201,
+            39.122353,
+            43.225201,
+            38.772359,
+            45.992635,
+            39.421421,
+            50.306887,
+            47.502854,
+            44.689925,
+            43.319077,
+            40.191486,
+            41.327396,
+            39.885232,
+            43.657977,
+            43.862899,
+            40.890035
+          ],
+          "n": 21,
+          "median": 41.863012,
+          "p95": 47.502854,
+          "min": 38.772359,
+          "max": 50.306887
+        }
+      },
+      "worker_reports": [
+        "1000-all_five-r1.json",
+        "1000-all_five-r2.json",
+        "1000-all_five-r3.json"
+      ]
+    },
+    {
+      "population": 3000,
+      "config": "all_five",
+      "metrics": {
+        "refresh_sync_ms": {
+          "unit": "ms",
+          "raw": [
+            36.678707,
+            42.430613,
+            36.652138,
+            37.293964,
+            41.709991,
+            37.031208,
+            36.572682,
+            40.995107,
+            42.275345,
+            40.812168,
+            44.759847,
+            50.823163,
+            52.437516,
+            37.028404,
+            37.605546,
+            40.681254,
+            51.791449,
+            53.279676,
+            40.896489,
+            38.634859,
+            47.348864
+          ],
+          "n": 21,
+          "median": 40.896489,
+          "p95": 52.437516,
+          "min": 36.572682,
+          "max": 53.279676
+        },
+        "refresh_pending_paint_ms": {
+          "unit": "ms",
+          "raw": [
+            135.859726,
+            123.67581,
+            122.909586,
+            127.494702,
+            145.135123,
+            118.730386,
+            122.224539,
+            132.600132,
+            128.811166,
+            126.9446,
+            135.193398,
+            148.22587,
+            120.025019,
+            124.757501,
+            135.002989,
+            129.515676,
+            140.504014,
+            159.174688,
+            157.032456,
+            120.654492,
+            124.6918
+          ],
+          "n": 21,
+          "median": 128.811166,
+          "p95": 157.032456,
+          "min": 118.730386,
+          "max": 159.174688
+        },
+        "session_select_api_ms": {
+          "unit": "ms",
+          "raw": [
+            57.862484,
+            75.143152,
+            71.960353,
+            73.689395,
+            56.832097,
+            72.608789,
+            61.453997,
+            59.297125,
+            76.967367,
+            57.768526,
+            72.482248,
+            60.588254,
+            73.001999,
+            67.940334,
+            60.956835,
+            74.453513,
+            68.688616,
+            112.380375,
+            61.918666,
+            71.219445,
+            57.289703
+          ],
+          "n": 21,
+          "median": 68.688616,
+          "p95": 76.967367,
+          "min": 56.832097,
+          "max": 112.380375
+        },
+        "entities_search_hit_ms": {
+          "unit": "ms",
+          "raw": [
+            21.693819,
+            31.919456,
+            50.890398,
+            40.299194,
+            21.57301,
+            32.207923,
+            24.339612,
+            21.773609,
+            32.337599,
+            50.177969,
+            36.937007,
+            24.14957,
+            33.161806,
+            21.579913,
+            21.880612,
+            37.29709,
+            53.069466,
+            38.892083,
+            22.510069,
+            33.369498,
+            23.233668
+          ],
+          "n": 21,
+          "median": 32.207923,
+          "p95": 50.890398,
+          "min": 21.57301,
+          "max": 53.069466
+        },
+        "entities_search_clear_ms": {
+          "unit": "ms",
+          "raw": [
+            33.528398,
+            49.129803,
+            33.634354,
+            45.983415,
+            33.064486,
+            69.452458,
+            33.006342,
+            34.751027,
+            46.713599,
+            33.126364,
+            44.114403,
+            32.561644,
+            71.78032,
+            34.659953,
+            34.284968,
+            50.425483,
+            38.455336,
+            51.447506,
+            33.020745,
+            78.225716,
+            34.587785
+          ],
+          "n": 21,
+          "median": 34.751027,
+          "p95": 71.78032,
+          "min": 32.561644,
+          "max": 78.225716
+        },
+        "entities_select_qt_mouse_ms": {
+          "unit": "ms",
+          "raw": [
+            70.811224,
+            63.883613,
+            64.999812,
+            72.919155,
+            65.151015,
+            64.951584,
+            66.981918,
+            67.858228,
+            65.164533,
+            64.384978,
+            65.611812,
+            68.647269,
+            82.567815,
+            64.075986,
+            63.056478,
+            82.125581,
+            93.866876,
+            100.678487,
+            70.992509,
+            69.748561,
+            69.403323
+          ],
+          "n": 21,
+          "median": 67.858228,
+          "p95": 93.866876,
+          "min": 63.056478,
+          "max": 100.678487
+        },
+        "native_entities_search_ipc_ms": {
+          "unit": "ms",
+          "raw": [
+            390.123129,
+            401.064687,
+            434.810449,
+            418.944633,
+            390.799952,
+            407.014241,
+            404.560427,
+            390.948599,
+            400.417284,
+            382.351798,
+            398.682107,
+            397.472377,
+            393.351244,
+            390.551707,
+            387.737498,
+            457.00263,
+            546.336856,
+            495.644346,
+            393.014849,
+            395.568052,
+            413.481588
+          ],
+          "n": 21,
+          "median": 398.682107,
+          "p95": 495.644346,
+          "min": 382.351798,
+          "max": 546.336856
+        },
+        "native_viewport_fit_ipc_ms": {
+          "unit": "ms",
+          "raw": [
+            79.792824,
+            76.016027,
+            76.016971,
+            76.55373,
+            83.743969,
+            77.179345,
+            112.457451,
+            78.67051,
+            84.609241,
+            76.169681,
+            84.07309,
+            81.588238,
+            84.384548,
+            77.197638,
+            78.029201,
+            81.709652,
+            94.236345,
+            105.713498,
+            80.027256,
+            79.031893,
+            121.675071
+          ],
+          "n": 21,
+          "median": 80.027256,
+          "p95": 112.457451,
+          "min": 76.016027,
+          "max": 121.675071
+        }
+      },
+      "worker_reports": [
+        "3000-all_five-r1.json",
+        "3000-all_five-r2.json",
+        "3000-all_five-r3.json"
+      ]
+    },
+    {
+      "population": 10000,
+      "config": "all_five",
+      "metrics": {
+        "refresh_sync_ms": {
+          "unit": "ms",
+          "raw": [
+            135.898169,
+            94.698974,
+            103.771388,
+            94.703552,
+            164.477457,
+            100.469491,
+            94.887603,
+            135.745205,
+            98.29012,
+            111.16554,
+            99.582804,
+            136.375459,
+            114.309998,
+            96.014941,
+            143.658924,
+            96.777337,
+            106.066176,
+            103.902597,
+            139.047277,
+            98.899396,
+            95.345849
+          ],
+          "n": 21,
+          "median": 103.771388,
+          "p95": 143.658924,
+          "min": 94.698974,
+          "max": 164.477457
+        },
+        "refresh_pending_paint_ms": {
+          "unit": "ms",
+          "raw": [
+            307.73602,
+            354.04328,
+            381.708745,
+            312.379643,
+            335.015292,
+            354.540834,
+            348.604851,
+            304.630663,
+            356.576533,
+            346.23571,
+            327.546124,
+            330.828124,
+            353.564272,
+            351.526315,
+            356.827478,
+            362.698588,
+            337.844412,
+            309.105905,
+            353.132972,
+            359.736051,
+            332.09375
+          ],
+          "n": 21,
+          "median": 348.604851,
+          "p95": 362.698588,
+          "min": 304.630663,
+          "max": 381.708745
+        },
+        "session_select_api_ms": {
+          "unit": "ms",
+          "raw": [
+            155.227906,
+            148.013733,
+            116.976753,
+            205.073875,
+            155.832572,
+            153.790869,
+            122.539632,
+            160.023923,
+            171.702904,
+            119.881897,
+            205.663493,
+            160.267568,
+            152.937205,
+            120.77241,
+            183.066696,
+            157.11145,
+            123.328497,
+            198.26313,
+            161.454857,
+            161.011494,
+            128.29601
+          ],
+          "n": 21,
+          "median": 155.832572,
+          "p95": 205.073875,
+          "min": 116.976753,
+          "max": 205.663493
+        },
+        "entities_search_hit_ms": {
+          "unit": "ms",
+          "raw": [
+            60.516664,
+            152.280426,
+            105.375306,
+            90.501111,
+            64.585005,
+            144.226282,
+            105.993914,
+            58.918961,
+            145.339741,
+            102.594842,
+            94.049047,
+            67.267456,
+            139.834161,
+            106.000045,
+            77.274909,
+            131.824485,
+            104.081034,
+            117.630082,
+            68.763949,
+            132.249141,
+            104.213618
+          ],
+          "n": 21,
+          "median": 104.213618,
+          "p95": 145.339741,
+          "min": 58.918961,
+          "max": 152.280426
+        },
+        "entities_search_clear_ms": {
+          "unit": "ms",
+          "raw": [
+            97.380548,
+            129.224949,
+            89.852837,
+            157.443553,
+            91.292896,
+            137.841667,
+            98.469936,
+            85.818154,
+            120.006312,
+            91.034059,
+            160.763877,
+            85.802932,
+            118.806752,
+            87.900857,
+            127.01461,
+            121.249147,
+            87.120238,
+            173.073039,
+            95.47679,
+            132.06075,
+            83.667897
+          ],
+          "n": 21,
+          "median": 98.469936,
+          "p95": 160.763877,
+          "min": 83.667897,
+          "max": 173.073039
+        },
+        "entities_select_qt_mouse_ms": {
+          "unit": "ms",
+          "raw": [
+            124.262991,
+            128.663798,
+            123.506394,
+            130.962694,
+            159.996061,
+            125.996314,
+            136.575932,
+            122.693606,
+            124.348195,
+            134.238395,
+            137.453506,
+            172.758077,
+            128.187884,
+            124.515612,
+            187.824705,
+            150.674014,
+            132.409362,
+            126.492415,
+            165.769915,
+            131.946452,
+            122.872067
+          ],
+          "n": 21,
+          "median": 130.962694,
+          "p95": 172.758077,
+          "min": 122.693606,
+          "max": 187.824705
+        },
+        "native_entities_search_ipc_ms": {
+          "unit": "ms",
+          "raw": [
+            1201.732319,
+            1146.335708,
+            1269.815385,
+            1138.884491,
+            1283.885936,
+            1189.691105,
+            1324.579064,
+            1163.197161,
+            1134.53789,
+            1197.502895,
+            1124.452464,
+            1170.683225,
+            1234.549542,
+            1188.005805,
+            1218.936663,
+            1205.659889,
+            1182.53803,
+            1168.449326,
+            1176.948239,
+            1109.793841,
+            1125.043284
+          ],
+          "n": 21,
+          "median": 1182.53803,
+          "p95": 1283.885936,
+          "min": 1109.793841,
+          "max": 1324.579064
+        },
+        "native_viewport_fit_ipc_ms": {
+          "unit": "ms",
+          "raw": [
+            199.952271,
+            202.563293,
+            196.125816,
+            201.074334,
+            202.893618,
+            201.045389,
+            203.381659,
+            204.945418,
+            204.101745,
+            208.493681,
+            213.445904,
+            217.165415,
+            212.886307,
+            216.945305,
+            198.988486,
+            200.710169,
+            210.848984,
+            209.755547,
+            213.188823,
+            200.810286,
+            190.696772
+          ],
+          "n": 21,
+          "median": 203.381659,
+          "p95": 216.945305,
+          "min": 190.696772,
+          "max": 217.165415
+        }
+      },
+      "worker_reports": [
+        "10000-all_five-r1.json",
+        "10000-all_five-r2.json",
+        "10000-all_five-r3.json"
+      ]
+    }
+  ],
+  "finished_utc": "2026-12-07T06:41:44.408680+00:00",
+  "step": "EV2-095",
+  "decision": "NO CHANGE to application performance behavior",
+  "decision_reason": "Costs grow with complete hierarchy reconstruction and synchronous input refresh. A cache needs reliable invalidation for supported direct world edits; debounce changes immediate filter behavior. Neither change is accepted without its own contract and measured comparison. The 10k stress case is not a realtime promise.",
+  "comparability": "EV2-088 predates hierarchy/keyboard/appearance features. Its timings are historical context, not a controlled before/after optimization experiment.",
+  "image_comparisons": [
+    {
+      "population": 1000,
+      "repeat": 1,
+      "widgets": {
+        "viewport": {
+          "equal": true,
+          "width": 982,
+          "height": 558,
+          "images": [
+            {
+              "path": "1000-all_five-r1-viewport-before.png",
+              "sha256": "592b295c4d1f81ff71f212ad13a9edc8505fab24dd86824e5d1eef2f3edb2352"
+            },
+            {
+              "path": "1000-all_five-r1-viewport-after.png",
+              "sha256": "592b295c4d1f81ff71f212ad13a9edc8505fab24dd86824e5d1eef2f3edb2352"
+            }
+          ]
+        },
+        "hierarchy": {
+          "equal": true,
+          "width": 980,
+          "height": 337,
+          "images": [
+            {
+              "path": "1000-all_five-r1-hierarchy-before.png",
+              "sha256": "1ce369f1f7e575643997ee42ce9393a1d3bcd7ec6ed8d78e32fd108662da2fd5"
+            },
+            {
+              "path": "1000-all_five-r1-hierarchy-after.png",
+              "sha256": "1ce369f1f7e575643997ee42ce9393a1d3bcd7ec6ed8d78e32fd108662da2fd5"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "population": 1000,
+      "repeat": 2,
+      "widgets": {
+        "viewport": {
+          "equal": true,
+          "width": 982,
+          "height": 558,
+          "images": [
+            {
+              "path": "1000-all_five-r2-viewport-before.png",
+              "sha256": "592b295c4d1f81ff71f212ad13a9edc8505fab24dd86824e5d1eef2f3edb2352"
+            },
+            {
+              "path": "1000-all_five-r2-viewport-after.png",
+              "sha256": "592b295c4d1f81ff71f212ad13a9edc8505fab24dd86824e5d1eef2f3edb2352"
+            }
+          ]
+        },
+        "hierarchy": {
+          "equal": true,
+          "width": 980,
+          "height": 337,
+          "images": [
+            {
+              "path": "1000-all_five-r2-hierarchy-before.png",
+              "sha256": "1ce369f1f7e575643997ee42ce9393a1d3bcd7ec6ed8d78e32fd108662da2fd5"
+            },
+            {
+              "path": "1000-all_five-r2-hierarchy-after.png",
+              "sha256": "1ce369f1f7e575643997ee42ce9393a1d3bcd7ec6ed8d78e32fd108662da2fd5"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "population": 1000,
+      "repeat": 3,
+      "widgets": {
+        "viewport": {
+          "equal": true,
+          "width": 982,
+          "height": 558,
+          "images": [
+            {
+              "path": "1000-all_five-r3-viewport-before.png",
+              "sha256": "592b295c4d1f81ff71f212ad13a9edc8505fab24dd86824e5d1eef2f3edb2352"
+            },
+            {
+              "path": "1000-all_five-r3-viewport-after.png",
+              "sha256": "592b295c4d1f81ff71f212ad13a9edc8505fab24dd86824e5d1eef2f3edb2352"
+            }
+          ]
+        },
+        "hierarchy": {
+          "equal": true,
+          "width": 980,
+          "height": 337,
+          "images": [
+            {
+              "path": "1000-all_five-r3-hierarchy-before.png",
+              "sha256": "1ce369f1f7e575643997ee42ce9393a1d3bcd7ec6ed8d78e32fd108662da2fd5"
+            },
+            {
+              "path": "1000-all_five-r3-hierarchy-after.png",
+              "sha256": "1ce369f1f7e575643997ee42ce9393a1d3bcd7ec6ed8d78e32fd108662da2fd5"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "population": 3000,
+      "repeat": 1,
+      "widgets": {
+        "viewport": {
+          "equal": true,
+          "width": 982,
+          "height": 558,
+          "images": [
+            {
+              "path": "3000-all_five-r1-viewport-before.png",
+              "sha256": "71cb3d302e767d37a15d593177db7099e9ddc5af349a1c829bb2ac13a90fc3ac"
+            },
+            {
+              "path": "3000-all_five-r1-viewport-after.png",
+              "sha256": "71cb3d302e767d37a15d593177db7099e9ddc5af349a1c829bb2ac13a90fc3ac"
+            }
+          ]
+        },
+        "hierarchy": {
+          "equal": true,
+          "width": 980,
+          "height": 337,
+          "images": [
+            {
+              "path": "3000-all_five-r1-hierarchy-before.png",
+              "sha256": "6e424a287281288f8701bceb7c1a1b1f90ebb37740372efd8d7484679a18e8a8"
+            },
+            {
+              "path": "3000-all_five-r1-hierarchy-after.png",
+              "sha256": "6e424a287281288f8701bceb7c1a1b1f90ebb37740372efd8d7484679a18e8a8"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "population": 3000,
+      "repeat": 2,
+      "widgets": {
+        "viewport": {
+          "equal": true,
+          "width": 982,
+          "height": 558,
+          "images": [
+            {
+              "path": "3000-all_five-r2-viewport-before.png",
+              "sha256": "71cb3d302e767d37a15d593177db7099e9ddc5af349a1c829bb2ac13a90fc3ac"
+            },
+            {
+              "path": "3000-all_five-r2-viewport-after.png",
+              "sha256": "71cb3d302e767d37a15d593177db7099e9ddc5af349a1c829bb2ac13a90fc3ac"
+            }
+          ]
+        },
+        "hierarchy": {
+          "equal": true,
+          "width": 980,
+          "height": 337,
+          "images": [
+            {
+              "path": "3000-all_five-r2-hierarchy-before.png",
+              "sha256": "6e424a287281288f8701bceb7c1a1b1f90ebb37740372efd8d7484679a18e8a8"
+            },
+            {
+              "path": "3000-all_five-r2-hierarchy-after.png",
+              "sha256": "6e424a287281288f8701bceb7c1a1b1f90ebb37740372efd8d7484679a18e8a8"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "population": 3000,
+      "repeat": 3,
+      "widgets": {
+        "viewport": {
+          "equal": true,
+          "width": 982,
+          "height": 558,
+          "images": [
+            {
+              "path": "3000-all_five-r3-viewport-before.png",
+              "sha256": "71cb3d302e767d37a15d593177db7099e9ddc5af349a1c829bb2ac13a90fc3ac"
+            },
+            {
+              "path": "3000-all_five-r3-viewport-after.png",
+              "sha256": "71cb3d302e767d37a15d593177db7099e9ddc5af349a1c829bb2ac13a90fc3ac"
+            }
+          ]
+        },
+        "hierarchy": {
+          "equal": true,
+          "width": 980,
+          "height": 337,
+          "images": [
+            {
+              "path": "3000-all_five-r3-hierarchy-before.png",
+              "sha256": "6e424a287281288f8701bceb7c1a1b1f90ebb37740372efd8d7484679a18e8a8"
+            },
+            {
+              "path": "3000-all_five-r3-hierarchy-after.png",
+              "sha256": "6e424a287281288f8701bceb7c1a1b1f90ebb37740372efd8d7484679a18e8a8"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "population": 10000,
+      "repeat": 1,
+      "widgets": {
+        "viewport": {
+          "equal": true,
+          "width": 982,
+          "height": 558,
+          "images": [
+            {
+              "path": "10000-all_five-r1-viewport-before.png",
+              "sha256": "c454550f45f26c8bcac89bc08a1ddff6852c7802622d2ad852661cc419da2cd5"
+            },
+            {
+              "path": "10000-all_five-r1-viewport-after.png",
+              "sha256": "c454550f45f26c8bcac89bc08a1ddff6852c7802622d2ad852661cc419da2cd5"
+            }
+          ]
+        },
+        "hierarchy": {
+          "equal": true,
+          "width": 980,
+          "height": 337,
+          "images": [
+            {
+              "path": "10000-all_five-r1-hierarchy-before.png",
+              "sha256": "f3ea03b001d60f264c6f0a0e46adf09632e1732f44b0fe9d0691f138f593d81d"
+            },
+            {
+              "path": "10000-all_five-r1-hierarchy-after.png",
+              "sha256": "f3ea03b001d60f264c6f0a0e46adf09632e1732f44b0fe9d0691f138f593d81d"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "population": 10000,
+      "repeat": 2,
+      "widgets": {
+        "viewport": {
+          "equal": true,
+          "width": 982,
+          "height": 558,
+          "images": [
+            {
+              "path": "10000-all_five-r2-viewport-before.png",
+              "sha256": "c454550f45f26c8bcac89bc08a1ddff6852c7802622d2ad852661cc419da2cd5"
+            },
+            {
+              "path": "10000-all_five-r2-viewport-after.png",
+              "sha256": "c454550f45f26c8bcac89bc08a1ddff6852c7802622d2ad852661cc419da2cd5"
+            }
+          ]
+        },
+        "hierarchy": {
+          "equal": true,
+          "width": 980,
+          "height": 337,
+          "images": [
+            {
+              "path": "10000-all_five-r2-hierarchy-before.png",
+              "sha256": "f3ea03b001d60f264c6f0a0e46adf09632e1732f44b0fe9d0691f138f593d81d"
+            },
+            {
+              "path": "10000-all_five-r2-hierarchy-after.png",
+              "sha256": "f3ea03b001d60f264c6f0a0e46adf09632e1732f44b0fe9d0691f138f593d81d"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "population": 10000,
+      "repeat": 3,
+      "widgets": {
+        "viewport": {
+          "equal": true,
+          "width": 982,
+          "height": 558,
+          "images": [
+            {
+              "path": "10000-all_five-r3-viewport-before.png",
+              "sha256": "c454550f45f26c8bcac89bc08a1ddff6852c7802622d2ad852661cc419da2cd5"
+            },
+            {
+              "path": "10000-all_five-r3-viewport-after.png",
+              "sha256": "c454550f45f26c8bcac89bc08a1ddff6852c7802622d2ad852661cc419da2cd5"
+            }
+          ]
+        },
+        "hierarchy": {
+          "equal": true,
+          "width": 980,
+          "height": 337,
+          "images": [
+            {
+              "path": "10000-all_five-r3-hierarchy-before.png",
+              "sha256": "f3ea03b001d60f264c6f0a0e46adf09632e1732f44b0fe9d0691f138f593d81d"
+            },
+            {
+              "path": "10000-all_five-r3-hierarchy-after.png",
+              "sha256": "f3ea03b001d60f264c6f0a0e46adf09632e1732f44b0fe9d0691f138f593d81d"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "memory_reports": [
+    {
+      "population": 1000,
+      "repeat": 1,
+      "samples": [
+        {
+          "stage": "after_import",
+          "current_rss_kib": 77048,
+          "peak_rss_kib": 77316
+        },
+        {
+          "stage": "after_fixture",
+          "current_rss_kib": 83780,
+          "peak_rss_kib": 83780
+        },
+        {
+          "stage": "after_construction",
+          "current_rss_kib": 141720,
+          "peak_rss_kib": 141720
+        },
+        {
+          "stage": "after_warmup",
+          "current_rss_kib": 152472,
+          "peak_rss_kib": 155640
+        },
+        {
+          "stage": "after_samples",
+          "current_rss_kib": 158372,
+          "peak_rss_kib": 163384
+        },
+        {
+          "stage": "after_shutdown",
+          "current_rss_kib": 143904,
+          "peak_rss_kib": 167464
+        }
+      ]
+    },
+    {
+      "population": 1000,
+      "repeat": 2,
+      "samples": [
+        {
+          "stage": "after_import",
+          "current_rss_kib": 77200,
+          "peak_rss_kib": 77460
+        },
+        {
+          "stage": "after_fixture",
+          "current_rss_kib": 83908,
+          "peak_rss_kib": 83908
+        },
+        {
+          "stage": "after_construction",
+          "current_rss_kib": 140068,
+          "peak_rss_kib": 140068
+        },
+        {
+          "stage": "after_warmup",
+          "current_rss_kib": 149244,
+          "peak_rss_kib": 154256
+        },
+        {
+          "stage": "after_samples",
+          "current_rss_kib": 158904,
+          "peak_rss_kib": 162072
+        },
+        {
+          "stage": "after_shutdown",
+          "current_rss_kib": 142436,
+          "peak_rss_kib": 166304
+        }
+      ]
+    },
+    {
+      "population": 1000,
+      "repeat": 3,
+      "samples": [
+        {
+          "stage": "after_import",
+          "current_rss_kib": 76860,
+          "peak_rss_kib": 77116
+        },
+        {
+          "stage": "after_fixture",
+          "current_rss_kib": 83528,
+          "peak_rss_kib": 83528
+        },
+        {
+          "stage": "after_construction",
+          "current_rss_kib": 137100,
+          "peak_rss_kib": 137352
+        },
+        {
+          "stage": "after_warmup",
+          "current_rss_kib": 146504,
+          "peak_rss_kib": 151516
+        },
+        {
+          "stage": "after_samples",
+          "current_rss_kib": 156160,
+          "peak_rss_kib": 159328
+        },
+        {
+          "stage": "after_shutdown",
+          "current_rss_kib": 139516,
+          "peak_rss_kib": 163492
+        }
+      ]
+    },
+    {
+      "population": 3000,
+      "repeat": 1,
+      "samples": [
+        {
+          "stage": "after_import",
+          "current_rss_kib": 76572,
+          "peak_rss_kib": 76840
+        },
+        {
+          "stage": "after_fixture",
+          "current_rss_kib": 87140,
+          "peak_rss_kib": 87140
+        },
+        {
+          "stage": "after_construction",
+          "current_rss_kib": 142056,
+          "peak_rss_kib": 142240
+        },
+        {
+          "stage": "after_warmup",
+          "current_rss_kib": 153808,
+          "peak_rss_kib": 158820
+        },
+        {
+          "stage": "after_samples",
+          "current_rss_kib": 166704,
+          "peak_rss_kib": 168180
+        },
+        {
+          "stage": "after_shutdown",
+          "current_rss_kib": 148636,
+          "peak_rss_kib": 172752
+        }
+      ]
+    },
+    {
+      "population": 3000,
+      "repeat": 2,
+      "samples": [
+        {
+          "stage": "after_import",
+          "current_rss_kib": 76728,
+          "peak_rss_kib": 76988
+        },
+        {
+          "stage": "after_fixture",
+          "current_rss_kib": 87380,
+          "peak_rss_kib": 87380
+        },
+        {
+          "stage": "after_construction",
+          "current_rss_kib": 144136,
+          "peak_rss_kib": 144136
+        },
+        {
+          "stage": "after_warmup",
+          "current_rss_kib": 153664,
+          "peak_rss_kib": 159340
+        },
+        {
+          "stage": "after_samples",
+          "current_rss_kib": 163344,
+          "peak_rss_kib": 168356
+        },
+        {
+          "stage": "after_shutdown",
+          "current_rss_kib": 150864,
+          "peak_rss_kib": 173700
+        }
+      ]
+    },
+    {
+      "population": 3000,
+      "repeat": 3,
+      "samples": [
+        {
+          "stage": "after_import",
+          "current_rss_kib": 76960,
+          "peak_rss_kib": 77248
+        },
+        {
+          "stage": "after_fixture",
+          "current_rss_kib": 87548,
+          "peak_rss_kib": 87548
+        },
+        {
+          "stage": "after_construction",
+          "current_rss_kib": 144860,
+          "peak_rss_kib": 144860
+        },
+        {
+          "stage": "after_warmup",
+          "current_rss_kib": 154340,
+          "peak_rss_kib": 160064
+        },
+        {
+          "stage": "after_samples",
+          "current_rss_kib": 165592,
+          "peak_rss_kib": 168932
+        },
+        {
+          "stage": "after_shutdown",
+          "current_rss_kib": 151944,
+          "peak_rss_kib": 174904
+        }
+      ]
+    },
+    {
+      "population": 10000,
+      "repeat": 1,
+      "samples": [
+        {
+          "stage": "after_import",
+          "current_rss_kib": 76664,
+          "peak_rss_kib": 76936
+        },
+        {
+          "stage": "after_fixture",
+          "current_rss_kib": 99740,
+          "peak_rss_kib": 99740
+        },
+        {
+          "stage": "after_construction",
+          "current_rss_kib": 160356,
+          "peak_rss_kib": 160356
+        },
+        {
+          "stage": "after_warmup",
+          "current_rss_kib": 177272,
+          "peak_rss_kib": 179596
+        },
+        {
+          "stage": "after_samples",
+          "current_rss_kib": 194828,
+          "peak_rss_kib": 194828
+        },
+        {
+          "stage": "after_shutdown",
+          "current_rss_kib": 179320,
+          "peak_rss_kib": 202088
+        }
+      ]
+    },
+    {
+      "population": 10000,
+      "repeat": 2,
+      "samples": [
+        {
+          "stage": "after_import",
+          "current_rss_kib": 76712,
+          "peak_rss_kib": 76972
+        },
+        {
+          "stage": "after_fixture",
+          "current_rss_kib": 99688,
+          "peak_rss_kib": 99688
+        },
+        {
+          "stage": "after_construction",
+          "current_rss_kib": 160032,
+          "peak_rss_kib": 160032
+        },
+        {
+          "stage": "after_warmup",
+          "current_rss_kib": 178284,
+          "peak_rss_kib": 180588
+        },
+        {
+          "stage": "after_samples",
+          "current_rss_kib": 190408,
+          "peak_rss_kib": 195928
+        },
+        {
+          "stage": "after_shutdown",
+          "current_rss_kib": 178716,
+          "peak_rss_kib": 200808
+        }
+      ]
+    },
+    {
+      "population": 10000,
+      "repeat": 3,
+      "samples": [
+        {
+          "stage": "after_import",
+          "current_rss_kib": 77156,
+          "peak_rss_kib": 77436
+        },
+        {
+          "stage": "after_fixture",
+          "current_rss_kib": 100260,
+          "peak_rss_kib": 100260
+        },
+        {
+          "stage": "after_construction",
+          "current_rss_kib": 160772,
+          "peak_rss_kib": 160772
+        },
+        {
+          "stage": "after_warmup",
+          "current_rss_kib": 177560,
+          "peak_rss_kib": 180096
+        },
+        {
+          "stage": "after_samples",
+          "current_rss_kib": 190008,
+          "peak_rss_kib": 195236
+        },
+        {
+          "stage": "after_shutdown",
+          "current_rss_kib": 183104,
+          "peak_rss_kib": 201756
+        }
+      ]
+    }
+  ],
+  "result_sha256": "80ae70cb6954393c3ff05ff5f4d2d7b6d6098618d24ba0c313d11482c05cf19c",
+  "source_manifest_sha256": "d0577e0f8c611ec5d70a790ae868882bba73dc4021771d0beb27726bf4b3d5d8",
+  "archive": "docs/artifacts/editor-v2-scale095-source.tar.gz",
+  "archive_sha256": "b2e1449fcd9f3409534a75c239912daa96572b55821fdb9dc7592abd849197c8",
+  "tool_tests_log": {
+    "path": "out/editor-v2/scale095-tool-tests.log",
+    "sha256": "70e2fde983e6c77304072a431785ef41f35c169a1796879290ccec488c8f8911"
+  }
+}

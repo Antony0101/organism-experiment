@@ -7,7 +7,6 @@ from dataclasses import dataclass
 import dataclasses as dc
 import json
 
-from ..ecs import entity_index
 from ..registry import COMPONENTS
 from .commands import SetFields
 from .errors import ValidationError
@@ -72,7 +71,7 @@ class EntityInspector:
 
 
 def entity_choices(world, exclude=None):
-    return [(0, "(none)"), *[(e, f"{display_name(world, e)} [{entity_index(e)}]")
+    return [(0, "(none)"), *[(e, f"{display_name(world, e)} [{e}]")
                             for e in sorted(world.entities()) if e != exclude]]
 
 

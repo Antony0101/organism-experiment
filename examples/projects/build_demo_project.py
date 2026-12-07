@@ -19,15 +19,20 @@ def build_demo_project(folder=None):
     root = (Path(__file__).with_name("demo_project") if folder is None else Path(folder)).resolve()
     project = ProjectManager.open(root) if is_project(root) else ProjectManager.create(root, name="Demo project")
     with TemporaryDirectory(prefix="simworld-demo-") as temporary:
-        session = EditorSession(new_world(96, 64, seed=7), project=project,
+        # Build the replacement scene in a detached session. Existing project
+        # templates belong to the old demo until the named outputs below are
+        # regenerated; this is construction, rather than an interactive type
+        # migration of that project's persisted usages.
+        session = EditorSession(new_world(96, 64, seed=7),
                                 recent=RecentFiles(Path(temporary) / "recent.json"))
-        session.define_schema(ComponentSchema(
+        session.schemas.define(ComponentSchema(
             "Territory", [
                 FieldSchema("radius", "float", 6., min=0., max=50., tooltip="how far this organism defends"),
                 FieldSchema("home", "vec2", (0., 0.), tooltip="the spot it returns to"),
                 FieldSchema("stance", "choice", "calm", choices=["calm", "wary", "aggressive"]),
                 FieldSchema("tint", "color", (200, 120, 60)),
             ], category="ecology", doc="Where an organism lives and how it defends it."))
+        session.project = project
         source = Path(__file__).resolve().parents[1] / "plugin_toxin" / "toxin.py"
         target = project.plugins_dir / "toxin.py"
         text = source.read_text(encoding="utf-8")

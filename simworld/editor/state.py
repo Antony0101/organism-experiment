@@ -91,7 +91,7 @@ def world_fingerprint(world) -> dict:
         "rng": _normalize(world.rng.bit_generator.state),
         "modules": {name: {"enabled": state.enabled, "options": _normalize(state.options)}
                     for name, state in sorted(world.modules.items())},
-        "systems": {name: {key: getattr(definition, key) for key in ("enabled", "stage", "order", "module")}
+        "systems": {name: {key: getattr(definition, key) for key in ("enabled", "stage", "order", "every", "module")}
                     for name, definition in sorted(world._systems.items())},
     }
 
@@ -140,6 +140,7 @@ class WorldSnapshot:
     rng_state: dict
     module_enabled: dict
     system_enabled: dict
+    system_schedule: dict
     applied: object
     rejected: object
     runtime_resources: dict
@@ -167,6 +168,7 @@ class WorldSnapshot:
             world.rng, deepcopy(world.rng.bit_generator.state),
             {name: module.enabled for name, module in world.modules.items()},
             {name: system.enabled for name, system in world._systems.items()},
+            {name: (system.stage, system.order, system.every) for name, system in world._systems.items()},
             deepcopy(world.actions.applied), deepcopy(world.actions.rejected),
             runtime,
         )
@@ -215,6 +217,10 @@ class WorldSnapshot:
             world.modules[name].enabled = enabled
         for name, enabled in self.system_enabled.items():
             world._systems[name].enabled = enabled
+        for name, (stage, order, every) in self.system_schedule.items():
+            definition = world._systems[name]
+            definition.stage, definition.order, definition.every = stage, order, every
+        world.scheduler._sorted = None
         world.actions.queue.clear()
         world.events.queue.clear()
         world.commands._ops.clear()

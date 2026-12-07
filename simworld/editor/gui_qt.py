@@ -7,10 +7,11 @@ from copy import deepcopy
 import json
 import dataclasses as dc
 import inspect
+import weakref
 from pathlib import Path
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 
-from PySide6.QtCore import Qt, QTimer, Signal, QSettings, QObject, QEvent, QRectF, QPointF
+from PySide6.QtCore import Qt, QTimer, Signal, QSettings, QObject, QEvent, QRectF, QPointF, QItemSelectionModel
 from PySide6.QtGui import QAction, QImage, QPainter, QColor, QPen
 from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout,
                               QLabel, QToolBar, QMessageBox, QLineEdit, QTreeWidget,
@@ -19,12 +20,13 @@ from PySide6.QtWidgets import QPushButton, QHBoxLayout, QInputDialog
 from PySide6.QtWidgets import QScrollArea, QComboBox
 from PySide6.QtWidgets import QPlainTextEdit, QDialog
 from PySide6.QtWidgets import QTableWidget, QTableWidgetItem, QFormLayout
-from PySide6.QtWidgets import QTabWidget, QCheckBox
+from PySide6.QtWidgets import QTabWidget, QCheckBox, QScrollBar, QSpinBox
 from PySide6.QtWidgets import QFileDialog, QSizePolicy
 
 from .desktop import DesktopController
 from .desktop_model import action_availability, value_text, parse_value, schema_preflight, value_kind, document_identity, mode_description
-from .gui_model import hierarchy_rows
+from .hierarchy_model import build_hierarchy_model
+from .hierarchy_window import hierarchy_window, HIERARCHY_WINDOW_LIMIT
 from .inspector import inspect_entity, world_panel
 from ..registry import COMPONENTS
 from ..errors import SimWorldError
@@ -32,7 +34,11 @@ from .schema import ComponentSchema, FieldSchema, FIELD_TYPES
 from .commands_world import DefineLayer, Brush
 from .viewport import Overlay
 from .errors import ValidationError
+from .fields import coerce_value
 from .editor_actions import ACTION_CATALOG, action_state
+from .gui_keyboard import (ValueInputKeys, configure_dialog_keyboard, editor_dialog,
+                           focus_order, plain_modifiers, text_input)
+from .gui_layout import scroll_content, reveal_in_scroll_areas
 
 ROLES = ("Simulation", "Entities", "Components", "Systems", "World")
 
@@ -44,24 +50,50 @@ class DesktopShortcuts(QObject):
 
     def eventFilter(self, watched, event):
         app = self.desktop
-        if event.type() != QEvent.Type.KeyPress or app._modal_depth or app._closed:
+        if app._closed:
+            return False
+        if event.type() == QEvent.Type.Show and editor_dialog(app, watched):
+            configure_dialog_keyboard(watched)
             return False
         focus = app.qt.focusWidget()
+        if (event.type() == QEvent.Type.KeyPress
+                and event.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter)
+                and focus is not None and editor_dialog(app, focus.window())):
+            # Typed policy/action forms can create new buttons after Show.
+            # Normalize again before Return can reach a newly implicit default.
+            configure_dialog_keyboard(focus.window())
+        if (event.type() == QEvent.Type.KeyPress and not plain_modifiers(event)
+                and event.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter)
+                and isinstance(focus, QPushButton)
+                and (editor_dialog(app, focus.window())
+                     or (not app._modal_depth and focus.window() in app.windows.values()))):
+            if focus.isEnabled() and not event.isAutoRepeat():
+                focus.click()
+            event.accept()
+            return True
+        if event.type() != QEvent.Type.KeyPress or app._modal_depth or app._closed:
+            return False
         if focus is None or focus.window() not in app.windows.values():
             return False
-        key, modifiers = event.key(), event.modifiers()
+        key, modifiers = event.key(), plain_modifiers(event)
+        if modifiers & (Qt.KeyboardModifier.AltModifier | Qt.KeyboardModifier.MetaModifier):
+            return False
         control = bool(modifiers & Qt.KeyboardModifier.ControlModifier)
         shift = bool(modifiers & Qt.KeyboardModifier.ShiftModifier)
-        text = isinstance(focus, (QLineEdit, QPlainTextEdit)) or (isinstance(focus, QComboBox) and focus.isEditable())
+        text = text_input(focus)
+        entities = app.windows.get('Entities')
+        entity_target = focus is app.viewport or (entities is not None and focus is entities.tree)
         if control and shift and key == Qt.Key.Key_P:
             app.invoke_action('search')
         elif control and key in (Qt.Key.Key_S, Qt.Key.Key_N, Qt.Key.Key_O):
             app.invoke_action({Qt.Key.Key_S: "save_as" if shift else "save", Qt.Key.Key_N: "new", Qt.Key.Key_O: "open"}[key])
-        elif not text and control and key in (Qt.Key.Key_Z, Qt.Key.Key_Y, Qt.Key.Key_D):
-            app.invoke_action({Qt.Key.Key_Z: 'redo' if shift else 'undo', Qt.Key.Key_Y: 'redo', Qt.Key.Key_D: 'duplicate'}[key])
-        elif not text and key == Qt.Key.Key_Delete:
+        elif not text and control and key in (Qt.Key.Key_Z, Qt.Key.Key_Y):
+            app.invoke_action({Qt.Key.Key_Z: 'redo' if shift else 'undo', Qt.Key.Key_Y: 'redo'}[key])
+        elif entity_target and control and not shift and key == Qt.Key.Key_D:
+            app.invoke_action('duplicate')
+        elif entity_target and not modifiers and key == Qt.Key.Key_Delete:
             app.invoke_action('delete')
-        elif not text and key in (Qt.Key.Key_F5, Qt.Key.Key_F10):
+        elif not text and not control and key in (Qt.Key.Key_F5, Qt.Key.Key_F10):
             app.invoke_action('step' if key == Qt.Key.Key_F10 else 'stop' if shift else 'pause' if app.session.mode == 'play' else 'play')
         else:
             return False
@@ -71,11 +103,12 @@ class DesktopShortcuts(QObject):
 
 class ValueRow(QWidget):
     """An explicit Enter/Apply commit; refresh never overwrites typed text."""
-    def __init__(self, desktop, key, label, kind, getter, setter, readonly=False, choices=()):
-        super().__init__()
+    def __init__(self, desktop, key, label, kind, getter, setter, readonly=False, choices=(), parent=None):
+        super().__init__(parent)
         self.desktop, self.key, self.kind = desktop, key, kind
         self.getter, self.setter, self.readonly = getter, setter, readonly
         self.choices = deepcopy(choices)
+        self.field_info = None
         self.base = deepcopy(getter())
         self.identity = desktop.controller.binding_identity(key)
         outer = QVBoxLayout(self)
@@ -84,29 +117,184 @@ class ValueRow(QWidget):
         outer.addLayout(layout)
         layout.setContentsMargins(0, 0, 0, 0)
         self.label = QLabel(label)
+        self.label.setWordWrap(True)
         layout.addWidget(self.label)
         self.input = QLineEdit()
         self.input.setObjectName(key)
+        self.input.setAccessibleName(label)
+        self.input.setAccessibleDescription('Enter applies this field. Escape discards this field draft. Tab moves without applying.')
+        self.label.setBuddy(self.input)
         self.input.setText(value_text(kind, self.base))
-        self.input.returnPressed.connect(self.commit)
+        self.keyboard = ValueInputKeys(self.input, self.commit, lambda: self.discard() if self.pending else None)
         self.input.setReadOnly(readonly)
         if choices:
             self.input.setToolTip("Choices: " + str(choices))
         layout.addWidget(self.input, 1)
-        self.apply = QPushButton("Apply")
+        self.apply = QPushButton("Apply", self)
         self.apply.clicked.connect(self.commit)
         self.apply.setVisible(not readonly)
         layout.addWidget(self.apply)
         self.discard_button = QPushButton("Discard")
         self.discard_button.clicked.connect(self.discard)
         layout.addWidget(self.discard_button)
+        self.reset_button = QPushButton('Reset field', self)
+        self.reset_button.setObjectName(key + '.reset')
+        self.reset_button.clicked.connect(self.reset_default)
+        self.reset_button.hide()
+        layout.addWidget(self.reset_button)
+        self.hint = QLabel()
+        self.hint.setWordWrap(True)
+        self.hint.setTextFormat(Qt.TextFormat.PlainText)
+        self.hint.hide()
+        outer.addWidget(self.hint)
+        self.reference_panel = QWidget(self)
+        reference_layout = QHBoxLayout(self.reference_panel)
+        reference_layout.setContentsMargins(0, 0, 0, 0)
+        self.reference_status = QLabel()
+        self.reference_status.setTextFormat(Qt.TextFormat.PlainText)
+        self.reference_status.setWordWrap(True)
+        reference_layout.addWidget(self.reference_status, 1)
+        self.reference_button = QPushButton('Choose target…', self.reference_panel)
+        self.frame_reference_button = QPushButton('Frame target', self.reference_panel)
+        self.clear_reference_button = QPushButton('Clear', self.reference_panel)
+        for button, callback in ((self.reference_button, self.choose_reference),
+                                 (self.frame_reference_button, self.frame_reference),
+                                 (self.clear_reference_button, self.clear_reference)):
+            reference_layout.addWidget(button)
+            button.clicked.connect(callback)
+        self.reference_panel.hide()
+        outer.addWidget(self.reference_panel)
         self.error = QLabel()
+        self.error.setTextFormat(Qt.TextFormat.PlainText)
         self.error.setWordWrap(True)
         self.error.setStyleSheet("color: #b42a24")
         self.error.hide()
         outer.addWidget(self.error)
-        self.input.textChanged.connect(lambda text: desktop.track_draft(self))
+        self.input.textChanged.connect(self.text_changed)
         self.refresh()
+
+    def set_metadata(self, info):
+        self.field_info = info
+        if info is None:
+            self.hint.hide()
+            self.reset_button.hide()
+            self.reference_panel.hide()
+            return
+        parts = [f'Type: {info.type}']
+        if info.min is not None:
+            parts.append(f'min {info.min}')
+        if info.max is not None:
+            parts.append(f'max {info.max}')
+        if info.kind == 'choice':
+            parts.append(f'choices: {info.choices}')
+        if info.readonly:
+            parts.append('read-only')
+        if info.tooltip:
+            parts.append(info.tooltip)
+        self.hint.setText(' · '.join(parts))
+        self.hint.show()
+        self.update_reset()
+        self.refresh_reference()
+        self.validate_draft()
+
+    def reference_value(self):
+        if not self.pending:
+            return self.base
+        try:
+            return parse_value('entity', self.input.text())
+        except ValidationError:
+            return self.input.text()
+
+    def refresh_reference(self):
+        visible = self.field_info is not None and self.kind == 'entity'
+        self.reference_panel.setVisible(visible)
+        if not visible:
+            return
+        from .reference_tools import describe_reference
+        state = describe_reference(self.desktop.session.world, self.reference_value())
+        self.reference_status.setText(state.label)
+        editable = not self.readonly and not self.stale and self.desktop.session.mode == 'edit'
+        self.reference_button.setEnabled(editable)
+        self.clear_reference_button.setEnabled(editable)
+        self.frame_reference_button.setEnabled(state.can_frame)
+        self.frame_reference_button.setToolTip('Center the Simulation view on this target; the scene is unchanged.'
+                                             if state.can_frame else 'Choose a live target with a finite Position to frame it.')
+
+    def choose_reference(self):
+        if self.readonly or self.desktop.session.mode != 'edit' or self.desktop._modal_depth:
+            return
+        from .gui_entity_reference import EntityReferenceDialog
+        info = self.field_info
+        with self.desktop.modal_operation():
+            self.reference_dialog = EntityReferenceDialog(self.desktop, self.reference_value(),
+                                                          exclude=info.entity if info.component == 'Parent' else None,
+                                                          parent=self.window())
+            accepted = self.reference_dialog.exec() == QDialog.DialogCode.Accepted
+        if accepted:
+            self.input.setText(str(self.reference_dialog.selected_id))
+            self.commit(force=True)
+
+    def clear_reference(self):
+        if self.readonly or self.desktop.session.mode != 'edit':
+            return
+        self.input.setText('0')
+        self.commit(force=True)
+
+    def frame_reference(self):
+        from .reference_tools import describe_reference
+        target = self.reference_value()
+        if not describe_reference(self.desktop.session.world, target).can_frame:
+            return
+        position = self.desktop.session.world.get(target, 'Position')
+        camera = self.desktop.session.viewport.camera
+        camera.cx, camera.cy = position.x, position.y
+        self.desktop.open_window('Simulation')
+        self.desktop.viewport.update()
+
+    def update_reset(self):
+        if self.field_info is None:
+            return
+        from .inspector_tools import reset_plan
+        info = self.field_info
+        try:
+            plan = reset_plan(self.desktop.session.world, info.entity, info.component, info.name)
+            reason = plan.unavailable.get(info.name, '')
+        except Exception as error:
+            reason = str(error)
+        self.reset_button.show()
+        self.reset_button.setEnabled(not reason and not self.pending and self.desktop.session.mode == 'edit')
+        self.reset_button.setToolTip(reason or ('Apply or discard this field draft first.' if self.pending else
+                                               'Restore the registered default; Undo restores this instance value.'))
+
+    def reset_default(self):
+        def reset():
+            if self.pending:
+                raise ValidationError('Apply or discard this field draft before resetting it.')
+            from .inspector_tools import reset_command
+            info = self.field_info
+            self.desktop.session.execute(reset_command(self.desktop.session.world, info.entity, info.component, info.name))
+        self.desktop.call(reset)
+
+    def text_changed(self, text):
+        self.desktop.track_draft(self)
+        self.update_reset()
+        self.refresh_reference()
+        self.validate_draft()
+
+    def validate_draft(self):
+        if not self.pending:
+            self.error.clear()
+            self.error.hide()
+            return True
+        try:
+            self.prepared_value()
+        except Exception as error:
+            self.error.setText(str(error))
+            self.error.show()
+            return False
+        self.error.clear()
+        self.error.hide()
+        return True
 
     @property
     def pending(self):
@@ -117,7 +305,9 @@ class ValueRow(QWidget):
             try:
                 self.base = deepcopy(self.getter())
                 self.identity = self.desktop.controller.binding_identity(self.key)
-                self.input.setText(value_text(self.kind, self.base))
+                rendered = value_text(self.kind, self.base)
+                if self.input.text() != rendered:
+                    self.input.setText(rendered)
             except Exception:
                 self.apply.setEnabled(False)
                 self.input.setReadOnly(True)
@@ -128,12 +318,13 @@ class ValueRow(QWidget):
         self.apply.setEnabled(not self.readonly and not conflict and self.desktop.session.mode == "edit")
         self.input.setReadOnly(self.readonly or self.desktop.session.mode != "edit")
         self.discard_button.setVisible(self.pending)
+        self.update_reset()
+        self.refresh_reference()
         if conflict and self.pending:
             self.error.setText("Target or base value changed. Discard this draft and reload current data.")
             self.error.show()
-        elif not self.pending:
-            self.error.clear()
-            self.error.hide()
+        else:
+            self.validate_draft()
 
     def discard(self):
         self.desktop.drafts.pop(self.key, None)
@@ -154,10 +345,14 @@ class ValueRow(QWidget):
         key, label, unused, kind, getter, setter, readonly, choices = spec
         self.kind, self.getter, self.setter = kind, getter, setter
         self.readonly, self.choices = readonly, deepcopy(choices)
+        self.set_metadata(unused)
         self.label.setText(label)
+        self.input.setAccessibleName(label)
         self.base = deepcopy(getter())
         self.identity = self.desktop.controller.binding_identity(key)
-        self.input.setText(value_text(kind, self.base))
+        rendered = value_text(kind, self.base)
+        if self.input.text() != rendered:
+            self.input.setText(rendered)
         self.input.setToolTip("Choices: " + str(choices) if choices else "")
         self.refresh()
 
@@ -168,8 +363,22 @@ class ValueRow(QWidget):
             matching = [value for value in self.choices if str(value) == self.input.text()]
             if len(matching) != 1:
                 raise ValidationError(f"Choose one of {self.choices!r}.")
-            return deepcopy(matching[0])
-        return parse_value(self.kind, self.input.text())
+            value = deepcopy(matching[0])
+        else:
+            value = parse_value(self.kind, self.input.text())
+        if self.field_info is not None:
+            metadata = next(field for field in COMPONENTS.get(self.field_info.component).fields
+                            if field.name == self.field_info.name)
+            value = coerce_value(metadata, value, clamp=False,
+                                 label=f'{self.field_info.component}.{self.field_info.name}')
+            if self.kind == 'entity':
+                if value and not self.desktop.session.world.is_alive(value):
+                    raise ValidationError(f'Reference {value} is missing. Choose a live replacement or clear it.')
+                if self.field_info.component == 'Parent':
+                    from .hierarchy import would_cycle
+                    if would_cycle(self.desktop.session.world, self.field_info.entity, value or None):
+                        raise ValidationError('Reparenting would create a hierarchy cycle.')
+        return value
 
     @property
     def stale(self):
@@ -179,8 +388,8 @@ class ValueRow(QWidget):
         except Exception:
             return True
 
-    def commit(self):
-        if self.readonly or not self.pending:
+    def commit(self, force=False):
+        if self.readonly or (not self.pending and not force):
             return
         def commit():
             self.setter(self.prepared_value())
@@ -190,45 +399,95 @@ class ValueRow(QWidget):
             self.error.show()
             self.window().statusBar().showMessage(self.desktop.last_error)
         else:
+            info = self.field_info
+            if (info is not None and info.component == 'Parent' and info.name == 'entity'
+                    and not self.desktop.session.world.has(info.entity, 'Parent')):
+                self.base = 0
+                self.input.setText('0')
+                self.desktop.drafts.pop(self.key, None)
+                if self.parent() is self.desktop.draft_store:
+                    self.deleteLater()
+                return
             self.base = deepcopy(self.getter())
             self.input.setText(value_text(self.kind, self.base))
             self.desktop.track_draft(self)
+            self.refresh()
 
 
 class ValueForm(QScrollArea):
-    def __init__(self, desktop):
+    def __init__(self, desktop, *, grouped=False):
         super().__init__()
         self.desktop = desktop
         self.rows = {}
         self.signature = None
+        self.grouped = grouped
+        self.group_headers = {}
+        self.filter_text = ''
         self.setWidgetResizable(True)
 
     def bind(self, specs):
         signature = tuple((spec[0], spec[3], spec[6]) for spec in specs)
         if signature != self.signature:
-            for row in self.rows.values():
-                if row.pending:
-                    row.setParent(self.desktop.draft_store)
-                    row.hide()
-            old = self.takeWidget()
-            if old:
-                old.deleteLater()
-            body = QWidget()
-            layout = QVBoxLayout(body)
+            previous = self.rows
+            keys = {spec[0] for spec in specs}
+            body = self.widget()
+            if body is None:
+                body = QWidget()
+                layout = QVBoxLayout(body)
+                self.setWidget(body)
+            else:
+                layout = body.layout()
+                while layout.count():
+                    layout.takeAt(0)
+                for header in self.group_headers.values():
+                    header.hide()
+                    header.deleteLater()
             self.rows = {}
+            self.group_headers = {}
+            for key, row in previous.items():
+                if key not in keys:
+                    row.hide()
+                    if row.pending:
+                        row.setParent(self.desktop.draft_store)
+                    else:
+                        row.deleteLater()
             for key, label, unused, kind, getter, setter, readonly, choices in specs:
-                row = self.desktop.drafts.get(key)
+                if self.grouped:
+                    group = label.rsplit('.', 1)[0]
+                    if group not in self.group_headers:
+                        header = QLabel(group + ' — instance values', body)
+                        header.setStyleSheet('font-weight: bold')
+                        self.group_headers[group] = header
+                        layout.addWidget(header)
+                row = previous.get(key, self.desktop.drafts.get(key))
                 if row is None:
-                    row = ValueRow(self.desktop, key, label, kind, getter, setter, readonly, choices)
+                    row = ValueRow(self.desktop, key, label, kind, getter, setter, readonly, choices, parent=body)
+                    row.set_metadata(unused)
+                else:
+                    row.rebind((key, label, unused, kind, getter, setter, readonly, choices))
                 layout.addWidget(row)
                 row.show()
                 self.rows[key] = row
             layout.addStretch()
-            self.setWidget(body)
             self.signature = signature
         else:
             for spec in specs:
                 self.rows[spec[0]].rebind(spec)
+        self.set_filter(self.filter_text)
+
+    def set_filter(self, text):
+        self.filter_text = text
+        words = text.casefold().split()
+        visible_groups = set()
+        focused = self.desktop.qt.focusWidget()
+        for row in self.rows.values():
+            match = all(word in row.label.text().casefold() for word in words)
+            match = match or focused is row.input or (focused is not None and row.isAncestorOf(focused))
+            row.setVisible(match)
+            if match:
+                visible_groups.add(row.label.text().rsplit('.', 1)[0])
+        for group, header in self.group_headers.items():
+            header.setVisible(group in visible_groups)
 
 
 def frame_image(pixels):
@@ -584,26 +843,17 @@ class ViewportWidget(QWidget):
         event.accept()
 
     def keyPressEvent(self, event):
-        session = self.desktop.session
         key = event.key()
-        if key == Qt.Key.Key_Space:
+        modifiers = plain_modifiers(event)
+        if not modifiers and key == Qt.Key.Key_Space:
             self._space = True
-        elif key == Qt.Key.Key_Escape:
+        elif not modifiers and key == Qt.Key.Key_Escape:
             self.finish_gesture()
-        elif key == Qt.Key.Key_F:
+        elif not modifiers and key == Qt.Key.Key_F:
             self.desktop.invoke_action('fit_world')
-        elif key in (Qt.Key.Key_Q, Qt.Key.Key_B, Qt.Key.Key_P, Qt.Key.Key_I, Qt.Key.Key_R, Qt.Key.Key_L, Qt.Key.Key_G, Qt.Key.Key_M):
+        elif not modifiers and key in (Qt.Key.Key_Q, Qt.Key.Key_B, Qt.Key.Key_P, Qt.Key.Key_I, Qt.Key.Key_R, Qt.Key.Key_L, Qt.Key.Key_G, Qt.Key.Key_M):
             self.desktop.invoke_action({Qt.Key.Key_Q: 'tool.select', Qt.Key.Key_B: 'tool.paint', Qt.Key.Key_P: 'tool.spawn',
                                        Qt.Key.Key_I: 'tool.eyedropper', Qt.Key.Key_R: 'tool.rectangle', Qt.Key.Key_L: 'tool.line', Qt.Key.Key_G: 'tool.region', Qt.Key.Key_M: 'tool.box'}[key])
-        elif key == Qt.Key.Key_Delete:
-            self.desktop.call(session.delete_entities)
-        elif event.modifiers() & Qt.KeyboardModifier.ControlModifier:
-            undo = session.redo if event.modifiers() & Qt.KeyboardModifier.ShiftModifier else session.undo
-            method = {Qt.Key.Key_Z: undo, Qt.Key.Key_Y: session.redo, Qt.Key.Key_D: session.duplicate_entities}.get(key)
-            if method:
-                self.desktop.call(method)
-            else:
-                super().keyPressEvent(event)
         else:
             super().keyPressEvent(event)
 
@@ -614,7 +864,14 @@ class ViewportWidget(QWidget):
 
     def resizeEvent(self, event):
         self._hover = None
-        self.finish_gesture()
+        session = self.desktop.session
+        if (self._gesture or session._pointer_active or session._stroke is not None
+                or QWidget.mouseGrabber() is self):
+            self.finish_gesture()
+        else:
+            # Font/layout changes can resize an idle canvas. They must not
+            # call pointer_up(), which seals an unrelated scene merge group.
+            self._space = False
         self.desktop.session.viewport.resize(max(1, self.width()), max(1, self.height()))
         self.update_preview()
         super().resizeEvent(event)
@@ -692,6 +949,14 @@ class NativeWindow(QMainWindow):
         self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose, False)
         self.mode_banner = QLabel()
         self.mode_banner.setTextFormat(Qt.TextFormat.PlainText)
+        self.conflict_button = QPushButton('Review conflicting drafts', self)
+        self.conflict_button.clicked.connect(desktop.review_conflicts)
+        self.conflict_button.hide()
+        self.statusBar().addPermanentWidget(self.conflict_button)
+        self.source_drafts_button = QPushButton('Python buffers', self)
+        self.source_drafts_button.clicked.connect(desktop.show_source_drafts)
+        self.source_drafts_button.hide()
+        self.statusBar().addPermanentWidget(self.source_drafts_button)
         self.statusBar().addPermanentWidget(self.mode_banner)
         edit = self.edit_menu = self.menuBar().addMenu("Edit")
         self.history_actions = {}
@@ -710,6 +975,8 @@ class NativeWindow(QMainWindow):
         edit.addAction(desktop.get_action('search', parent=self))
         edit.addAction(desktop.get_action('create_entity', parent=self))
         edit.addAction(desktop.get_action('generate_terrain', parent=self))
+        edit.addSeparator()
+        edit.addAction(desktop.get_action('preferences', parent=self))
 
     def configure_workspace(self, panels):
         """Resize/hide existing controls without replacing their draft bindings."""
@@ -731,6 +998,10 @@ class NativeWindow(QMainWindow):
             action.toggled.connect(lambda visible, key=name: self.set_panel_visible(key, visible))
             self.workspace_actions[name] = action
         layout.insertWidget(first, self.workspace_splitter, 1)
+        # The entire existing panel tree can overflow at a large logical font.
+        # Scrolling retains the same controls, splitter, focus and draft owners.
+        self.content_scroll = scroll_content(self.takeCentralWidget(), name=self.role.lower() + '_content')
+        self.setCentralWidget(self.content_scroll)
 
     def set_panel_visible(self, name, visible):
         action = self.workspace_actions[name]
@@ -760,15 +1031,73 @@ class NativeWindow(QMainWindow):
             event.accept()
 
 
+class HierarchyTree(QTreeWidget):
+    """Branch cells are presentation actions, separate from entity selection."""
+    branch_requested = Signal(object)
+    navigation_requested = Signal(object)
+
+    def keyPressEvent(self, event):
+        if not plain_modifiers(event) and event.key() in (
+                Qt.Key.Key_Left, Qt.Key.Key_Right, Qt.Key.Key_Up, Qt.Key.Key_Down,
+                Qt.Key.Key_Home, Qt.Key.Key_End, Qt.Key.Key_PageUp, Qt.Key.Key_PageDown):
+            self.navigation_requested.emit(event.key())
+            event.accept()
+            return
+        super().keyPressEvent(event)
+
+    def mousePressEvent(self, event):
+        if event.button() == Qt.MouseButton.LeftButton and self.columnAt(round(event.position().x())) == 2:
+            self._branch_press = True
+            item = self.itemAt(event.position().toPoint())
+            if item is not None:
+                self.branch_requested.emit(item)
+            event.accept()
+            return
+        super().mousePressEvent(event)
+
+    def mouseReleaseEvent(self, event):
+        if event.button() == Qt.MouseButton.LeftButton and (getattr(self, '_branch_press', False)
+                                                         or self.columnAt(round(event.position().x())) == 2):
+            self._branch_press = False
+            event.accept()
+            return
+        super().mouseReleaseEvent(event)
+
+    def mouseDoubleClickEvent(self, event):
+        if self.columnAt(round(event.position().x())) == 2:
+            event.accept()
+            return
+        super().mouseDoubleClickEvent(event)
+
+
 class EntitiesWindow(NativeWindow):
     def __init__(self, desktop):
         super().__init__(desktop, "Entities")
         body = QWidget()
         layout = QVBoxLayout(body)
+        self.hierarchy_panel = QWidget()
+        self.hierarchy_layout = QVBoxLayout(self.hierarchy_panel)
+        self.hierarchy_layout.setContentsMargins(0, 0, 0, 0)
         self.search = QLineEdit()
         self.search.setPlaceholderText("Search name or complete entity ID")
         self.search.setObjectName("entity_search")
-        layout.addWidget(self.search)
+        self.search.setAccessibleName('Entity name or full ID filter')
+        self.hierarchy_layout.addWidget(self.search)
+        filters = QHBoxLayout()
+        self.component_filter = QLineEdit()
+        self.component_filter.setObjectName('entity_component_filter')
+        self.component_filter.setAccessibleName('Required entity components')
+        self.component_filter.setPlaceholderText('Require all components: Position, Brain')
+        filters.addWidget(self.component_filter, 1)
+        self.expand_all_button = QPushButton('Expand all')
+        self.expand_all_button.setObjectName('hierarchy_expand_all')
+        self.expand_all_button.clicked.connect(self.expand_all)
+        self.collapse_all_button = QPushButton('Collapse all')
+        self.collapse_all_button.setObjectName('hierarchy_collapse_all')
+        self.collapse_all_button.clicked.connect(self.collapse_all)
+        filters.addWidget(self.expand_all_button)
+        filters.addWidget(self.collapse_all_button)
+        self.hierarchy_layout.addLayout(filters)
         buttons = QHBoxLayout()
         self.edit_buttons = {}
         for label, method in (("Create", "create"), ("Duplicate", "duplicate"), ("Rename", "rename"),
@@ -779,16 +1108,76 @@ class EntitiesWindow(NativeWindow):
             buttons.addWidget(button)
             self.edit_buttons[method] = button
         layout.addLayout(buttons)
-        self.tree = QTreeWidget()
-        self.tree.setHeaderLabels(["Entity", "Full ID"])
+        self.tree = HierarchyTree()
+        self.tree.setHeaderLabels(["Entity", "Full ID", "Branch", "Filter"])
         self.tree.setObjectName("entity_tree")
+        self.tree.setAccessibleName('Entity hierarchy')
+        self.tree.header().setStretchLastSection(False)
+        self.tree.setColumnWidth(0, 245)
+        self.tree.setColumnWidth(1, 140)
+        self.tree.setColumnWidth(2, 100)
+        self.tree.setColumnWidth(3, 140)
         self.tree.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
-        layout.addWidget(self.tree, 1)
+        self.tree.setTabKeyNavigation(False)
+        self.tree.branch_requested.connect(self.toggle_branch)
+        self.tree.navigation_requested.connect(self.navigate_hierarchy)
+        self.hierarchy_layout.addWidget(self.tree, 1)
+        self.row_range = QWidget()
+        ranges = QHBoxLayout(self.row_range)
+        ranges.setContentsMargins(0, 0, 0, 0)
+        self.earlier_rows_button, self.later_rows_button = QPushButton('Earlier rows'), QPushButton('Later rows')
+        self.earlier_rows_button.clicked.connect(lambda: self.set_row_start(self._row_start - HIERARCHY_WINDOW_LIMIT))
+        self.later_rows_button.clicked.connect(lambda: self.set_row_start(self._row_start + HIERARCHY_WINDOW_LIMIT))
+        ranges.addWidget(self.earlier_rows_button)
+        ranges.addWidget(self.later_rows_button)
+        first_row_label = QLabel('First row')
+        self.first_row = QSpinBox()
+        self.first_row.setObjectName('hierarchy_first_row')
+        self.first_row.setAccessibleName('First hierarchy row')
+        self.first_row.setKeyboardTracking(False)
+        first_row_label.setBuddy(self.first_row)
+        ranges.addWidget(first_row_label)
+        ranges.addWidget(self.first_row)
+        self.reveal_primary_button = QPushButton('Reveal primary')
+        self.reveal_primary_button.clicked.connect(self.reveal_primary)
+        ranges.addWidget(self.reveal_primary_button)
+        ranges.addStretch(1)
+        self.hierarchy_layout.addWidget(self.row_range)
+        self.range_scroll = QScrollBar(Qt.Orientation.Horizontal)
+        self.range_scroll.setObjectName('hierarchy_row_range')
+        self.range_scroll.setAccessibleName('Hierarchy row range')
+        self.range_scroll.setToolTip('Choose the first row of the next hierarchy range. Scroll inside the tree within that range.')
+        self.range_scroll.setTracking(False)
+        self.range_scroll.setSingleStep(1)
+        self.range_scroll.setPageStep(HIERARCHY_WINDOW_LIMIT)
+        self.first_row.valueChanged.connect(lambda value: self.set_row_start(value - 1))
+        self.range_scroll.valueChanged.connect(self.set_row_start)
+        self.hierarchy_layout.addWidget(self.range_scroll)
+        self.range_label = QLabel()
+        self.range_label.setObjectName('hierarchy_range_description')
+        self.range_label.setWordWrap(True)
+        self.range_label.setTextFormat(Qt.TextFormat.PlainText)
+        self.hierarchy_layout.addWidget(self.range_label)
+        self.hierarchy_count = QLabel()
+        self.hierarchy_count.setObjectName('hierarchy_result_count')
+        self.hierarchy_count.setAccessibleName('Hierarchy results')
+        self.hierarchy_count.setWordWrap(True)
+        self.hierarchy_count.setTextFormat(Qt.TextFormat.PlainText)
+        self.hierarchy_layout.addWidget(self.hierarchy_count)
+        layout.addWidget(self.hierarchy_panel, 1)
         self.identity = QLabel()
+        self.identity.setWordWrap(True)
+        self.identity.setTextFormat(Qt.TextFormat.PlainText)
         layout.addWidget(self.identity)
+        self.field_search = QLineEdit()
+        self.field_search.setObjectName('entity_field_search')
+        self.field_search.setAccessibleName('Instance component or field filter')
+        self.field_search.setPlaceholderText('Search component or instance field')
+        layout.addWidget(self.field_search)
         component_bar = QHBoxLayout()
         self.components = QComboBox()
         self.components.setObjectName("component_name")
+        self.components.setAccessibleName('Component type for the selected entity')
         self.components.currentTextChanged.connect(lambda text: self.update_component_buttons())
         component_bar.addWidget(self.components, 1)
         self.add_button = QPushButton("Add component")
@@ -797,18 +1186,131 @@ class EntitiesWindow(NativeWindow):
         self.remove_button = QPushButton("Remove component")
         self.remove_button.clicked.connect(self.remove_component)
         component_bar.addWidget(self.remove_button)
+        self.open_type_button = QPushButton('Open type in Components')
+        self.open_type_button.clicked.connect(self.open_type)
+        component_bar.addWidget(self.open_type_button)
+        self.reset_component_button = QPushButton('Reset component')
+        self.reset_component_button.clicked.connect(self.reset_component)
+        component_bar.addWidget(self.reset_component_button)
         layout.addLayout(component_bar)
-        self.form = ValueForm(desktop)
+        clipboard_bar = QHBoxLayout()
+        self.copy_component_button, self.paste_component_button = QPushButton('Copy component data'), QPushButton('Paste component data…')
+        self.copy_component_button.clicked.connect(self.copy_component)
+        self.paste_component_button.clicked.connect(self.paste_component)
+        clipboard_bar.addWidget(self.copy_component_button)
+        clipboard_bar.addWidget(self.paste_component_button)
+        self.configure_brain_button = QPushButton('Configure Brain…')
+        self.configure_brain_button.setObjectName('configure_brain')
+        self.configure_brain_button.clicked.connect(self.configure_brain)
+        clipboard_bar.addWidget(self.configure_brain_button)
+        self.component_source_button = QPushButton('View component source')
+        self.component_source_button.clicked.connect(self.view_component_source)
+        clipboard_bar.addWidget(self.component_source_button)
+        layout.addLayout(clipboard_bar)
+        self.source_note = QLabel()
+        self.source_note.setWordWrap(True)
+        self.source_note.setTextFormat(Qt.TextFormat.PlainText)
+        layout.addWidget(self.source_note)
+        self.reset_note = QLabel()
+        self.reset_note.setWordWrap(True)
+        self.reset_note.setTextFormat(Qt.TextFormat.PlainText)
+        layout.addWidget(self.reset_note)
+        self.selection_note = QLabel()
+        self.selection_note.setWordWrap(True)
+        self.selection_note.setTextFormat(Qt.TextFormat.PlainText)
+        layout.addWidget(self.selection_note)
+        self.multi_fields = QTableWidget(0, 3, body)
+        self.multi_fields.setObjectName('shared_instance_fields')
+        self.multi_fields.setHorizontalHeaderLabels(['Shared field', 'Selection value', 'Edit selection'])
+        self.multi_fields.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
+        self.multi_fields.hide()
+        self.multi_model = None
+        self.field_search.textChanged.connect(self.filter_multi)
+        self.form = ValueForm(desktop, grouped=True)
+        self.field_search.textChanged.connect(self.form.set_filter)
         layout.addWidget(self.form, 2)
         self.setCentralWidget(body)
-        self.configure_workspace([('Entities', self.tree), ('Instance properties', self.form)])
+        self.configure_workspace([('Entities', self.hierarchy_panel), ('Instance properties', self.form)])
         self.search.textChanged.connect(lambda text: self.refresh())
+        self.component_filter.textChanged.connect(lambda text: self.refresh())
         self.tree.itemSelectionChanged.connect(self.select_rows)
         self._rows = None
+        self._hierarchy_document = None
+        self.collapsed_branches = set()
+        self.hierarchy_model = None
+        self.row_window = None
+        self._materialized_rows = ()
+        self._row_start = 0
+        self._filter_key = None
+        focus_order(self.search, self.component_filter, self.expand_all_button, self.collapse_all_button,
+                    *self.edit_buttons.values(), self.tree, self.earlier_rows_button,
+                    self.later_rows_button, self.first_row, self.reveal_primary_button,
+                    self.range_scroll, self.field_search, self.components)
         self.refresh()
 
+    def navigate_hierarchy(self, key):
+        """Navigate full-model rows; branch arrows change presentation only."""
+        session = self.desktop.session
+        document = (session.document_id, id(session.world))
+        model = self.hierarchy_model
+        if document != self._hierarchy_document or model is None or not model.rows:
+            return False
+        item = self.tree.currentItem()
+        current = None
+        if item is not None and item.data(0, Qt.ItemDataRole.UserRole + 1) == document:
+            current = int(item.data(0, Qt.ItemDataRole.UserRole))
+        positions = {row.entity: i for i, row in enumerate(model.rows)}
+        index = positions.get(current, positions.get(session.primary, 0))
+        row = model.rows[index]
+        if key == Qt.Key.Key_Left:
+            if row.has_children and row.expanded and not model.filter_active and item is not None:
+                return self.toggle_branch(item)
+            index = positions.get(row.parent, index)
+        elif key == Qt.Key.Key_Right:
+            if row.has_children and not row.expanded and not model.filter_active and item is not None:
+                return self.toggle_branch(item)
+            if row.has_children:
+                index += 1
+        elif key == Qt.Key.Key_Home:
+            index = 0
+        elif key == Qt.Key.Key_End:
+            index = len(model.rows) - 1
+        else:
+            step = 1
+            if key in (Qt.Key.Key_PageUp, Qt.Key.Key_PageDown):
+                height = max(1, self.tree.sizeHintForRow(0))
+                step = max(1, self.tree.viewport().height() // height - 1)
+            index += -step if key in (Qt.Key.Key_Up, Qt.Key.Key_PageUp) else step
+        index = min(max(index, 0), len(model.rows) - 1)
+        target = model.rows[index].entity
+        if not session.world.is_alive(target):
+            return False
+        if target not in {row.entity for row in self._materialized_rows}:
+            self.set_row_start(index, document=document)
+        item = next((self.tree.topLevelItem(i) for i in range(self.tree.topLevelItemCount())
+                     if self.tree.topLevelItem(i).data(0, Qt.ItemDataRole.UserRole) == str(target)), None)
+        if item is None or item.data(0, Qt.ItemDataRole.UserRole + 1) != document:
+            return False
+        previous = self.tree.blockSignals(True)
+        try:
+            self.tree.setCurrentItem(item, 0, QItemSelectionModel.SelectionFlag.NoUpdate)
+            self.tree.scrollToItem(item)
+        finally:
+            self.tree.blockSignals(previous)
+        self.desktop.call(session.select, target)
+        return True
+
     def select_rows(self):
-        entities = [int(item.data(0, Qt.ItemDataRole.UserRole)) for item in self.tree.selectedItems()]
+        session = self.desktop.session
+        document = (session.document_id, id(session.world))
+        if document != self._hierarchy_document:
+            return
+        entities = [int(item.data(0, Qt.ItemDataRole.UserRole)) for item in self.tree.selectedItems()
+                    if item.data(0, Qt.ItemDataRole.UserRole + 1) == document
+                    and session.world.is_alive(int(item.data(0, Qt.ItemDataRole.UserRole)))]
+        if self.desktop.qt.keyboardModifiers() & (Qt.KeyboardModifier.ControlModifier | Qt.KeyboardModifier.ShiftModifier):
+            shown = {row.entity for row in self._materialized_rows}
+            entities = [e for e in session.selection if e not in shown and session.world.is_alive(e)] + entities
         current = self.tree.currentItem()
         if current is not None:
             primary = int(current.data(0, Qt.ItemDataRole.UserRole))
@@ -817,12 +1319,152 @@ class EntitiesWindow(NativeWindow):
                 entities.append(primary)
         self.desktop.call(self.desktop.session.select, entities)
 
+    def toggle_branch(self, item):
+        """Validate the item's document/full ID before changing presentation."""
+        session = self.desktop.session
+        document = (session.document_id, id(session.world))
+        try:
+            if (item.treeWidget() is not self.tree
+                    or item.data(0, Qt.ItemDataRole.UserRole + 1) != document):
+                return False
+            entity = int(item.data(0, Qt.ItemDataRole.UserRole))
+        except (RuntimeError, TypeError, ValueError):
+            return False
+        model = self.hierarchy_model
+        row = next((row for row in model.rows if row.entity == entity), None) if model else None
+        if not session.world.is_alive(entity) or row is None or not row.has_children or model.filter_active:
+            return False
+        if entity in self.collapsed_branches:
+            self.collapsed_branches.remove(entity)
+        else:
+            self.collapsed_branches.add(entity)
+        self.refresh()
+        return True
+
+    def expand_all(self):
+        if self.hierarchy_model is not None and not self.hierarchy_model.filter_active:
+            self.collapsed_branches.clear()
+            self.refresh()
+
+    def collapse_all(self):
+        if self.hierarchy_model is not None and not self.hierarchy_model.filter_active:
+            complete = build_hierarchy_model(self.desktop.session.world)
+            self.collapsed_branches = {row.entity for row in complete.rows if row.has_children}
+            self.refresh()
+
+    def set_row_start(self, start, *, document=None):
+        session = self.desktop.session
+        current = (session.document_id, id(session.world))
+        if (document or self._hierarchy_document) != current or self.hierarchy_model is None:
+            return False
+        self._row_start = hierarchy_window(self.hierarchy_model, start=start).start
+        self.refresh()
+        return True
+
+    def reveal_primary(self):
+        primary = self.desktop.session.primary
+        rows = self.hierarchy_model.rows if self.hierarchy_model is not None else ()
+        index = next((i for i, row in enumerate(rows) if row.entity == primary), None)
+        if index is None:
+            return False
+        if primary not in {row.entity for row in self._materialized_rows}:
+            self.set_row_start(index)
+        item = next((self.tree.topLevelItem(i) for i in range(self.tree.topLevelItemCount())
+                     if self.tree.topLevelItem(i).data(0, Qt.ItemDataRole.UserRole) == str(primary)), None)
+        if item is not None:
+            self.tree.scrollToItem(item)
+            return True
+        return False
+
     def update_component_buttons(self):
         session = self.desktop.session
         name = self.components.currentText()
         present = session.world.components_of(session.primary) if session.primary is not None else {}
-        self.add_button.setEnabled(session.mode == "edit" and session.primary is not None and bool(name) and name not in present)
-        self.remove_button.setEnabled(session.mode == "edit" and name in present)
+        single = len(session.selection) == 1
+        self.add_button.setEnabled(session.mode == "edit" and single and bool(name) and name not in present)
+        self.remove_button.setEnabled(session.mode == "edit" and single and name in present)
+        self.open_type_button.setEnabled(name in COMPONENTS)
+        self.copy_component_button.setEnabled(single and name in present)
+        self.paste_component_button.setEnabled(session.mode == 'edit' and single and name in present)
+        self.configure_brain_button.setEnabled(session.mode == 'edit' and single and session.world.has(session.primary, 'Brain'))
+        from .source_ownership import component_source
+        source = component_source(session, name)
+        self.source_note.setText(f'{source.owner}: {source.plugin or source.module}\n{source.path or source.reason}')
+        self.source_note.setToolTip(source.describe())
+        self.source_note.setAccessibleDescription(source.describe())
+        self.component_source_button.setEnabled(source.path is not None)
+        reason, values = '', {}
+        if name in present:
+            from .inspector_tools import reset_plan
+            try:
+                plan = reset_plan(session.world, session.primary, name)
+                values = plan.values
+                reason = '; '.join(f'{field}: {message}' for field, message in plan.unavailable.items())
+            except Exception as error:
+                reason = str(error)
+        self.reset_note.setText(('Reset uses registered defaults. ' + reason) if name in present else '')
+        self.reset_component_button.setEnabled(session.mode == 'edit' and single and bool(values))
+        self.reset_component_button.setToolTip('Select exactly one entity for component reset.' if not single else
+                                             reason or 'Restore supported fields in one undoable edit.')
+
+    def reset_component(self):
+        def reset():
+            session, name = self.desktop.session, self.components.currentText()
+            if len(session.selection) != 1:
+                raise ValidationError('Select exactly one entity for component reset.')
+            prefix = f'entity.{session.primary}.{name}.'
+            if any(key.startswith(prefix) and row.pending for key, row in self.desktop.drafts.items()):
+                raise ValidationError('Apply or discard this component draft before resetting it.')
+            from .inspector_tools import reset_command
+            session.execute(reset_command(session.world, session.primary, name))
+        self.desktop.call(reset)
+
+    def copy_component(self):
+        def copy():
+            session = self.desktop.session
+            if len(session.selection) != 1:
+                raise ValidationError('Select exactly one entity to copy component data.')
+            from .component_clipboard import copy_component_data
+            from .gui_component_clipboard import clipboard_document_id
+            text = copy_component_data(session.world, session.primary, self.components.currentText(),
+                                       clipboard_document_id(self.desktop))
+            self.desktop.qt.clipboard().setText(text)
+        self.desktop.call(copy)
+
+    def paste_component(self):
+        session = self.desktop.session
+        if session.mode != 'edit' or len(session.selection) != 1 or self.desktop._modal_depth:
+            return
+        from .gui_component_clipboard import ComponentPasteDialog
+        with self.desktop.modal_operation():
+            self.paste_dialog = ComponentPasteDialog(self.desktop, session.primary, self.components.currentText(),
+                                                    self.desktop.qt.clipboard().text(), self)
+            self.paste_dialog.exec()
+
+    def configure_brain(self):
+        session = self.desktop.session
+        if session.mode != 'edit' or len(session.selection) != 1 or self.desktop._modal_depth:
+            return
+        from .gui_brain_config import BrainConfigDialog
+        with self.desktop.modal_operation():
+            self.brain_dialog = BrainConfigDialog(self.desktop, session.primary, self)
+            self.brain_dialog.exec()
+
+    def open_type(self):
+        name = self.components.currentText()
+        if name not in COMPONENTS:
+            return
+        window = self.desktop.open_window('Components')
+        for index in range(window.catalog.topLevelItemCount()):
+            item = window.catalog.topLevelItem(index)
+            if item.text(0) == name:
+                window.catalog.setCurrentItem(item)
+                window.catalog.scrollToItem(item)
+                break
+
+    def view_component_source(self):
+        from .source_ownership import component_source
+        self.desktop.show_source(component_source(self.desktop.session, self.components.currentText()))
 
     def add_component(self):
         session = self.desktop.session
@@ -858,22 +1500,90 @@ class EntitiesWindow(NativeWindow):
 
     def refresh(self):
         session = self.desktop.session
-        rows, omitted = hierarchy_rows(session.world, self.search.text())
-        signature = [(row.entity, row.label, row.depth) for row in rows]
-        self.tree.blockSignals(True)
-        if signature != self._rows:
-            self.tree.clear()
-            for row in rows:
-                item = QTreeWidgetItem(["  " * row.depth + row.label, str(row.entity)])
-                item.setData(0, Qt.ItemDataRole.UserRole, str(row.entity))
-                self.tree.addTopLevelItem(item)
-            self._rows = signature
-        for i in range(self.tree.topLevelItemCount()):
-            item = self.tree.topLevelItem(i)
-            item.setSelected(int(item.data(0, Qt.ItemDataRole.UserRole)) in session.selection)
-        self.tree.blockSignals(False)
-        self.identity.setText(f"Selected full IDs: {', '.join(map(str, session.selection)) or '(none)'}"
-                              + (f"  | {omitted} hidden; narrow search" if omitted else ""))
+        document = (session.document_id, id(session.world))
+        old_model = self.hierarchy_model
+        anchor = self.row_window.rows[0].entity if self.row_window is not None and self.row_window.rows else None
+        if document != self._hierarchy_document:
+            self.collapsed_branches.clear()
+            self._hierarchy_document = document
+            self._row_start, self._filter_key, anchor = 0, None, None
+        self.collapsed_branches = {e for e in self.collapsed_branches if session.world.is_alive(e)}
+        components = tuple(name.strip() for name in self.component_filter.text().split(',') if name.strip())
+        model = self.hierarchy_model = build_hierarchy_model(
+            session.world, text_filter=self.search.text(), components=components, collapsed=self.collapsed_branches)
+        filter_key = (self.search.text().strip().casefold(), components)
+        if filter_key != self._filter_key:
+            first_match = next((i for i, row in enumerate(model.rows) if row.matched), 0)
+            self._row_start = max(0, first_match - 4) if model.filter_active else 0
+            self._filter_key = filter_key
+        elif old_model is not None and old_model.rows != model.rows and anchor is not None:
+            self._row_start = next((i for i, row in enumerate(model.rows) if row.entity == anchor), self._row_start)
+        self.row_window = hierarchy_window(model, start=self._row_start)
+        self._row_start = self.row_window.start
+        self._materialized_rows = self.row_window.rows
+        signature = (document, self._materialized_rows)
+        previous = self.tree.blockSignals(True)
+        try:
+            current = self.tree.currentItem()
+            current_id = current.data(0, Qt.ItemDataRole.UserRole) if current is not None else None
+            if signature != self._rows:
+                self.tree.clear()
+                for row in self._materialized_rows:
+                    branch = 'Filter path' if row.has_children and model.filter_active else (
+                        'Collapse' if row.expanded else 'Expand') if row.has_children else '—'
+                    label = '  ' * min(row.depth, 20) + ('… ' if row.depth > 20 else '') + row.label
+                    item = QTreeWidgetItem([label, str(row.entity), branch,
+                                           'Ancestor context' if row.context_only else 'Match' if model.filter_active else ''])
+                    item.setData(0, Qt.ItemDataRole.UserRole, str(row.entity))
+                    item.setData(0, Qt.ItemDataRole.UserRole + 1, document)
+                    item.setToolTip(0, f'{row.label} [{row.entity}] · depth {row.depth}'
+                                    + (' · ancestor context; does not match the filters' if row.context_only else ''))
+                    item.setToolTip(2, 'Matching paths are shown while filters are active; clearing filters restores collapsed branches.'
+                                    if model.filter_active else 'Click to expand/collapse this branch without changing entity selection.')
+                    self.tree.addTopLevelItem(item)
+                self._rows = signature
+            items = {}
+            for i in range(self.tree.topLevelItemCount()):
+                item = self.tree.topLevelItem(i)
+                entity = int(item.data(0, Qt.ItemDataRole.UserRole))
+                items[str(entity)] = item
+                item.setSelected(entity in session.selection)
+            current = items.get(current_id) or items.get(str(session.primary))
+            if current is not None:
+                self.tree.setCurrentItem(current, 0, QItemSelectionModel.SelectionFlag.NoUpdate)
+            else:
+                self.tree.selectionModel().clearCurrentIndex()
+            self.tree.setColumnHidden(3, not model.filter_active)
+        finally:
+            self.tree.blockSignals(previous)
+        self.hierarchy_count.setText(
+            f'{model.matching_entities} matches of {model.total_entities} entities · {model.context_rows} ancestor context rows · '
+            f'{model.visible_rows} rows after filters/collapse · {model.collapsed_rows} hidden by collapsed branches'
+            + (' · Unknown components: ' + ', '.join(model.unknown_components) if model.unknown_components else ''))
+        window = self.row_window
+        for control, lower, upper, value in ((self.first_row, 1, max(1, window.total), window.start + 1),
+                                              (self.range_scroll, 0, window.max_start, window.start)):
+            blocked = control.blockSignals(True)
+            control.setRange(lower, upper)
+            control.setValue(value)
+            control.setEnabled(bool(window.total))
+            control.blockSignals(blocked)
+        self.range_scroll.setVisible(window.total > HIERARCHY_WINDOW_LIMIT)
+        self.range_label.setText(f'Showing rows {window.start + 1 if window.total else 0}–{window.stop} of {window.total}. '
+                                 'Scroll within this range; use Earlier/Later or First row to browse the complete result.')
+        self.earlier_rows_button.setEnabled(window.start > 0)
+        self.later_rows_button.setEnabled(window.stop < window.total)
+        can_reveal = any(row.entity == session.primary for row in model.rows)
+        self.reveal_primary_button.setEnabled(can_reveal)
+        self.reveal_primary_button.setToolTip('Scroll to the primary full ID without changing selection.' if can_reveal else
+                                              'The primary is absent or hidden by filters/collapse. Clear the filter or expand its branch first.')
+        for button in (self.expand_all_button, self.collapse_all_button):
+            button.setEnabled(bool(model.total_entities) and not model.filter_active)
+            button.setToolTip('Clear filters to change saved branch expansion; filters temporarily reveal matching paths.'
+                              if model.filter_active else 'Changes hierarchy presentation only.')
+        primary_name = session.world.name_of(session.primary) if session.primary is not None else None
+        self.identity.setText(f"Instance values · Primary: {primary_name or '(unnamed)'} [{session.primary if session.primary is not None else 'none'}]\n"
+                              f"Selected full IDs: {', '.join(map(str, session.selection)) or '(none)'}")
         for method, button in self.edit_buttons.items():
             button.setEnabled(session.mode == "edit" and (method == "create" or bool(session.selection)))
         present, addable, specs = [], [], []
@@ -882,16 +1592,22 @@ class EntitiesWindow(NativeWindow):
             model = inspect_entity(session.world, entity)
             present = [component.name for component in model.components]
             addable = model.addable
-            for component in model.components:
+            common = ('Position', 'Appearance', 'Brain', 'Energy', 'Mover')
+            ordered = sorted(model.components, key=lambda panel: common.index(panel.name) if panel.name in common else len(common))
+            for component in ordered:
                 for field in component.fields:
                     name, attr = component.name, field.name
                     key = f"entity.{entity}.{name}.{attr}"
                     getter = lambda e=entity, n=name, a=attr: getattr(session.world.get(e, n), a)
                     if name == "Parent" and attr == "entity":
                         setter = lambda value, e=entity: session.reparent_entity(e, value or None)
+                    elif field.kind == 'entity':
+                        def setter(value, e=entity, n=name, a=attr):
+                            from .reference_tools import set_reference_command
+                            session.execute(set_reference_command(session.world, e, n, a, value))
                     else:
                         setter = lambda value, e=entity, n=name, a=attr: session.set_field(e, n, a, value)
-                    specs.append((key, f"{name}.{attr}", None, field.kind, getter, setter, field.readonly, field.choices))
+                    specs.append((key, f"{name}.{attr}", field, field.kind, getter, setter, field.readonly, field.choices))
         current = self.components.currentText()
         self.components.blockSignals(True)
         self.components.clear()
@@ -899,7 +1615,52 @@ class EntitiesWindow(NativeWindow):
         self.components.setCurrentText(current)
         self.components.blockSignals(False)
         self.update_component_buttons()
-        self.form.bind(specs)
+        multiple = len(session.selection) > 1
+        self.form.bind([] if multiple else specs)
+        if multiple and self.form.widget().layout().indexOf(self.multi_fields) < 0:
+            self.form.widget().layout().insertWidget(0, self.multi_fields)
+        self.multi_fields.setVisible(multiple)
+        self.selection_note.setVisible(multiple)
+        if multiple:
+            self.refresh_multi()
+        else:
+            self.multi_model = None
+
+    def refresh_multi(self):
+        from .selection_tools import inspect_selection
+        self.multi_model = inspect_selection(self.desktop.session.world, self.desktop.session.selection)
+        model = self.multi_model
+        excluded = '; '.join(f'{item.name}: {item.present}/{item.total} selected' for item in model.excluded)
+        self.selection_note.setText(f'{len(model.entities)} entities selected. Only shared fields are listed. '
+                                    '<mixed> means values differ. Excluded components: ' + (excluded or '(none)'))
+        self.multi_fields.setRowCount(len(model.fields))
+        for index, field in enumerate(model.fields):
+            text = '<mixed>' if field.mixed else value_text(field.kind, field.value)
+            for column, value in enumerate((f'{field.component}.{field.name}', text)):
+                item = QTableWidgetItem(value)
+                item.setFlags(Qt.ItemFlag.ItemIsEnabled | Qt.ItemFlag.ItemIsSelectable)
+                self.multi_fields.setItem(index, column, item)
+            button = QPushButton(f'Edit all {len(model.entities)}', self.multi_fields)
+            button.setObjectName(f'multi.{field.component}.{field.name}')
+            button.setEnabled(self.desktop.session.mode == 'edit' and field.kind != 'readonly')
+            button.clicked.connect(lambda checked=False, item=field: self.edit_shared(item))
+            self.multi_fields.setCellWidget(index, 2, button)
+        self.multi_fields.resizeColumnsToContents()
+        self.filter_multi()
+
+    def edit_shared(self, field):
+        from .gui_multi_fields import MultiFieldDialog
+        if self.desktop.session.mode != 'edit' or self.desktop._modal_depth:
+            return
+        with self.desktop.modal_operation():
+            self.shared_dialog = MultiFieldDialog(self.desktop, field, self)
+            self.shared_dialog.exec()
+
+    def filter_multi(self, text=None):
+        words = self.field_search.text().casefold().split()
+        for index in range(self.multi_fields.rowCount()):
+            label = self.multi_fields.item(index, 0).text().casefold()
+            self.multi_fields.setRowHidden(index, not all(word in label for word in words))
 
 
 class SchemaDraftDialog(QDialog):
@@ -911,9 +1672,11 @@ class SchemaDraftDialog(QDialog):
         self.original = ComponentSchema.from_dict(schema.to_dict()) if schema else None
         self.epoch = desktop.controller.epoch
         self.class_identity = id(COMPONENTS.get(schema.name).cls) if schema else None
+        self.review_plan = None
+        self.review_definition = None
         self._resolved = False
         self.setWindowTitle("User component definition — detached draft")
-        self.resize(1000, 560)
+        self.resize(1000, 740)
         layout = QVBoxLayout(self)
         self.name = QLineEdit(schema.name if schema else "")
         self.name.setReadOnly(schema is not None)
@@ -928,14 +1691,23 @@ class SchemaDraftDialog(QDialog):
         self.fields = QTableWidget(0, 7)
         self.fields.setHorizontalHeaderLabels(["Name", "Type", "Default (JSON)", "Min", "Max", "Tooltip", "Choices (JSON)"])
         layout.addWidget(self.fields, 1)
+        self.migration_preview = QPlainTextEdit()
+        self.migration_preview.setObjectName('schema_migration_preview')
+        self.migration_preview.setReadOnly(True)
+        self.migration_preview.setPlaceholderText('Preview migration to review fields, defaults, entities and prefab values before Apply.')
+        self.migration_preview.setMaximumHeight(190)
+        layout.addWidget(self.migration_preview)
         buttons = QHBoxLayout()
         for label, method in (("Add field", self.add_field), ("Remove field", self.remove_field),
+                              ("Preview migration", self.preview_migration),
                               ("Apply", self.apply), ("Cancel", self.reject)):
             button = QPushButton(label)
             button.clicked.connect(method)
             buttons.addWidget(button)
             if label == "Apply":
                 self.apply_button = button
+            elif label == "Preview migration":
+                self.preview_button = button
         layout.addLayout(buttons)
         self.message = QLabel("Typing changes no live registrations. Apply validates the complete definition.")
         self.message.setWordWrap(True)
@@ -961,20 +1733,63 @@ class SchemaDraftDialog(QDialog):
     def pending(self):
         return not self._resolved and self.raw_snapshot() != self.initial
 
-    def prepared_schema(self):
+    def prepared_schema(self, *, require_review=True):
         session = self.desktop.session
         candidate = self.read_schema()
-        if self.epoch != self.desktop.controller.epoch:
-            raise ValidationError("This schema draft belongs to a replaced/restored document.")
-        if self.original:
-            current = session.schemas.schemas.get(self.original.name)
-            if (current is None or current.to_dict() != self.original.to_dict()
-                    or id(COMPONENTS.get(self.original.name).cls) != self.class_identity):
-                raise ValidationError("Schema definition changed; discard and reopen this draft.")
-        elif candidate.name in COMPONENTS.names():
-            raise ValidationError("That type already exists; open its user-type editor instead.")
-        schema_preflight(session, candidate)
+        reason = self.conflict_reason()
+        if reason:
+            raise ValidationError(reason)
+        if require_review:
+            if self.review_plan is None or candidate.to_dict() != self.review_definition:
+                raise ValidationError('Preview this migration and review its values before applying the type draft.')
+            self.review_plan.require_supported()
+            self.review_plan.validate_current(session)
         return candidate
+
+    def conflict_reason(self):
+        if self.epoch != self.desktop.controller.epoch:
+            return 'This schema draft belongs to a replaced/restored document. Discard and reopen.'
+        if self.original:
+            current = self.desktop.session.schemas.schemas.get(self.original.name)
+            info = COMPONENTS._items.get(self.original.name)
+            if (current is None or current.to_dict() != self.original.to_dict()
+                    or info is None or id(info.cls) != self.class_identity):
+                return 'Schema definition changed. Discard and reopen this draft.'
+        elif self.name.text() in COMPONENTS:
+            return 'That type already exists. Discard this draft and open its user-type editor.'
+        return ''
+
+    def refresh_state(self):
+        reason = self.conflict_reason()
+        enabled = self.desktop.session.mode == 'edit' and not reason
+        self.apply_button.setEnabled(enabled)
+        self.preview_button.setEnabled(enabled)
+        if reason:
+            self.message.setText(reason)
+        elif self.review_plan is not None and getattr(self, 'review_revision', None) != self.desktop.controller.revision:
+            try:
+                self.review_plan.validate_current(self.desktop.session)
+            except ValidationError as error:
+                self.message.setText(str(error))
+                self.apply_button.setEnabled(False)
+            else:
+                self.review_revision = self.desktop.controller.revision
+
+    def preview_migration(self):
+        from .schema_migration import plan_schema_migration
+        self.review_plan = None
+        try:
+            candidate = self.prepared_schema(require_review=False)
+            plan = plan_schema_migration(self.desktop.session, candidate)
+            self.migration_preview.setPlainText(plan.describe())
+            plan.require_supported()
+            self.review_plan, self.review_definition = plan, candidate.to_dict()
+            self.review_revision = self.desktop.controller.revision
+            self.message.setText('Review the proposed values above. Apply commits this reviewed migration as one Undo step.')
+            self.apply_button.setText('Apply reviewed migration')
+            self.refresh_state()
+        except Exception as error:
+            self.message.setText(str(error))
 
     def discard(self):
         self._resolved = True
@@ -1023,6 +1838,9 @@ class SchemaDraftDialog(QDialog):
 
     def apply(self):
         try:
+            if self.review_plan is None or self.read_schema().to_dict() != self.review_definition:
+                self.preview_migration()
+                return
             schema = self.prepared_schema()
             self.message.setText(f"Validated {schema.name}: {len(schema.fields)} fields. Pending Apply.")
             self.schemaReady.emit(schema)
@@ -1036,6 +1854,7 @@ class ComponentsWindow(NativeWindow):
         body = QWidget()
         layout = QVBoxLayout(body)
         self.catalog = QTreeWidget()
+        self.catalog.setAccessibleName('Registered component types')
         self.catalog.setObjectName("component_catalog")
         self.catalog.setHeaderLabels(["Type", "Owner", "Live instances", "Prefabs"])
         layout.addWidget(self.catalog, 1)
@@ -1080,9 +1899,10 @@ class ComponentsWindow(NativeWindow):
 
     def apply_schema(self, dialog, schema):
         def apply():
-            dialog.prepared_schema()
-            schema_preflight(self.desktop.session, schema)
-            self.desktop.session.define_schema(schema)
+            candidate = dialog.prepared_schema()
+            if candidate.to_dict() != schema.to_dict():
+                raise ValidationError('The type definition differs from the reviewed draft. Preview it again.')
+            self.desktop.session.define_schema(candidate)
         self.desktop.call(apply)
         if self.desktop.last_error:
             dialog.message.setText(self.desktop.last_error)
@@ -1092,13 +1912,16 @@ class ComponentsWindow(NativeWindow):
             dialog.accept()
 
     def delete_schema(self):
+        from .schema_migration import plan_schema_migration
         name = self.chosen
         def delete():
-            count = schema_preflight(self.desktop.session, delete=name)
-            answer = QMessageBox.question(self, "Delete user type", f"Delete {name} and its {count} live component instances? Undo can restore them.",
+            plan = plan_schema_migration(self.desktop.session, delete=name)
+            plan.require_supported()
+            answer = QMessageBox.question(self, "Review user type deletion", plan.describe() + '\n\nDelete these usages? Undo restores them.',
                                            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.Cancel,
                                            QMessageBox.StandardButton.Cancel)
             if answer == QMessageBox.StandardButton.Yes:
+                plan.validate_current(self.desktop.session)
                 self.desktop.session.remove_schema(name)
         self.desktop.call(delete)
 
@@ -1144,17 +1967,16 @@ class ComponentsWindow(NativeWindow):
             default = "<required>" if field.name in required else repr(field.default)
             lines.append(f"{field.name}: {field.type}; default={default}; min={field.min}; max={field.max}; serialize={field.serialize}")
             lines.append(f"  {field.tooltip}  metadata={field.meta}")
-        try:
-            path = inspect.getsourcefile(info.cls)
-        except TypeError:
-            path = None
-        lines += ["", f"Owner: {info.cls.__module__}", f"Source: {path or '(generated/unavailable)'}"]
+        from .source_ownership import component_source
+        source = component_source(self.desktop.session, name)
+        lines += ['', source.describe()]
         self.details.setPlainText("\n".join(lines))
-        self.source.setEnabled(bool(path and Path(path).is_file() and name not in self.desktop.session.schemas.schemas))
+        self.source.setEnabled(source.path is not None)
 
     def view_source(self):
         if self.chosen:
-            self.desktop.show_source(COMPONENTS.get(self.chosen).cls)
+            from .source_ownership import component_source
+            self.desktop.show_source(component_source(self.desktop.session, self.chosen))
 
 
 class SystemsWindow(NativeWindow):
@@ -1163,25 +1985,50 @@ class SystemsWindow(NativeWindow):
         body = QWidget()
         self.layout = QVBoxLayout(body)
         self.tree = QTreeWidget()
+        self.tree.setAccessibleName('Registered systems')
         self.tree.setObjectName("system_tree")
-        self.tree.setHeaderLabels(["Sequence", "System", "Stage", "Order", "Module", "Every", "Gate"])
+        self.tree.setHeaderLabels(["Execution rank", "System", "Stage", "Order", "Module", "Every", "Gate"])
         self.layout.addWidget(self.tree, 1)
         self.details = QPlainTextEdit()
         self.details.setReadOnly(True)
         self.layout.addWidget(self.details, 1)
+        self.execution_preview = QLabel()
+        self.execution_preview.setObjectName('system_execution_preview')
+        self.execution_preview.setWordWrap(True)
+        self.execution_preview.setTextFormat(Qt.TextFormat.PlainText)
+        self.layout.addWidget(self.execution_preview)
+        from .gui_system_observations import SystemObservationsWidget
+        self.observed_execution = SystemObservationsWidget(desktop, body)
+        self.layout.addWidget(self.observed_execution)
         self.form = ValueForm(desktop)
         self.layout.addWidget(self.form, 1)
+        template_bar = QHBoxLayout()
+        self.create_system_button = QPushButton('Create custom system…')
+        self.create_system_button.setObjectName('create_custom_system')
+        self.create_system_button.clicked.connect(self.create_system_template)
+        template_bar.addWidget(self.create_system_button)
+        template_note = QLabel('Create a project Python file, then explicitly Reload to activate it.')
+        template_note.setWordWrap(True)
+        template_bar.addWidget(template_note, 1)
+        self.layout.addLayout(template_bar)
         source_bar = QHBoxLayout()
         self.source_button = QPushButton("View system Python source")
         self.source_button.clicked.connect(self.view_source)
         source_bar.addWidget(self.source_button)
         self.plugins = QComboBox()
+        self.plugins.setAccessibleName('Plugin to inspect, edit or reload')
+        self.plugins.currentTextChanged.connect(lambda *args: self.refresh_diagnostics())
         source_bar.addWidget(self.plugins, 1)
+        self.source_draft_button = QPushButton('Edit selected plugin source')
+        self.source_draft_button.clicked.connect(lambda: desktop.open_source_draft(self.plugins.currentText()))
+        source_bar.addWidget(self.source_draft_button)
+        self.plugins.currentTextChanged.connect(lambda *args: self.refresh_source_access())
         self.reload_button = QPushButton("Reload plugin")
         self.reload_button.clicked.connect(self.reload_plugin)
         source_bar.addWidget(self.reload_button)
         self.layout.addLayout(source_bar)
-        notice = QLabel("Viewing source is read-only. Reload executes Python. Component-class changes clear incompatible Undo history. "
+        notice = QLabel("Source inspection is read-only. Edit selected plugin source opens a separate project-file buffer. "
+                        "Scene Save does not save Python. Reload reviews and executes saved Python. Component-class changes or removed systems clear incompatible Undo history. "
                         "Plugin rollback covers engine state; external Python side effects cannot be rolled back.")
         notice.setWordWrap(True)
         self.layout.addWidget(notice)
@@ -1205,10 +2052,9 @@ class SystemsWindow(NativeWindow):
         session, world = self.desktop.session, self.desktop.session.world
         self.tree.blockSignals(True)
         self.tree.clear()
+        from .system_preview import system_execution
         for row in world_panel(world, session.viewport.settings).systems:
-            gate = "enabled" if row.enabled else "system disabled"
-            if row.module and not world.module_enabled(row.module):
-                gate = "module disabled"
+            gate = system_execution(world, row.name).gate
             item = QTreeWidgetItem([str(row.position+1), row.name, row.stage, str(row.order), row.module or "—", str(row.every), gate])
             self.tree.addTopLevelItem(item)
             if row.name == name:
@@ -1218,51 +2064,132 @@ class SystemsWindow(NativeWindow):
             self.tree.setCurrentItem(self.tree.topLevelItem(0))
         self.refresh_details()
         selected_plugin = self.plugins.currentText()
+        self.plugins.blockSignals(True)
         self.plugins.clear()
-        self.plugins.addItems(world.plugin_names())
+        available = {name: world.modules[name].options.get('file') for name in world.plugin_names()}
+        if session.project is not None:
+            for path in session.project.plugin_files():
+                available.setdefault('plugin:' + path.stem, str(path))
+        for plugin, path in available.items():
+            self.plugins.addItem(plugin, path)
         self.plugins.setCurrentText(selected_plugin)
-        self.reload_button.setEnabled(session.mode == "edit" and bool(world.plugin_names()))
-        self.diagnostics.setPlainText("\n".join(entry.format() for entry in session.log.entries()[-30:]))
+        self.plugins.blockSignals(False)
+        self.reload_button.setEnabled(session.mode == "edit" and bool(available))
+        self.create_system_button.setEnabled(session.mode == 'edit' and session.project is not None)
+        self.create_system_button.setToolTip(
+            'Open a project to create a custom system file.' if session.project is None else
+            'Stop / Restore to Edit before creating a source file.' if session.mode != 'edit' else
+            'Review a unique project plugin template. Creating its file does not load or run it.')
+        self.refresh_source_access()
+        self.refresh_diagnostics()
+
+    def refresh_source_access(self):
+        if not hasattr(self, 'source_draft_button'):
+            return
+        from .source_drafts import owned_plugin_path
+        try:
+            session, plugin = self.desktop.session, self.plugins.currentText()
+            draft = next((draft for draft in self.desktop.source_drafts.values()
+                          if draft.document_id == session.document_id and draft.plugin == plugin), None)
+            path = draft.owned_path(session) if draft is not None else owned_plugin_path(session, plugin)
+            editable = self.desktop.session.mode == 'edit'
+            reason = (f'Draft {path}. Typing changes no world or file.' if editable else 'Stop / Restore before editing Python.')
+        except ValidationError as error:
+            editable, reason = False, str(error)
+        self.source_draft_button.setEnabled(editable)
+        self.source_draft_button.setToolTip(reason)
+
+    def refresh_diagnostics(self):
+        if not hasattr(self, 'diagnostics'):
+            return
+        plugin = self.plugins.currentText()
+        entries = self.desktop.session.log.entries(source=plugin) if plugin else self.desktop.session.log.entries()
+        text = '\n'.join(entry.format() for entry in entries[-30:])
+        self.diagnostics.setPlainText(text or ('No diagnostics for ' + plugin if plugin else 'No editor diagnostics.'))
 
     def view_source(self):
         if self.chosen in self.desktop.session.world._systems:
-            self.desktop.show_source(self.desktop.session.world._systems[self.chosen].fn)
+            from .source_ownership import system_source
+            self.desktop.show_source(system_source(self.desktop.session, self.chosen))
 
     def reload_plugin(self):
-        self.desktop.call(self.desktop.session.reload_plugin, self.plugins.currentText())
-        self.desktop.controller._on_topic("code")
-        self.desktop.refresh()
+        return self.desktop.activate_plugin(self.plugins.currentText(), path=self.plugins.currentData())
+
+    def create_system_template(self):
+        if self.desktop._modal_depth or self.desktop.controller._busy:
+            return False
+        from .gui_system_template import SystemTemplateDialog
+        with self.desktop.modal_operation():
+            self.template_dialog = SystemTemplateDialog(self.desktop, self)
+            if not self.template_dialog.exec():
+                return False
+        try:
+            draft = self.desktop.source_drafts.open_created(self.desktop.session, self.template_dialog.created_plan)
+            self.desktop.show_source_buffer(draft)
+            self.refresh()
+            self.plugins.setCurrentText(draft.plugin)
+        except ValidationError as error:
+            self.desktop.last_error = str(error)
+            self.desktop.main.statusBar().showMessage(str(error))
+            return False
+        self.desktop.main.statusBar().showMessage(f'Created {draft.path}. Save edits and explicitly Reload to activate.')
+        return True
 
     def refresh_details(self):
         world = self.desktop.session.world
         if self.chosen not in world._systems:
             self.details.clear()
+            self.execution_preview.clear()
+            self.observed_execution.refresh(None)
             self.form.bind([])
             return
         definition = world._systems[self.chosen]
-        try:
-            source = inspect.getsourcefile(definition.fn)
-        except TypeError:
-            source = None
-        self.details.setPlainText(f"{definition.name}\n{definition.doc}\n\nStage: {definition.stage} (read-only)\n"
-                                 f"Frequency: every {definition.every} ticks (read-only)\n"
-                                 f"Registration sequence: {list(world._systems).index(definition.name)+1}\n"
-                                 f"Module: {definition.module}\nSource: {source or '(unavailable)'}\n\n"
+        from .source_ownership import system_source
+        source = system_source(self.desktop.session, self.chosen)
+        self.details.setPlainText(f"{definition.name}\n{definition.doc}\n\nStage: {definition.stage}\n"
+                                 f"Frequency: every {definition.every} ticks\n"
+                                 f"Registration sequence: {definition.seq}\n"
+                                 f"Module: {definition.module}\n{source.describe()}\n\n"
                                  f"Reads (declarations): {definition.reads}\nWrites (declarations): {definition.writes}\n"
                                  "These declarations do not infer dependency scheduling.\n"
                                  "Execution uses stage/order/registration sequence, enabled gates and tick frequency.")
+        from .system_preview import system_execution
+        self.execution_preview.setText(system_execution(world, definition.name).description)
+        self.observed_execution.refresh(definition.name)
         session, name = self.desktop.session, definition.name
         specs = [(f"system.{name}.enabled", "System enabled", None, "bool",
                   lambda n=name: session.world._systems[n].enabled,
                   lambda value, n=name: session.set_system_enabled(n, value), False, ()),
                  (f"system.{name}.order", "Numeric order", None, "float",
                   lambda n=name: session.world._systems[n].order,
-                  lambda value, n=name: session.set_system_order(n, value), False, ())]
+                  lambda value, n=name: session.set_system_order(n, value), False, ()),
+                 (f"system.{name}.stage", "Existing stage", None, "choice",
+                  lambda n=name: session.world._systems[n].stage,
+                  lambda value, n=name: session.set_system_stage(n, value), False, tuple(world.scheduler.stages)),
+                 (f"system.{name}.every", "Every (positive whole ticks)", None, "int",
+                  lambda n=name: session.world._systems[n].every,
+                  lambda value, n=name: session.set_system_every(n, value), False, ())]
         for module in world.modules:
             specs.append((f"module.{module}.enabled", f"Module {module} enabled", None, "bool",
                           lambda n=module: session.world.modules[n].enabled,
                           lambda value, n=module: session.set_module_enabled(n, value), False, ()))
         self.form.bind(specs)
+        row = self.form.rows[f'system.{name}.stage']
+        row.choices = tuple(world.scheduler.stages)
+        if not hasattr(row, 'stage_choices'):
+            row.stage_choices = QComboBox(row)
+            row.stage_choices.setObjectName(row.key + '.choices')
+            row.stage_choices.textActivated.connect(row.input.setText)
+            row.layout().itemAt(0).layout().insertWidget(2, row.stage_choices)
+        row.stage_choices.blockSignals(True)
+        if [row.stage_choices.itemText(i) for i in range(row.stage_choices.count())] != world.scheduler.stages:
+            row.stage_choices.clear()
+            row.stage_choices.addItems(world.scheduler.stages)
+        row.stage_choices.setCurrentIndex(row.stage_choices.findText(row.input.text()))
+        row.stage_choices.blockSignals(False)
+        row.stage_choices.setEnabled(session.mode == 'edit' and not row.stale)
+        self.form.rows[f'system.{name}.every'].input.setToolTip(
+            'Apply a positive whole number. Source intervals <=1 keep legacy every-tick behavior until edited.')
 
 
 class WorldWindow(NativeWindow):
@@ -1291,11 +2218,17 @@ class WorldWindow(NativeWindow):
         palette = QHBoxLayout()
         self.layers = QComboBox()
         self.terrains = QComboBox()
+        self.layers.setAccessibleName('Paint layer')
+        self.terrains.setAccessibleName('Paint terrain')
         self.layers.activated.connect(lambda index: self.desktop.call(self.desktop.session.set_active_layer, self.layers.currentText()))
         self.terrains.activated.connect(lambda index: self.choose_terrain())
-        palette.addWidget(QLabel("Paint layer"))
+        layer_label = QLabel("Paint layer")
+        layer_label.setBuddy(self.layers)
+        palette.addWidget(layer_label)
         palette.addWidget(self.layers)
-        palette.addWidget(QLabel("Terrain"))
+        terrain_label = QLabel("Terrain")
+        terrain_label.setBuddy(self.terrains)
+        palette.addWidget(terrain_label)
         palette.addWidget(self.terrains)
         self.overlay = QCheckBox("Layer overlay")
         self.overlay.clicked.connect(self.set_overlay)
@@ -1305,12 +2238,17 @@ class WorldWindow(NativeWindow):
         self.brush_value = QLineEdit("1")
         self.brush_radius = QLineEdit("1.5")
         self.brush_mode = QComboBox()
+        self.brush_mode.setAccessibleName('Brush operation')
         self.brush_mode.addItems(["set", "add", "erase"])
         self.brush_shape = QComboBox()
+        self.brush_shape.setAccessibleName('Brush shape')
         self.brush_shape.addItems(["circle", "square"])
         self._brush_base = {}
         for text, widget in (("Value (JSON)", self.brush_value), ("Radius", self.brush_radius)):
-            brush_bar.addWidget(QLabel(text))
+            label = QLabel(text)
+            label.setBuddy(widget)
+            widget.setAccessibleName('Brush ' + text)
+            brush_bar.addWidget(label)
             brush_bar.addWidget(widget)
         brush_bar.addWidget(self.brush_mode)
         brush_bar.addWidget(self.brush_shape)
@@ -1452,6 +2390,37 @@ class WorldWindow(NativeWindow):
 
 class DesktopApp:
     def __init__(self, session=None, *, settings=None, recovery_root=None):
+        try:
+            self._initialize(session, settings=settings, recovery_root=recovery_root)
+        except BaseException:
+            # A constructor that never returns cannot be shut down by its
+            # caller. In particular it must not keep a global appearance lease
+            # over another live desktop after a widget/setup failure.
+            self._closed = True
+            qt = getattr(self, 'qt', None)
+            if qt is not None and hasattr(self, 'shortcuts'):
+                with suppress(Exception):
+                    qt.removeEventFilter(self.shortcuts)
+            for cleanup in (getattr(getattr(self, 'timer', None), 'stop', None),
+                            getattr(self, '_unsubscribe', None),
+                            getattr(getattr(self, 'autosave', None), 'close', None),
+                            getattr(getattr(self, 'controller', None), 'close', None)):
+                if cleanup is not None:
+                    with suppress(Exception):
+                        cleanup()
+            if qt is not None:
+                for window in qt.topLevelWidgets():
+                    if getattr(window, 'desktop', None) is self:
+                        with suppress(Exception):
+                            window.hide()
+                            window.deleteLater()
+            appearance = getattr(self, 'appearance', None)
+            if appearance is not None:
+                with suppress(Exception):
+                    appearance.close()
+            raise
+
+    def _initialize(self, session=None, *, settings=None, recovery_root=None):
         self.qt = QApplication.instance() or QApplication([])
         self.qt.setQuitOnLastWindowClosed(False)
         self.controller = DesktopController(session)
@@ -1463,8 +2432,13 @@ class DesktopApp:
         self.last_error = ""
         self.drafts = {}
         self.schema_drafts = set()
+        from .source_drafts import SourceDraftStore
+        self.source_drafts = SourceDraftStore()
+        self.source_dialogs = {}
         self._modal_depth = 0
         self.settings = settings if settings is not None else QSettings("simworld", "desktop-v2")
+        from .gui_appearance import AppearancePreferences
+        self.appearance = AppearancePreferences(self.qt, self.settings)
         self.active_workspace_preset = self.settings.value('workspace/preset', 'Custom')
         from .scenes import RecentFiles
         self.recent_projects = RecentFiles(Path(self.settings.fileName()).parent / 'recent-projects.json')
@@ -1494,12 +2468,20 @@ class DesktopApp:
         self.status.setMinimumWidth(0)
         self.status.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
         self.layout.addWidget(self.status)
+        self.source_summary = QLabel()
+        self.source_summary.setWordWrap(True)
+        self.source_summary.setTextFormat(Qt.TextFormat.PlainText)
+        self.source_summary.hide()
+        self.layout.addWidget(self.source_summary)
         self.viewport = ViewportWidget(self)
+        self.viewport.setAccessibleName('Simulation viewport')
+        self.viewport.setAccessibleDescription('Focus this view for tool shortcuts. Escape cancels a tool preview; Delete acts on selected entities.')
         from .gui_tools import ContextTools
         self.context_tools = ContextTools(self)
         self.layout.addWidget(self.context_tools)
         self.layout.addWidget(self.viewport, 1)
-        self.main.setCentralWidget(self.body)
+        self.main.content_scroll = scroll_content(self.body, name='simulation_content')
+        self.main.setCentralWidget(self.main.content_scroll)
         bar = self.toolbar = QToolBar("Simulation and history")
         self.main.addToolBar(bar)
         for key, label, method in (("undo", "Undo", "undo"), ("redo", "Redo", "redo"),
@@ -1518,6 +2500,7 @@ class DesktopApp:
         self.timer.setInterval(33)
         self.timer.timeout.connect(self.tick)
         self._last_time = monotonic()
+        self._last_source_poll = self._last_time
         self._closed = False
         from .recovery import AutosaveScheduler, RecoveryStore
         recovery_root = Path(self.settings.fileName()).parent / 'recovery' if recovery_root is None else recovery_root
@@ -1525,7 +2508,41 @@ class DesktopApp:
                                           blocked=lambda: bool(self._modal_depth or self.viewport._gesture))
         self.shortcuts = DesktopShortcuts(self)
         self.qt.installEventFilter(self.shortcuts)
+        self.appearance.changed.connect(self.appearance_changed)
+        self.appearance_changed(self.appearance.current)
         self.refresh()
+
+    def appearance_changed(self, preferences):
+        """Presentation-only relayout; never rebind inputs or publish a session."""
+        self.mode_hint.setMaximumWidth(self.mode_hint.fontMetrics().averageCharWidth() * 42)
+        for window in self.windows.values():
+            window.updateGeometry()
+            window.update()
+        focused = self.qt.focusWidget()
+        if focused is not None:
+            desktop_ref, focused_ref = weakref.ref(self), weakref.ref(focused)
+            def reveal():
+                # Font/layout requests settle before scrolling. A later focus
+                # change or shutdown must not pull the view back to old input.
+                # Qt may retain a canceled singleShot's Python callable after
+                # deleting its context. Never let that callable own the whole
+                # desktop or a dead input wrapper.
+                desktop, target = desktop_ref(), focused_ref()
+                if desktop is not None and not desktop._closed and target is not None and desktop.qt.focusWidget() is target:
+                    reveal_in_scroll_areas(target)
+            QTimer.singleShot(0, self.main, reveal)
+
+    def show_preferences(self):
+        if self._modal_depth or self._closed:
+            return False
+        from .gui_appearance import AppearanceDialog
+        parent = self.qt.activeWindow()
+        if parent not in self.windows.values():
+            parent = self.main
+        with self.modal_operation():
+            self.appearance_dialog = AppearanceDialog(self, parent)
+            self.appearance_dialog.exec()
+        return True
 
     def get_action(self, identity, parent=None):
         if identity not in self.qt_actions:
@@ -1577,6 +2594,7 @@ class DesktopApp:
             self.call(getattr(self.session, methods[identity]))
             return not self.last_error
         ui = {'search': self.show_action_search, 'recovery': self.show_recovery, 'welcome': self.show_welcome,
+              'preferences': self.show_preferences,
               'browser': self.open_project_browser, 'reset_layout': self.reset_layout,
               'create_entity': self.show_entity_creator, 'generate_terrain': self.show_terrain_generator}
         return ui[identity]() if identity in ui else self.document_action(identity)
@@ -1690,9 +2708,19 @@ class DesktopApp:
         for dialog in self.schema_drafts:
             for widget in (dialog.name, dialog.category, dialog.doc, dialog.fields):
                 widget.setEnabled(self.session.mode == "edit")
-            dialog.apply_button.setEnabled(self.session.mode == "edit")
+            dialog.refresh_state()
+        for row in tuple(self.drafts.values()):
+            if row.pending:
+                row.refresh()
+        conflicts = self.conflicting_drafts()
+        for window in self.windows.values():
+            window.conflict_button.setText(f'{len(conflicts)} conflicting drafts — Review')
+            window.conflict_button.setVisible(bool(conflicts))
+            window.conflict_button.setToolTip('\n'.join(item.key if isinstance(item, ValueRow)
+                                                       else 'Type: ' + item.name.text() for item in conflicts))
         if getattr(self, 'project_browser', None) is not None:
             self.project_browser.sync_project(topics)
+        self.source_drafts_changed()
 
     def open_window(self, role):
         # A window-manager activation request may complete asynchronously (or
@@ -1794,28 +2822,254 @@ class DesktopApp:
         return True
 
     def show_source(self, obj):
+        from .source_ownership import SourceLocation, source_location
+        location = obj if isinstance(obj, SourceLocation) else source_location(self.session, obj)
         try:
-            path = Path(inspect.getsourcefile(obj))
+            path = location.path
+            if path is None:
+                raise ValueError(location.reason or 'Source location is unavailable.')
             text = path.read_text(encoding="utf-8")
             dialog = QDialog(self.main)
             dialog.setWindowTitle(f"Read-only source — {path}")
             dialog.resize(850, 650)
             layout = QVBoxLayout(dialog)
-            layout.addWidget(QLabel(str(path)))
+            description = QLabel(location.describe())
+            description.setWordWrap(True)
+            description.setTextFormat(Qt.TextFormat.PlainText)
+            layout.addWidget(description)
             source = QPlainTextEdit(text)
             source.setReadOnly(True)
+            dialog.source_text = source
+            dialog.source_location = location
             layout.addWidget(source)
+            if location.plugin:
+                button = QPushButton('Open owning plugin in Systems')
+                def open_owner():
+                    window = self.open_window('Systems')
+                    window.plugins.setCurrentText(location.plugin)
+                    window.refresh_diagnostics()
+                button.clicked.connect(open_owner)
+                dialog.owner_button = button
+                layout.addWidget(button)
             dialog.show()
             self._source_dialog = dialog
-        except (OSError, TypeError) as error:
+        except (OSError, TypeError, ValueError) as error:
             self.main.statusBar().showMessage(f"Source unavailable: {error}")
+
+    def conflicting_drafts(self):
+        return ([row for row in self.drafts.values() if row.pending and row.stale]
+                + [dialog for dialog in self.schema_drafts if dialog.pending and dialog.conflict_reason()])
+
+    def review_conflicts(self):
+        conflicts = self.conflicting_drafts()
+        if not conflicts:
+            return
+        dialog = QDialog(self.main)
+        dialog.setWindowTitle('Conflicting drafts — retained text')
+        dialog.resize(780, 480)
+        layout = QVBoxLayout(dialog)
+        note = QLabel('These drafts target replaced data. Their text is retained. Keep them for reference, '
+                      'or discard the listed conflicts and reopen current fields/types. No draft is applied here.')
+        note.setWordWrap(True)
+        layout.addWidget(note)
+        text = QPlainTextEdit()
+        text.setReadOnly(True)
+        text.setPlainText('\n\n'.join((item.key + '\n' + item.input.text()) if isinstance(item, ValueRow)
+                                     else 'Type: ' + item.name.text() + '\n' + repr(item.raw_snapshot())
+                                     for item in conflicts))
+        layout.addWidget(text)
+        buttons = QHBoxLayout()
+        keep, discard = QPushButton('Keep drafts'), QPushButton('Discard listed conflicts')
+        keep.clicked.connect(dialog.reject)
+        def discard_listed():
+            for item in conflicts:
+                if item.pending:
+                    item.discard()
+            dialog.accept()
+        discard.clicked.connect(discard_listed)
+        buttons.addWidget(keep)
+        buttons.addWidget(discard)
+        layout.addLayout(buttons)
+        dialog.text, dialog.keep_button, dialog.discard_button = text, keep, discard
+        self._conflict_dialog = dialog
+        dialog.show()
 
     def tick(self):
         now = monotonic()
         seconds, self._last_time = now - self._last_time, now
+        if now - self._last_source_poll >= 1:
+            self._last_source_poll = now
+            self.source_drafts_changed()
         if not self._modal_depth and not self.controller._busy and not self.controller._publishing:
             self.controller.advance(seconds)
             self.autosave.poll()
+
+    def open_source_draft(self, plugin):
+        """Open only an explicitly selected owned file; no model/history action."""
+        try:
+            name = (plugin if plugin.startswith('plugin:') else 'plugin:' + plugin) if isinstance(plugin, str) else None
+            draft = next((item for item in self.source_drafts.values()
+                          if item.document_id == self.session.document_id and item.plugin == name), None)
+            if draft is None or name in self.session.world.modules:
+                draft = self.source_drafts.open(self.session, plugin)
+            return self.show_source_buffer(draft)
+        except ValidationError as error:
+            self.last_error = str(error)
+            self.main.statusBar().showMessage(str(error))
+            return None
+
+    def show_source_buffer(self, draft):
+        """Show an explicitly opened, document-bound source buffer."""
+        if draft.key not in self.source_dialogs:
+            from .gui_source_editor import SourceDraftDialog
+            self.source_dialogs[draft.key] = SourceDraftDialog(self, draft, self.main)
+        dialog = self.source_dialogs[draft.key]
+        dialog.refresh_state()
+        dialog.show()
+        dialog.raise_()
+        dialog.activateWindow()
+        self.source_drafts_changed()
+        return dialog
+
+    def activate_plugin(self, plugin, *, path=None, draft=None):
+        """Review a saved version, then activate exactly those trusted bytes."""
+        from hashlib import sha256
+        from .source_activation import prepare_plugin_activation
+        from .gui_source_activation import SourceActivationDialog
+        self.activation_message = ''
+        self.last_error = ''
+        try:
+            if self._modal_depth or self.controller._busy or self.controller._publishing:
+                raise ValidationError('Finish the current dialog or operation before activating Python.')
+            plan = prepare_plugin_activation(self.session, plugin, path=path)
+            if draft is None:
+                draft = next((item for item in self.source_drafts.values()
+                              if item.document_id == plan.document_id and item.plugin == plan.plugin
+                              and item.path == plan.path), None)
+            if draft is not None and (draft.document_id != plan.document_id or draft.path != plan.path
+                                      or draft.plugin != plan.plugin):
+                raise ValidationError('This source buffer belongs to a different document or plugin file.')
+            with self.modal_operation():
+                self.activation_dialog = SourceActivationDialog(self, plan, draft, self.main)
+                self.activation_dialog.exec()
+            choice = self.activation_dialog.choice
+            if choice == 'cancel':
+                return False
+            plan.validate_current(self.session)
+            if choice == 'save':
+                reviewed_text = self.activation_dialog.draft_text
+                reviewed_world = self.session.world
+                reviewed_module = reviewed_world.modules.get(plan.plugin)
+                if draft is None or draft.text != reviewed_text:
+                    raise ValidationError('The source buffer changed after review. Review the new text before activation.')
+                editor = self.show_source_buffer(draft)
+                if not editor.save():
+                    return False
+                if draft.pending or draft.text != reviewed_text:
+                    raise ValidationError('New source text remains unsaved. Review it before activating Python.')
+                # The explicit Save changes the reviewed disk baseline. Rebind
+                # only after checking the original document/project and exact
+                # text that the activation dialog displayed.
+                if self.session.document_id != plan.document_id or (
+                        (self.session.project.root if self.session.project else None) != plan.project_root
+                        or self.session.world is not reviewed_world
+                        or self.session.world.modules.get(plan.plugin) is not reviewed_module):
+                    raise ValidationError('The document changed during source Save. Review activation again.')
+                plan.validate_binding(self.session)
+                saved = prepare_plugin_activation(self.session, plan.plugin, path=plan.path)
+                if saved.disk_digest != sha256(reviewed_text.encode('utf-8')).hexdigest():
+                    raise ValidationError('The saved file differs from the reviewed buffer. Review that version before activation.')
+                plan = saved
+            elif choice != 'disk':
+                raise ValidationError('Choose an explicit source activation action.')
+            before_classes = {name: info.cls for name, info in COMPONENTS.items()}
+            before_systems = set(self.session.world._systems)
+            result = self.call(self.session.activate_plugin, plan)
+            if result is None:
+                entries = self.session.log.entries(source=plan.plugin)
+                message = entries[-1].message if entries else 'Plugin activation failed; inspect Systems diagnostics.'
+                raise ValidationError(message)
+            classes_changed = before_classes != {name: info.cls for name, info in COMPONENTS.items()}
+            removed_systems = before_systems - self.session.world._systems.keys()
+            self.activation_message = (f'Activated {plan.plugin} from reviewed disk SHA-256 {plan.disk_digest}. '
+                                       + ('Component definitions changed; incompatible scene Undo history was cleared.'
+                                          if classes_changed else
+                                          'System registrations were removed; incompatible scene Undo history was cleared.'
+                                          if removed_systems else 'Existing scene Undo history was retained.'))
+            self.last_error = ''
+            self.main.statusBar().showMessage(self.activation_message)
+            self.source_drafts_changed()
+            for source in self.source_dialogs.values():
+                if source.draft.document_id == plan.document_id and source.draft.path == plan.path:
+                    source.message_label.setText(self.activation_message)
+                    source.message_label.show()
+                    source.action_error.hide()
+            return True
+        except (OSError, ValueError, ValidationError) as error:
+            self.last_error = str(error)
+            self.activation_message = 'Activation failed. Saved source and retained text may differ from applied code. ' + str(error)
+            self.main.statusBar().showMessage(self.activation_message)
+            self.source_drafts_changed()
+            return False
+
+    def source_drafts_changed(self):
+        drafts = tuple(self.source_drafts.values())
+        pending = sum(draft.pending for draft in drafts)
+        summary = f'{len(drafts)} Python buffers · {pending} unsaved. Scene Save does not save Python buffers.'
+        self.source_summary.setText(summary)
+        self.source_summary.setVisible(bool(drafts))
+        for draft in drafts:
+            dialog = self.source_dialogs.get(draft.key)
+            if dialog is not None:
+                dialog.refresh_state()
+        for window in self.windows.values():
+            window.source_drafts_button.setText(f'Python buffers ({len(drafts)}; {pending} unsaved)')
+            window.source_drafts_button.setVisible(bool(drafts))
+            window.source_drafts_button.setToolTip(summary)
+
+    def show_source_drafts(self):
+        for dialog in self.source_dialogs.values():
+            dialog.refresh_state()
+            dialog.show()
+            dialog.raise_()
+            dialog.activateWindow()
+
+    def discard_source_draft(self, draft):
+        self.source_drafts.discard(draft.key)
+        dialog = self.source_dialogs.pop(draft.key, None)
+        if dialog is not None:
+            dialog.hide()
+            dialog.deleteLater()
+        self.source_drafts_changed()
+
+    def ask_source_quit(self, drafts):
+        box = QMessageBox(self.main)
+        box.setWindowTitle('Unsaved Python buffers')
+        box.setText('Python buffers are separate from scene data.\n\n' + '\n'.join(str(draft.path) for draft in drafts))
+        save = box.addButton('Save source files', QMessageBox.ButtonRole.AcceptRole)
+        keep = box.addButton('Keep open', QMessageBox.ButtonRole.ActionRole)
+        discard = box.addButton('Discard buffers and quit', QMessageBox.ButtonRole.DestructiveRole)
+        cancel = box.addButton(QMessageBox.StandardButton.Cancel)
+        box.setDefaultButton(cancel)
+        box.exec()
+        return ('save' if box.clickedButton() is save else 'keep' if box.clickedButton() is keep
+                else 'discard' if box.clickedButton() is discard else 'cancel')
+
+    def save_source_drafts(self, drafts):
+        """Explicit file saves are independent; a failed member aborts Quit."""
+        from .gui_source_editor import SourceDraftDialog
+        for draft in drafts:
+            if draft.key not in self.source_dialogs:
+                self.source_dialogs[draft.key] = SourceDraftDialog(self, draft, self.main)
+            dialog = self.source_dialogs[draft.key]
+            dialog.show()
+            dialog.raise_()
+            if not dialog.save():
+                return False
+            if draft.pending:
+                dialog.show_error('The buffer changed during Save. Review and save the remaining text before quitting.')
+                return False
+        return True
 
     def track_draft(self, row):
         if row.pending:
@@ -1869,6 +3123,7 @@ class DesktopApp:
                     if isinstance(item, ValueRow):
                         item.setter(value)
                     else:
+                        item.review_plan.validate_current(self.session)
                         self.session.define_schema(value)
         self.call(apply)
         if self.last_error:
@@ -1975,6 +3230,18 @@ class DesktopApp:
             return False
         self.last_error = ''
         with self.modal_operation():
+            source_discard = []
+            if operation == 'quit':
+                pending_source = [draft for draft in self.source_drafts.values() if draft.pending]
+                reviewed_source = {draft.key: draft.text for draft in pending_source}
+                source_choice = self.ask_source_quit(pending_source) if pending_source else None
+                if source_choice in ('keep', 'cancel'):
+                    if source_choice == 'keep':
+                        self.show_source_drafts()
+                    return False
+                if source_choice == 'save' and not self.save_source_drafts(pending_source):
+                    return False
+                source_discard = [(draft, reviewed_source[draft.key]) for draft in pending_source] if source_choice == 'discard' else []
             if operation in ('open_path', 'open_project_path', 'save_as_path'):
                 path = path or (self.choose_project_path() if operation == 'open_project_path'
                                 else self.choose_scene_path(save=operation == 'save_as_path'))
@@ -2100,6 +3367,14 @@ class DesktopApp:
                 if not self.last_error:
                     self.session.recent.add(prepared.path)
             elif operation == "quit":
+                approved = {draft.key: (draft, text) for draft, text in source_discard}
+                for draft in self.source_drafts.values():
+                    if draft.pending and approved.get(draft.key) != (draft, draft.text):
+                        self.last_error = 'Python buffers changed during Quit. Review them again before closing.'
+                        self.show_source_drafts()
+                        return False
+                for draft, text in source_discard:
+                    self.discard_source_draft(draft)
                 self.shutdown()
                 self.qt.quit()
                 return True
@@ -2169,10 +3444,21 @@ class DesktopApp:
         self.controller.close()
         if getattr(self, 'project_browser', None) is not None:
             self.project_browser.hide()
-        for role, window in self.windows.items():
+        for dialog in self.source_dialogs.values():
+            dialog.hide()
+        windows = tuple(self.windows.values())
+        for window in windows:
             self.save_window(window)
             window.hide()
+        self.appearance.close()
         self.settings.sync()
+        # Auxiliary windows are parentless and intentionally survive an ordinary
+        # close/reopen. Final shutdown must dispose their Qt trees as well as
+        # stop callbacks: hiding alone retains every dialog, row and signal
+        # closure across later DesktopApp instances in the same QApplication.
+        # Defer destruction so a main-window closeEvent can finish safely.
+        for window in windows:
+            window.deleteLater()
 
     def run(self):
         self.restore_window(self.main)
