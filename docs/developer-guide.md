@@ -3899,8 +3899,35 @@ persists schemas, and the first save directly in scenes sets main_scene.
 templates keep precedence over project defaults. Schema changes, scene/NPZ and
 affected metadata participate in the same journaled scene save. Session clean
 state is updated only after its confirmed commit; a failed or interrupted write
-recovers a complete previous or new version before loading. Prefab-file and
-Python-source saves remain explicit separate operations.
+recovers a complete previous or new version before loading. Scene Save leaves
+prefab-file and Python-source saves as separate operations; Save project below
+also synchronizes prefab files.
+
+The Qt project workflow also exposes these session methods:
+
+- `create_project(folder, name=None, width=64, height=64, seed=0, example=False)`
+  prepares a new world and publishes a complete project with its first scene
+  before adopting it. The older `new_project` scaffold API remains compatible.
+- `save_project(path=None)` updates the active scene, schemas, recognized prefab
+  files and project metadata as one recoverable transaction. A supplied scene
+  path must be directly in `scenes/` with the scene suffix. With an unsaved
+  project scene, a free `untitled` scene name is selected.
+- `save_project_as(folder, name=None)` stages a new project or project copy in a
+  sibling directory, then publishes it by rename. It preserves the live world,
+  component instances, RNG and history and rebinds plugin source paths without
+  executing Python. Owned scenes, schemas, prefabs and saved plugin files are
+  copied; installed package dependencies remain external.
+- `update_project_settings(name=..., main_scene=...)` atomically persists project
+  identity/startup configuration, rejects stale disk metadata and leaves the
+  current world and scene history unchanged. These settings are outside Undo.
+
+Project copies require an unused destination outside existing projects. Failure
+before publication removes the temporary copy and preserves the live document.
+Scene Save/Save As/Save All retain their existing behavior and do not synchronize
+prefab files. The save journal recognizes a `prefab` data role; executable Python
+is still excluded from scene/project update transactions. Save project as copies
+saved Python bytes without activating them; original source drafts stay bound to
+their original project. See the [desktop project workflow](desktop-guide.md#create-save-and-update-projects).
 
 `define_schema` and `remove_schema` run undoable migration commands. Plugin
 reload is explicitly edit-only and never an undo command. A successful reload

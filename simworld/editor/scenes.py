@@ -230,7 +230,8 @@ def _other_sidecar_refs(path):
     return refs
 
 
-def save_scene(world, path, schemas=None, *, name=None, editor=None, layers="embedded", project=None):
+def save_scene(world, path, schemas=None, *, name=None, editor=None, layers="embedded", project=None,
+               project_prefabs=False, plugin_dirs=None):
     """Save scene/arrays and optional project members as one recoverable commit."""
     path = Path(path).resolve()
     try:
@@ -240,7 +241,7 @@ def save_scene(world, path, schemas=None, *, name=None, editor=None, layers="emb
             metadata = deepcopy({} if editor is None else editor)
             if not isinstance(metadata, dict):
                 raise SceneError("Editor metadata must be a dictionary.")
-            plugin_dirs = world.plugin_dirs or metadata.get("plugin_dirs", [])
+            plugin_dirs = (world.plugin_dirs or metadata.get("plugin_dirs", [])) if plugin_dirs is None else plugin_dirs
             if not isinstance(plugin_dirs, list) or any(not isinstance(p, (str, PathLike)) for p in plugin_dirs):
                 raise SceneError("Plugin directories must be a list of paths.")
             metadata["plugin_dirs"] = list(dict.fromkeys(os.path.relpath(Path(p).resolve(), path.parent) for p in plugin_dirs))
@@ -274,6 +275,8 @@ def save_scene(world, path, schemas=None, *, name=None, editor=None, layers="emb
             if project is not None:
                 if schemas is not None:
                     changes.update(schemas.save_payloads(project.schemas_dir))
+                if project_prefabs:
+                    changes.update(project.prefab_payloads(world.prefabs))
                 next_meta = deepcopy(project.meta)
                 if path.parent == project.scenes_dir.resolve() and not next_meta.get("main_scene"):
                     next_meta["main_scene"] = path.relative_to(project.root).as_posix()

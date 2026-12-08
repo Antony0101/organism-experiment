@@ -606,6 +606,14 @@ No environment activation is needed. Relative target paths use the repository
 root, even when the script is invoked from elsewhere. An explicit
 `QT_QPA_PLATFORM` setting is preserved.
 
+In the Simulation window, **File → New project…** creates a project with a saved
+starting world. **File → Save project as…** saves your current standalone world
+as a project, or creates a copy of the open project. **Save project** updates the
+active scene, shared schemas, prefab files and metadata; **Project settings…**
+changes its name and startup scene. Scene Save, Save As, Save All and their
+shortcuts remain available. See [project saving](docs/desktop-guide.md#create-save-and-update-projects)
+for folder selection, copying and Python source boundaries.
+
 The installed console command launches the same frontend:
 
 ```bash

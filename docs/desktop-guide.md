@@ -158,12 +158,67 @@ and saves require Edit mode. Simulation results are not implicitly baked into th
 authored scene. Actual system observations/profiling remain available after
 Restore; they are diagnostics outside scene Undo.
 
+## Create, save and update projects
+
+Use the **File** menu in the main Simulation window. Project commands are also
+available through **Search editor actions**. A scene is one authored world; a
+project groups scenes, component schemas, prefab files and Python plugins.
+
+| Command | What it saves or changes |
+|---|---|
+| New project… | Choose a project name and new folder, then the world dimensions, seed and starting template. Review the current work before replacement. The new project immediately contains a saved `scenes/main.scene.json`. |
+| Save project | Update the active scene, schemas, current prefab definitions and `project.json` together. Other scene files remain unchanged. For a standalone scene, this opens Save project as. |
+| Save project as… | Turn the current standalone world into a project, or copy an existing project to a new folder and continue editing the copy. The current world, entity instances, RNG and compatible Undo history are retained. |
+| Project settings… | Save the project name and select an existing startup scene. Changing startup does not switch the scene currently being edited. Settings changes write `project.json` and are separate from scene Undo. |
+
+To keep the world you have already built, choose **Save project as…**. Enter a
+new folder path, such as `/home/you/simulations/habitat`, and a project name, then
+choose **Save project copy**. Use **Choose parent folder…** to browse for the
+existing directory that will contain it. The destination itself must not already
+exist. Subsequent **Save project** operations update that project in place.
+See the [project destination dialog](artifacts/project-save-as.png) and
+[project settings dialog](artifacts/project-settings.png).
+
+The project contains `project.json` and `scenes/`, `schemas/`, `prefabs/` and
+`plugins/`. Project copies retain the existing files in those four directories,
+including other scenes, layer sidecars and saved plugin helpers. Generated
+Python bytecode is excluded. Symbolic links and conflicting external plugin
+filenames must be resolved before copying. Python packages and external files
+referenced by arbitrary user code remain prerequisites; they are not bundled.
+Copying does not execute or reload Python source.
+
+**Save project** synchronizes current world prefabs to recognized project prefab
+files, including removal of recognized files for deleted templates. Unrelated
+JSON is not swept or overwritten. Another editor's changed `project.json` is
+reported before updating it. Reopen the project to accept those external metadata
+changes. Saves use the existing recoverable transaction; a failed write keeps
+accepted edits dirty for retry. A copy is built in a temporary sibling directory
+before the new project folder is published.
+
+**Save scene**, **Save scene as…**, **Save All review…**, **Ctrl+S** and
+**Ctrl+Shift+S** retain their scene-save behavior. They do not synchronize prefab
+files or silently turn a standalone scene into a project. Scene saves inside a
+project still coordinate its supported schemas and metadata as before.
+All project authoring commands require Edit mode.
+
+Python source buffers remain separate. Save source explicitly before copying if
+the copy should contain those edits. If unsaved Python buffers exist, Save
+project as asks before using saved files. Original text is retained and becomes
+read-only after switching to a different project; it is not silently redirected
+to the copy. A regular Save project leaves source buffers editable and unsaved.
+Copying retains the currently applied Python functions; cached paths or other
+runtime values inside user code stay as they were until an explicit reload or
+project reopen.
+
+## Save boundaries
+
 Saving has distinct meanings:
 
 | Action | Result |
 |---|---|
 | Apply field/type/schedule | Commit validated undoable scene data in memory |
 | Save scene / Save All review | Resolve accepted scene drafts and save supported scene/project members; Python buffers remain separate and unsaved |
+| Save project | Resolve accepted scene drafts and save the active scene, shared schemas, prefab files and project metadata together; Python buffers remain separate |
 | Save source | Compile and write one selected owned Python file; no execution and no scene Undo entry |
 | Reload plugin | Execute the explicitly reviewed saved Python version; report activation/registration/migration failures |
 

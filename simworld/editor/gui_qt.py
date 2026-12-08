@@ -2454,6 +2454,9 @@ class DesktopApp:
             files.addAction(self.get_action(operation))
         for key in ('recovery', 'welcome', 'open_project', 'browser'):
             files.addAction(self.get_action(key))
+        files.addSeparator()
+        for key in ('new_project', 'save_project', 'save_project_as', 'project_settings'):
+            files.addAction(self.get_action(key))
         paths = files.addMenu('Enter a path')
         for label, operation in (('Open scene by path…', 'open_path'), ('Open project by path…', 'open_project_path'),
                                  ('Save scene by path…', 'save_as_path')):
@@ -3213,12 +3216,103 @@ class DesktopApp:
                                       QMessageBox.StandardButton.Cancel)
         return {QMessageBox.StandardButton.Save: "save", QMessageBox.StandardButton.Discard: "discard"}.get(choice, "cancel")
 
+    def choose_project_destination(self, *, new=False):
+        from .gui_project_save import ProjectDestinationDialog
+        self.project_destination_dialog = ProjectDestinationDialog(self, new=new)
+        if self.project_destination_dialog.exec() != QDialog.DialogCode.Accepted:
+            return None
+        return self.project_destination_dialog.specification()
+
+    def confirm_project_source_copy(self):
+        pending = [draft for draft in self.source_drafts.values()
+                   if draft.pending and draft.document_id == self.session.document_id]
+        if not pending:
+            return True
+        answer = QMessageBox.question(self.main, 'Unsaved Python source',
+            'The project copy uses saved Python files. These unsaved buffers stay retained for the original project:\n' +
+            '\n'.join(str(draft.path) for draft in pending) +
+            '\n\nContinue with saved files? Cancel to save source first.',
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.Cancel,
+            QMessageBox.StandardButton.Cancel)
+        return answer == QMessageBox.StandardButton.Yes
+
+    def project_action(self, operation, path=None, *, from_welcome=False):
+        internal = (from_welcome and operation == 'new_project' and self._modal_depth == 1
+                    and self.qt.activeModalWidget() is getattr(self, 'welcome_dialog', None))
+        if self._closed or (self._modal_depth and not internal):
+            return False
+        self.last_error = ''
+        if self.session.mode != 'edit':
+            self.main.statusBar().showMessage('Stop / Restore to Edit before saving projects.')
+            return False
+        with self.modal_operation():
+            if operation == 'project_settings':
+                if self.session.project is None:
+                    return False
+                from .gui_project_save import ProjectSettingsDialog
+                self.project_settings_dialog = ProjectSettingsDialog(self)
+                return self.project_settings_dialog.exec() == QDialog.DialogCode.Accepted
+            if operation == 'save_project' and self.session.project is None:
+                operation = 'save_project_as'
+            specification = None
+            if operation in ('new_project', 'save_project_as'):
+                specification = ({'folder': path, 'name': Path(path).name} if path is not None
+                                 else self.choose_project_destination(new=operation == 'new_project'))
+                if specification is None:
+                    return False
+                from .project_save import validate_destination
+                self.call(validate_destination, specification['folder'],
+                          self.session.project if operation == 'save_project_as' else None)
+                if self.last_error:
+                    return False
+            world_specification = None
+            if operation == 'new_project':
+                world_specification = self.choose_new_world()
+                if world_specification is None:
+                    return False
+            if operation == 'save_project_as' and not self.confirm_project_source_copy():
+                return False
+            drafts = self.pending_drafts()
+            old_save_path = None
+            if operation == 'new_project' and (self.session.dirty or drafts):
+                choice = self.ask_unsaved()
+                if choice == 'cancel':
+                    return False
+                if choice == 'save':
+                    old_save_path = self.session.scene_path or self.choose_scene(save=True)
+                    if not old_save_path:
+                        return False
+            choice = self.ask_drafts(drafts) if drafts else 'discard'
+            if choice == 'cancel' or (choice == 'apply' and not self.apply_drafts(drafts)):
+                return False
+            # Keep discarded field text until the destination operation succeeds.
+            if old_save_path:
+                self.call(self.session.save_scene, old_save_path)
+                if self.last_error:
+                    return False
+            if operation == 'new_project':
+                self.call(self.session.create_project, **specification, **world_specification)
+            elif operation == 'save_project_as':
+                self.call(self.session.save_project_as, **specification)
+            else:
+                self.call(self.session.save_project, path)
+            if self.last_error:
+                return False
+            if choice == 'discard':
+                for draft in drafts:
+                    draft.discard()
+            self.recent_projects.add(self.session.project.root)
+            self.refresh(('scene',))
+            return True
+
     def document_action(self, operation, path=None, *, _from_recovery=False, _from_welcome=False):
         """One decision boundary for Save, replacement and application exit.
 
         Native main close and File Quit both use this path. Auxiliary windows
         resolve local drafts through close_editor and never replace the document.
         """
+        if operation in ('new_project', 'save_project', 'save_project_as', 'project_settings'):
+            return self.project_action(operation, path, from_welcome=_from_welcome)
         if operation not in ("save", "save_as", "save_all", "new", "open", "quit", "restore", 'new_world', 'example', 'open_project',
                               'open_path', 'open_project_path', 'save_as_path'):
             raise ValidationError(f"Unknown document action: {operation!r}")

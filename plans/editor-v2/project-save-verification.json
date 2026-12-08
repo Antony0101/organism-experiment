@@ -1,0 +1,111 @@
+{
+  "result": "PASS",
+  "date": "2026-12-08",
+  "user_timezone": "Asia/Calcutta",
+  "scope": "Qt project creation, project updates, Save project as copies and project settings, preserving existing scene Save/Save As/Save All workflows.",
+  "commands": [
+    "File > New project",
+    "File > Save project",
+    "File > Save project as",
+    "File > Project settings"
+  ],
+  "gates": {
+    "broader_regression": {
+      "result": "PASS",
+      "passed": 3743,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 700.88,
+      "log": "out/project-save/full-suite.log",
+      "log_sha256": "2d00bb5e2cd64b8f86c3f1ff34b05f05effa9e333aec4bdc053c802c991cf783"
+    },
+    "final_affected_workflows": {
+      "result": "PASS",
+      "passed": 234,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 56.76,
+      "log": "out/project-save/final-validation.log",
+      "log_sha256": "3f602fa2a6aaf836bc2a10318a8a95b552cc5896fbcf2d59219ea1ebaaac346c"
+    },
+    "final_project_tests_on_x11": {
+      "result": "PASS",
+      "passed": 45,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 7.68,
+      "log": "out/project-save/final-x11-tests.log",
+      "log_sha256": "34fe5477d05e7a8b0411653545b39d80008f1c6fd58639d36d400d3bd77773d0"
+    },
+    "native_dialog_smoke": {
+      "result": "PASS",
+      "platform": "xcb",
+      "checks": {
+        "save_standalone_as_project_preserves_live_data": "PASS",
+        "save_project_updates_scene_and_prefab": "PASS",
+        "project_settings_keeps_current_scene": "PASS",
+        "copy_project_retains_other_scenes_and_live_world": "PASS",
+        "five_shared_native_windows": "PASS"
+      },
+      "scope": "Actual X11 rendering and Qt API dialog mouse/key events. No physical-monitor or native OS-input claim.",
+      "disposed": true
+    }
+  },
+  "validation_order": "The broader 3,743-test run began before final hardening of empty-project settings, copied-source change detection, missing-source refusal and prefab persistence without constructors. All final affected workflows were rerun in the 234-test gate and all 45 project tests passed again on X11. The gate counts overlap; they are not distinct feature counts.",
+  "focused_command": ".venv/bin/python -m pytest tests/test_project_save.py tests/test_desktop_project_save.py tests/test_save_transactions.py tests/test_session_save_transactions.py tests/test_editor_project.py tests/test_desktop_file_workflows.py tests/test_desktop_welcome.py tests/test_editor_actions.py tests/test_source_drafts.py tests/test_plugin_save_reload.py tests/test_new_scene_save_overlap.py tests/test_save_outcomes.py tests/test_project_browser.py tests/test_readme.py --override-ini=addopts= -q --tb=short",
+  "broader_command": "/tmp/simworld-native-tools/run-native-x11 env QT_QPA_PLATFORM=offscreen .venv/bin/python -m pytest tests --override-ini=addopts= -q --tb=short --basetemp=out/project-save/full-suite",
+  "native_final_command": "/tmp/simworld-native-tools/run-native-x11 .venv/bin/python -m pytest tests/test_project_save.py tests/test_desktop_project_save.py --override-ini=addopts= -q --tb=short --basetemp=out/project-save/final-x11-tests",
+  "covered_boundaries": [
+    "Project copies preserve the live world, instances, compatible Undo, RNG and store order.",
+    "Scene Save and Save All preserve their existing behavior; explicit project Save additionally synchronizes prefab files.",
+    "Failed destinations and failed writes preserve the live document and retained field drafts.",
+    "Killed writers at apply and commit boundaries recover prefabs and scenes together.",
+    "Copies keep other owned scenes/sidecars/plugins and can reopen after moving and removing the original project.",
+    "Missing plugin source, source collisions, symlinks, existing/nested destinations and unrelated prefab JSON are refused.",
+    "Unsaved Python text is explicitly reviewed before copying saved bytes; original buffers remain retained and bound to their original project.",
+    "Saved-but-unapplied source stays detectable without reloading it during copy.",
+    "Project persistence does not invoke custom component constructors or default factories.",
+    "Project name/startup changes are persisted separately from the active scene and scene Undo.",
+    "Core project save APIs import without Qt, Dear PyGui or pygame."
+  ],
+  "platform_scope": "Private authenticated Linux X11 display. New dialog smoke uses Qt API events, not physical OS input. Broader regression includes the existing native-input runners. No new Windows, macOS, physical-monitor or full Wayland workflow acceptance is claimed.",
+  "limits": [
+    "Python buffers retain explicit Save source; Save project does not write or activate pending Python text.",
+    "Only the active scene and shared definitions are updated; other scene files are copied or retained.",
+    "Installed Python packages and arbitrary external resources referenced by user code are prerequisites rather than bundled dependencies.",
+    "Applied Python functions and their cached runtime paths are retained until explicit reload/reopen.",
+    "Abrupt exit before copy publication can leave a hidden staging folder without exposing a partial final project.",
+    "Historical EV2-100 snapshots and verification records remain dated evidence."
+  ],
+  "final_file_sha256": {
+    "simworld/editor/editor_actions.py": "096603091dad29c6c5817e7b4318919c9c7864394bec3947a5ded29c735c4402",
+    "simworld/editor/gui_qt.py": "ecc7fb525fd1bca403f57a221d40f3844b5cf1cae74902982c5bd47ed0566c21",
+    "simworld/editor/gui_workspace.py": "a0bfb8b5b9030ef3d3e851feb5d87541a5792f86dac680a97b0c3586c000c1ee",
+    "simworld/editor/project.py": "f4e29a2e399e7029fb3b6e4053fbc81aef30b46d9f440be8720cfed9b541d487",
+    "simworld/editor/save_transaction.py": "76764f3e2d4a3d666bb2c9700260d93c6f1579ae122955a4a6b2e3aaea609e26",
+    "simworld/editor/scenes.py": "a3bf5222c347b17a74bb04ca81e8e32e29d43d42c1cf1df738f2400fd2a82b3f",
+    "simworld/editor/session.py": "a43d296f07230708a49478393806a63378cc3441d88dd03526a59e2fc70bb794",
+    "simworld/editor/project_save.py": "213fd2e29a40390d0b35b2c95adaf8a418c8f1fd8121e9205901e1532cafbcdb",
+    "simworld/editor/gui_project_save.py": "033b9b3d81fe7c9f331c9ffd76095ab96ffaf39cc77158de6d5324bc979a2a21",
+    "tests/test_project_save.py": "88a117e388322086fe079c1112efdcae9a586f199f82226bf5c45a32b0d8982f",
+    "tests/test_desktop_project_save.py": "1a24c27e6094a716a8fd78d91a55ee2ae4f95a348c77c2491dce286ac60dc5d3",
+    "README.md": "3cd9bab8f9796b4f761cf9e7a7a2fa1c1e9ca56c5f432a4d33f57a93f9c4cace",
+    "docs/desktop-guide.md": "7972d006e6f78bd89edc1a2e0d8d0669e515832f989d0cd8703883571393ed22",
+    "docs/developer-guide.md": "58f2127f08cd79e88aeabcf4fe0177c2447447a8bd579bac208c4ac6a148418d",
+    "plans/editor-v2/save-protocol.md": "d1429398ead172ffe2536e9aefe495203c48158f35ac0d806e494a7220339809"
+  },
+  "visually_reviewed_dialogs": {
+    "docs/artifacts/project-save-as.png": "947cec1f1161d6aa39dde68128c173dec2a455bb2abf395941022ea8771bd3bd",
+    "docs/artifacts/project-settings.png": "88c2a40e5e2ec87bcc4f94bbe2eab80c108193cc7aff4a0f299f2d828cd5163a"
+  },
+  "native_smoke_script": {
+    "path": "out/project-save/native-probe.py",
+    "sha256": "5f72d1b9091a468bb0faf5e785d0cc5c523bd911c8216072ff1ae42a1fc8661a",
+    "source": "\"\"\"Qt API dialog smoke on an actual X11 display; no native-input claim.\"\"\"\nfrom copy import deepcopy\nimport json\nfrom pathlib import Path\nimport sys\nimport traceback\nsys.path.insert(0, str(Path.cwd()))\nfrom PySide6.QtCore import QSettings, QTimer, Qt\nfrom PySide6.QtTest import QTest\nfrom PySide6.QtWidgets import QApplication\nfrom simworld import World, Position\nfrom simworld.editor import EditorSession\nfrom simworld.editor.gui_qt import DesktopApp, ROLES\nfrom simworld.editor.gui_project_save import ProjectDestinationDialog, ProjectSettingsDialog\nfrom simworld.editor.scenes import RecentFiles, save_scene\nfrom simworld.editor.state import store_order\n\noutput = Path(sys.argv[1]).resolve()\noutput.mkdir(parents=True, exist_ok=True)\nworld = World(16, 10, seed=7)\nworld.define_terrain('land', 0, color=(90, 140, 70))\nworld.fill_terrain('land')\nworld.define_layer('heat', default=0, color=(220, 80, 30))\nsession = EditorSession(world, recent=RecentFiles(output / 'recent.json'))\napp = DesktopApp(session, settings=QSettings(str(output / 'desktop.ini'), QSettings.Format.IniFormat), recovery_root=output / 'recovery')\napp.recent_projects = RecentFiles(output / 'recent-projects.json')\nentity = app.call(session.create_entity, name='Saved marker', position=(2.5, 3.5))\napp.main.show()\nfor role in ROLES[1:]:\n    app.open_window(role)\nreport = {'result': 'FAIL', 'platform': app.qt.platformName(), 'checks': {},\n          'scope': 'Actual X11 rendering and Qt API dialog mouse/key events. No physical-monitor or native OS-input claim.'}\nerrors = []\n\ndef dialog_task(expected, function):\n    def handle():\n        dialog = QApplication.activeModalWidget()\n        try:\n            assert isinstance(dialog, expected), type(dialog).__name__\n            function(dialog)\n        except BaseException:\n            errors.append(traceback.format_exc())\n            if dialog:\n                dialog.reject()\n    QTimer.singleShot(120, handle)\n\ndef capture(dialog, name):\n    QTest.qWait(60)\n    assert dialog.grab().save(str(output / name))\n\ndef destination(dialog, folder, name, image):\n    dialog.name.setFocus()\n    QTest.keyClick(dialog.name, Qt.Key.Key_A, Qt.KeyboardModifier.ControlModifier)\n    QTest.keyClicks(dialog.name, name)\n    dialog.folder.setFocus()\n    QTest.keyClick(dialog.folder, Qt.Key.Key_A, Qt.KeyboardModifier.ControlModifier)\n    QTest.keyClicks(dialog.folder, str(folder))\n    capture(dialog, image)\n    QTest.mouseClick(dialog.save_button, Qt.MouseButton.LeftButton)\n\ndef exercise():\n    try:\n        assert app.qt.platformName() == 'xcb'\n        initial = session.world, session.history.token, store_order(world), deepcopy(world.rng.bit_generator.state)\n        dialog_task(ProjectDestinationDialog, lambda d: destination(d, output / 'habitat', 'Habitat', 'save-project-as.png'))\n        assert app.document_action('save_project_as'), app.last_error\n        assert not errors, errors\n        project = session.project\n        assert session.world is initial[0] and session.history.token == initial[1]\n        assert store_order(world) == initial[2] and world.rng.bit_generator.state == initial[3]\n        report['checks']['save_standalone_as_project_preserves_live_data'] = 'PASS'\n        app.call(session.set_field, entity, Position, 'x', 5.5)\n        world.define_prefab('marker', {'Position': {'x': 1}})\n        assert app.document_action('save_project'), app.last_error\n        assert (project.prefabs_dir / 'marker.json').is_file()\n        report['checks']['save_project_updates_scene_and_prefab'] = 'PASS'\n        save_scene(World(4, 3), project.scene_path('alternate'))\n        def settings(dialog):\n            dialog.name.setFocus()\n            QTest.keyClick(dialog.name, Qt.Key.Key_A, Qt.KeyboardModifier.ControlModifier)\n            QTest.keyClicks(dialog.name, 'Habitat updated')\n            dialog.startup.setCurrentIndex(dialog.startup.findData('scenes/alternate.scene.json'))\n            capture(dialog, 'project-settings.png')\n            QTest.mouseClick(dialog.save_button, Qt.MouseButton.LeftButton)\n        dialog_task(ProjectSettingsDialog, settings)\n        assert app.document_action('project_settings'), app.last_error\n        assert not errors, errors\n        assert project.name == 'Habitat updated' and project.meta['main_scene'] == 'scenes/alternate.scene.json'\n        assert session.world is world and session.scene_path == project.scene_path('main')\n        report['checks']['project_settings_keeps_current_scene'] = 'PASS'\n        dialog_task(ProjectDestinationDialog, lambda d: destination(d, output / 'habitat-copy', 'Habitat copy', 'copy-project.png'))\n        assert app.document_action('save_project_as'), app.last_error\n        assert not errors, errors\n        assert session.project.root != project.root\n        assert session.project.scene_path('alternate').is_file()\n        assert session.world is world and world.get(entity, Position).x == 5.5\n        report['checks']['copy_project_retains_other_scenes_and_live_world'] = 'PASS'\n        app.main.raise_()\n        QTest.qWait(100)\n        capture(app.main, 'simulation.png')\n        report['checks']['five_shared_native_windows'] = 'PASS' if len(app.windows) == 5 and len({int(w.winId()) for w in app.windows.values()}) == 5 else 'FAIL'\n        report['result'] = 'PASS'\n    except BaseException:\n        report['error'] = traceback.format_exc()\n    finally:\n        app.shutdown()\n        report['disposed'] = app._closed and not app.controller._listeners\n        (output / 'result.json').write_text(json.dumps(report, indent=2) + '\\n')\n        print(json.dumps(report), flush=True)\n        app.qt.exit(0 if report['result'] == 'PASS' else 1)\nQTimer.singleShot(250, exercise)\nraise SystemExit(app.qt.exec())\n"
+  },
+  "documentation": {
+    "local_links_checked": 328,
+    "missing_links": [],
+    "whitespace_check": "PASS"
+  }
+}

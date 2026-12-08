@@ -49,3 +49,30 @@ POSIX directory fsync is used; Windows exposes file flushing/atomic replacement
 but no directory fsync through this implementation. Network filesystem lock and
 durability guarantees depend on the filesystem. Retained completed trash is not
 automatically pruned in this batch.
+
+## Project commands follow-up — 8 December 2026
+
+The Qt frontend now provides New project, Save project, Save project as and
+Project settings alongside unchanged scene commands. `EditorSession.save_project`
+adds recognized prefab writes/deletions to the existing scene/schema/array/meta
+transaction. The journal accepts a direct `prefabs/*.json` data role, while still
+rejecting executable source members. All after-images are prepared before writes;
+prefab deletion removes only a matching named simworld-prefab envelope. Colliding
+unrelated JSON is rejected. The session is marked clean after commit only.
+
+New projects/copies are prepared in a temporary sibling directory. Saved owned
+scenes, schemas, prefab and plugin files are copied without executing Python;
+the active scene and shared data are updated there before directory publication.
+No existing destination is accepted. Failures before publication remove staging
+and preserve the current document. Abrupt process exit during preparation can
+leave a hidden staging folder, but does not expose a partial final project.
+Loaded plugin source authority is rebound only after successful publication.
+Installed packages/arbitrary external resources are not bundled.
+
+Project settings writes use the same root lock and journal for project.json,
+with a stale-metadata comparison. Settings are separate from scene Undo. A
+project copy explicitly reviews unsaved source buffers before using saved disk
+bytes; original buffers remain retained rather than being retargeted. Ordinary
+Save scene/Save All and the older explicit prefab/source APIs retain their
+contracts. These additions do not change scene/project format version 1 or
+retroactively change the EV2-100 release evidence.

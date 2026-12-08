@@ -20,6 +20,10 @@ ACTION_CATALOG = (
     ActionSpec('new', 'New scene', 'Ctrl+N', 'Create a world using dimensions, seed and a starting template.'),
     ActionSpec('open', 'Open scene…', 'Ctrl+O', 'Review current work and open a scene or world file.'),
     ActionSpec('open_project', 'Open project…', '', 'Review current work and choose a project folder.'),
+    ActionSpec('new_project', 'New project…', '', 'Create a fresh world and save it in a new project folder.'),
+    ActionSpec('save_project', 'Save project', '', 'Update the active scene, component schemas, prefab files and project metadata.'),
+    ActionSpec('save_project_as', 'Save project as…', '', 'Create a project from this scene, or copy the open project into a new folder.'),
+    ActionSpec('project_settings', 'Project settings…', '', 'Update the project name and startup scene.'),
     ActionSpec('save', 'Save scene', 'Ctrl+S', 'Save the authored Edit scene and completed form drafts.'),
     ActionSpec('save_as', 'Save scene as…', 'Ctrl+Shift+S', 'Choose a destination for the authored scene.'),
     ActionSpec('save_all', 'Save All review…', '', 'Review drafts across all editor windows before saving.'),
@@ -65,6 +69,10 @@ def action_state(spec, session, *, busy=False):
         return ActionState(False, 'Finish the current dialog or operation first.')
     key = spec.id
     edit = session.mode == 'edit'
+    if key in ('new_project', 'save_project', 'save_project_as', 'project_settings') and not edit:
+        return ActionState(False, 'Restore the Edit state before creating or saving a project.')
+    if key == 'project_settings' and session.project is None:
+        return ActionState(False, 'Open or create a project first.')
     if key in ('undo', 'redo', 'duplicate', 'delete', 'create_entity', 'generate_terrain', 'save', 'save_as', 'save_all', 'save_as_path', 'tool.paint', 'tool.spawn', 'tool.eyedropper', 'tool.rectangle', 'tool.line', 'tool.region', 'fill_region') and not edit:
         return ActionState(False, 'Restore the Edit state before authoring or saving.')
     if key == 'undo' and not session.history.can_undo:

@@ -191,6 +191,53 @@ class ProjectManager:
         _write_json(path, {"format": PREFAB_FORMAT, "name": name, "components": prepared})
         return path
 
+    def prefab_payloads(self, prefabs):
+        """Stage current templates and remove only recognized absent prefab files."""
+        changes = {}
+        for name, spec in prefabs.items():
+            path = self._prefab_path(name)
+            if path.exists():
+                try:
+                    previous = json.loads(path.read_text(encoding="utf-8"))
+                except (OSError, ValueError) as error:
+                    raise ProjectError(f"Cannot replace an unrecognized prefab file: {path}") from error
+                if not isinstance(previous, dict) or previous.get("format") != PREFAB_FORMAT or previous.get("name") != name:
+                    raise ProjectError(f"Cannot replace an unrelated file with a prefab: {path}")
+            # World templates were validated when authored. Persistence must not
+            # instantiate custom components or re-run their default factories.
+            payload = {"format": PREFAB_FORMAT, "name": name, "components": deepcopy(spec)}
+            changes[path] = (json.dumps(payload, ensure_ascii=False, allow_nan=False, indent=2) + "\n").encode("utf-8")
+        for path in self.prefabs_dir.glob("*.json"):
+            if path.stem not in prefabs:
+                try:
+                    data = json.loads(path.read_text(encoding="utf-8"))
+                except (OSError, ValueError):
+                    continue
+                if isinstance(data, dict) and data.get("format") == PREFAB_FORMAT and data.get("name") == path.stem:
+                    changes[path] = None
+        return changes
+
+    def update_settings(self, *, name, main_scene):
+        """Commit project identity/startup scene without altering the open scene."""
+        from .save_transaction import commit
+        if not isinstance(name, str) or not name.strip():
+            raise ProjectError("Enter a nonempty project name.")
+        updated = {**self.meta, "name": name.strip(), "main_scene": main_scene}
+        candidate = type(self)(self.root, updated)
+        if main_scene and not candidate.main_scene_path().is_file():
+            raise ProjectError("Choose an existing scene inside the project's scenes folder.")
+        with read_guard(self.root, directory=True) as root:
+            self.require_current()
+            commit(root, {self.root / PROJECT_FILE:
+                          (json.dumps(updated, ensure_ascii=False, allow_nan=False, indent=2) + "\n").encode("utf-8")})
+        self.meta = updated
+        return self
+
+    def require_current(self):
+        """Reject overwriting project metadata changed by another editor."""
+        if type(self).open(self.root).meta != self.meta:
+            raise ProjectError("Project metadata changed on disk. Reopen the project before updating it.")
+
     def delete_prefab_file(self, name):
         try:
             self._prefab_path(name).unlink(missing_ok=True)

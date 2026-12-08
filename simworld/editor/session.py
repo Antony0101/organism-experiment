@@ -692,6 +692,93 @@ class EditorSession:
         self._adopt(world, schemas=schemas, project=project)
         return project
 
+    def create_project(self, folder, name=None, *, width=64, height=64, seed=0, example=False):
+        """Create and save a fresh project, adopting it only after publication."""
+        from .documents import prepare_new_world
+        from .project_save import export_project, bind_project_sources
+        self._require_edit("create projects")
+        self.history._outside_transaction()
+        self.report_save("saving", "Creating project…", folder)
+        try:
+            prepared = prepare_new_world(self, width=width, height=height, seed=seed, example=example)
+            project, path = export_project(prepared.world, prepared.schemas, folder, name=name)
+        except (SimWorldError, OSError, ValueError) as error:
+            self.report_save("failed", f"Project creation failed: {error}", folder)
+            raise
+        bind_project_sources(prepared.world, project)
+        prepared.project, prepared.path, prepared.name = project, path, self._scene_name(path)
+        prepared.adopt(self)
+        self._project_saved(path)
+        return project
+
+    def save_project(self, path=None):
+        """Update the active scene, shared schemas and prefabs in one transaction."""
+        from .scenes import save_scene
+        from .save_transaction import read_guard
+        self._require_edit("save projects")
+        self.history._outside_transaction()
+        if self.project is None:
+            raise ProjectError("Use Save project as to create a project from this standalone scene.")
+        project = self.project
+        path = self.scene_path if path is None else Path(path).expanduser().resolve()
+        if path is None:
+            path = project.scene_path("untitled")
+            index = 2
+            while path.exists():
+                path = project.scene_path(f"untitled-{index}")
+                index += 1
+        if path.parent != project.scenes_dir or not path.name.endswith((".scene.json", ".scene.json.gz")):
+            raise ProjectError("Project scenes must be saved in scenes/ with a .scene.json or .scene.json.gz name.")
+        self.pointer_up()
+        self.report_save("saving", "Saving project…", path)
+        try:
+            with read_guard(project.root, directory=True):
+                project.require_current()
+                save_scene(self.world, path, self.schemas, editor=self.editor_meta(), layers=self.layers_mode,
+                           project=project, project_prefabs=True)
+        except (SimWorldError, OSError, ValueError) as error:
+            self.report_save("failed", f"Project save failed: {error}", path)
+            raise
+        self._project_saved(path)
+        return path
+
+    def save_project_as(self, folder, name=None):
+        """Create a project from this scene, or copy this project and keep editing."""
+        from .project_save import export_project, bind_project_sources
+        self._require_edit("save project copies")
+        self.history._outside_transaction()
+        self.pointer_up()
+        self.report_save("saving", "Saving project copy…", folder)
+        try:
+            project, path = export_project(self.world, self.schemas, folder, name=name, source=self.project,
+                                           scene_path=self.scene_path, editor=self.editor_meta(), layers=self.layers_mode)
+        except (SimWorldError, OSError, ValueError) as error:
+            self.report_save("failed", f"Project copy failed: {error}", folder)
+            raise
+        bind_project_sources(self.world, project)
+        self.project = project
+        self._project_saved(path)
+        return project
+
+    def _project_saved(self, path):
+        self.scene_path, self.scene_name = path, self._scene_name(path)
+        self.history.seal()
+        self._clean_token, self._misc_dirty = self.history.token, False
+        self.last_successful_save = {"path": path, "saved_at": datetime.now(timezone.utc)}
+        self.recent.add(path)
+        self.report_save("saved", f"Saved project {self.project.name}", path)
+        self._emit("scene")
+
+    def update_project_settings(self, *, name, main_scene):
+        """Save a project name/startup-scene change separately from scene Undo."""
+        self._require_edit("update project settings")
+        if self.project is None:
+            raise ProjectError("Open or create a project first.")
+        self.project.update_settings(name=name, main_scene=main_scene)
+        self.log.info("Updated project settings.")
+        self._emit("scene")
+        return self.project
+
     def open_project(self, folder):
         from .documents import prepare_project
         self.history._outside_transaction()

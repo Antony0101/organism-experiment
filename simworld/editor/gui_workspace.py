@@ -111,10 +111,12 @@ class WelcomeDialog(QDialog):
 
         choices = QGridLayout()
         self.create_button = QPushButton("Create world")
+        self.project_button = QPushButton("New project…")
         self.open_button = QPushButton("Open project…")
         self.example_button = QPushButton("Try example")
         for index, (button, explanation, operation) in enumerate((
             (self.create_button, "Start a new world for your own simulation.", "new_world"),
+            (self.project_button, "Create and save a fresh world in its own project folder.", "new_project"),
             (self.open_button, "Open a folder containing a Simworld project and its scenes.", "open_project"),
             (self.example_button, "Explore an example world and try the editor controls.", "example"),
         )):

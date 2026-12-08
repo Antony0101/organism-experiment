@@ -111,12 +111,14 @@ def _target(root, relative):
 
 
 def _role(root, path):
-    """Limit journals to scene-save members, never executable project source."""
+    """Limit journals to scene/project data, never executable project source."""
     relative = path.relative_to(root)
     if relative.as_posix() == 'project.json':
         return 'project'
     if relative.parts[0] == 'schemas' and len(relative.parts) == 2 and path.suffix == '.json':
         return 'schema'
+    if relative.parts[0] == 'prefabs' and len(relative.parts) == 2 and path.suffix == '.json':
+        return 'prefab'
     if path.name.endswith('.layers.npz'):
         return 'layers'
     if path.name.endswith(('.json', '.json.gz')) and relative.parts[0] not in ('plugins', 'prefabs', 'schemas'):
