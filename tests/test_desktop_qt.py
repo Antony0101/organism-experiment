@@ -452,6 +452,7 @@ def test_world_layers_terrain_brush_overlay_and_invalid_atomic_edit(desktop):
     terrain.commit()
     assert not session.world.terrains.get("land").passable
     window.layers.setCurrentText("heat")
+    window.layers.activated.emit(window.layers.currentIndex())
     before = session.history.token
     window.set_overlay(True)
     assert session.history.token == before and session.viewport.settings.overlays["heat"].visible

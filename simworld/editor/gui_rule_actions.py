@@ -16,6 +16,8 @@ from .rule_actions import (action_choices, action_fields, validate_rule_spec, ru
                            replace_rule_actions, rule_presets, append_preset)
 from .rule_conditions import rule_data
 from .selection_tools import _equal
+from .gui_help import set_help
+from .help_content import parameter_help
 
 
 class RuleActionsDialog(QDialog):
@@ -285,7 +287,13 @@ class RuleActionsDialog(QDialog):
                 else:
                     control = QLineEdit('' if value is None else value_text(widget_kind(info), value))
                 control.setObjectName('rule_action_param_' + info.name)
-                control.setToolTip(info.tooltip + (f' Minimum: {info.min}.' if info.min is not None else ''))
+                required = parameter.required if parameter is not None else info.meta.get('required', False)
+                syntax = parameter_help(key, name, info,
+                                        'choice' if isinstance(control, QComboBox) else widget_kind(info), choices,
+                                        checkbox=isinstance(control, QCheckBox), required=required)
+                if required:
+                    syntax += '\nRequired parameter: choose or enter a value.'
+                set_help(control, syntax + '\nThis changes the selected request in the detached rule draft. Use actions in Brain draft, then Apply Brain configuration to commit it.')
                 self.controls[info.name] = control
                 row = QWidget()
                 row_layout = QHBoxLayout(row)
@@ -293,6 +301,7 @@ class RuleActionsDialog(QDialog):
                 row_layout.addWidget(control, 1)
                 if info.name in nullable:
                     automatic = QCheckBox('Automatic (None)')
+                    set_help(automatic, 'Use this policy parameter’s automatic behavior (null) instead of the numeric value. Uncheck to enter an explicit value. This changes the detached rule draft only.')
                     automatic.setChecked(value is None)
                     automatic.toggled.connect(lambda checked, field=control: field.setEnabled(not checked))
                     control.setEnabled(value is not None)
@@ -300,10 +309,10 @@ class RuleActionsDialog(QDialog):
                     row_layout.addWidget(automatic)
                 if widget_kind(info) == 'entity':
                     choose = QPushButton('Choose…')
+                    set_help(choose, 'Choose a live entity ID for this action parameter. This updates the detached request; it does not execute the action.')
                     choose.clicked.connect(lambda checked=False, name=info.name: self.choose_reference(name))
                     self.reference_buttons[info.name] = choose
                     row_layout.addWidget(choose)
-                required = parameter.required if parameter is not None else info.meta.get('required', False)
                 self.form.addRow(info.name + (' *' if required else ''), row)
             self.summary.setText('Edit this request; requests run in the listed order. Conditions and rule metadata are retained.')
             self._control_baseline = self.control_snapshot()

@@ -39,6 +39,9 @@ from .editor_actions import ACTION_CATALOG, action_state
 from .gui_keyboard import (ValueInputKeys, configure_dialog_keyboard, editor_dialog,
                            focus_order, plain_modifiers, text_input)
 from .gui_layout import scroll_content, reveal_in_scroll_areas
+from .gui_help import (add_help_menu, ensure_help, install_help, set_help, show_help,
+                       set_item_help, set_table_help)
+from .help_content import field_help, SCHEMA_COLUMNS, preview
 
 ROLES = ("Simulation", "Entities", "Components", "Systems", "World")
 
@@ -52,6 +55,34 @@ class DesktopShortcuts(QObject):
         app = self.desktop
         if app._closed:
             return False
+        help_key = (event.type() == QEvent.Type.KeyPress and event.key() == Qt.Key.Key_F1
+                    and plain_modifiers(event) in (Qt.KeyboardModifier.NoModifier,
+                                                  Qt.KeyboardModifier.ShiftModifier))
+        if event.type() in (QEvent.Type.Show, QEvent.Type.ToolTip, QEvent.Type.WhatsThis) or help_key:
+            owner = watched.window() if isinstance(watched, QWidget) else None
+            help_owned = owner in app.windows.values() or editor_dialog(app, owner)
+            if isinstance(owner, QInputDialog):
+                parent = owner.parentWidget()
+                while parent is not None:
+                    if parent in app.windows.values():
+                        help_owned = True
+                        break
+                    parent = parent.parentWidget()
+            if help_owned:
+                if help_key:
+                    from PySide6.QtWidgets import QWhatsThis
+                    if plain_modifiers(event) == Qt.KeyboardModifier.ShiftModifier:
+                        QWhatsThis.enterWhatsThisMode()
+                    else:
+                        # Use the key's actual receiver, including during a
+                        # newly raised window's asynchronous focus transfer.
+                        show_help(watched if isinstance(watched, QWidget) else app.qt.focusWidget())
+                    event.accept()
+                    return True
+                if event.type() == QEvent.Type.Show and watched is owner:
+                    install_help(owner)
+                else:
+                    ensure_help(watched)
         if event.type() == QEvent.Type.Show and editor_dialog(app, watched):
             configure_dialog_keyboard(watched)
             return False
@@ -122,7 +153,8 @@ class ValueRow(QWidget):
         self.input = QLineEdit()
         self.input.setObjectName(key)
         self.input.setAccessibleName(label)
-        self.input.setAccessibleDescription('Enter applies this field. Escape discards this field draft. Tab moves without applying.')
+        self.input.setAccessibleDescription('Read-only inspection value.' if readonly else
+                                            'Enter applies this field. Escape discards this field draft. Tab moves without applying.')
         self.label.setBuddy(self.input)
         self.input.setText(value_text(kind, self.base))
         self.keyboard = ValueInputKeys(self.input, self.commit, lambda: self.discard() if self.pending else None)
@@ -175,6 +207,7 @@ class ValueRow(QWidget):
 
     def set_metadata(self, info):
         self.field_info = info
+        self.update_help()
         if info is None:
             self.hint.hide()
             self.reset_button.hide()
@@ -196,6 +229,26 @@ class ValueRow(QWidget):
         self.update_reset()
         self.refresh_reference()
         self.validate_draft()
+
+    def update_help(self):
+        info = self.field_info
+        world = self.desktop.session.world
+        metadata = None if info is None else (info.type, info.min, info.max, info.tooltip, preview(info.default))
+        storage = tuple((name, str(layer.dtype), layer.shape) for name, layer in world.layers.items()
+                        if self.key.startswith('layer.' + name + '.'))
+        choices = () if self.kind == 'entity' else tuple(self.choices[:8])
+        signature = (self.kind, self.readonly, metadata, preview(choices), len(self.choices), storage)
+        if signature == getattr(self, '_help_signature', None):
+            return
+        self._help_signature = signature
+        text = field_help(self.key, self.kind, info=info, choices=self.choices,
+                          readonly=self.readonly, world=world)
+        for widget in (self, self.label, self.input):
+            set_help(widget, text)
+        set_help(self.discard_button, 'Discard the unapplied draft for this field and reload its current value. This does not undo an already applied edit.')
+        set_help(self.reset_button, 'Restore this component instance field to its registered default. Apply or discard pending text first. Undo restores the previous value.')
+        set_help(self.reference_button, 'Choose a live entity by name and complete generational ID. Confirming applies the reference; 0 means no target.')
+        set_help(self.clear_reference_button, 'Set the reference to 0. Clearing Parent removes the Parent component. Undo restores the previous reference.')
 
     def reference_value(self):
         if not self.pending:
@@ -314,7 +367,9 @@ class ValueRow(QWidget):
                 return
         conflict = self.stale
         self.apply.setText("Conflict" if conflict else "Apply")
-        self.apply.setToolTip("Target or base value changed. Discard this draft and reload current data." if conflict else "Commit this value")
+        reason = ("Target or base value changed. Discard this draft and reload current data." if conflict else
+                  'Stop / Restore to Edit before applying values.' if self.desktop.session.mode != 'edit' else '')
+        set_help(self.apply, 'Apply this field draft after validation as an undoable scene edit. Enter does the same. Save the scene/project separately to write it to disk.', reason=reason)
         self.apply.setEnabled(not self.readonly and not conflict and self.desktop.session.mode == "edit")
         self.input.setReadOnly(self.readonly or self.desktop.session.mode != "edit")
         self.discard_button.setVisible(self.pending)
@@ -353,7 +408,6 @@ class ValueRow(QWidget):
         rendered = value_text(kind, self.base)
         if self.input.text() != rendered:
             self.input.setText(rendered)
-        self.input.setToolTip("Choices: " + str(choices) if choices else "")
         self.refresh()
 
     def prepared_value(self):
@@ -542,6 +596,8 @@ class ViewportWidget(QWidget):
 
     def paint_preview(self):
         session = self.desktop.session
+        if session.mode == 'edit' and self.desktop.current_tool in ('paint', 'rectangle', 'line', 'region'):
+            self.desktop.require_valid_brush()
         if self._gesture == 'shape' and session.mode == 'edit':
             from .painting_tools import rectangle_preview, line_preview
             preview = line_preview if self._shape_tool == 'line' else rectangle_preview
@@ -635,6 +691,11 @@ class ViewportWidget(QWidget):
                 message = str(error)
             if self._sample_feedback:
                 message = self._sample_feedback
+            if self.desktop.session.mode == 'edit' and self.desktop.current_tool in ('paint', 'rectangle', 'line', 'region'):
+                try:
+                    self.desktop.require_valid_brush()
+                except ValidationError as error:
+                    message = str(error)
             if message or controls.message.text() == self._preview_message:
                 controls.message.setText(message)
                 controls.message.setToolTip(message)
@@ -672,6 +733,7 @@ class ViewportWidget(QWidget):
     def fill_region(self):
         session = self.desktop.session
         session._require_edit('fill a selected region')
+        self.desktop.require_valid_brush()
         if not self.region_bounds or self._region_layer != session.active_layer:
             raise ValidationError('Drag to select a region on the active layer before filling.')
         return session.fill_region(*self.region_bounds)
@@ -696,6 +758,11 @@ class ViewportWidget(QWidget):
         point = event.position()
         self._hover = point
         self._previous = point
+        if (event.button() == Qt.MouseButton.LeftButton and not self._space
+                and self.desktop.current_tool in ('paint', 'rectangle', 'line', 'region')
+                and not self.desktop.call(self.desktop.require_valid_brush)):
+            event.accept()
+            return
         if event.button() == Qt.MouseButton.MiddleButton or (self._space and event.button() == Qt.MouseButton.LeftButton):
             self._gesture = "pan"
         elif event.button() == Qt.MouseButton.LeftButton and self.desktop.current_tool == 'eyedropper':
@@ -977,6 +1044,15 @@ class NativeWindow(QMainWindow):
         edit.addAction(desktop.get_action('generate_terrain', parent=self))
         edit.addSeparator()
         edit.addAction(desktop.get_action('preferences', parent=self))
+        self.help_menu = add_help_menu(self)
+
+    def showEvent(self, event):
+        # Role-specific menus are constructed after the shared Help menu.
+        action = self.help_menu.menuAction()
+        if self.menuBar().actions()[-1] is not action:
+            self.menuBar().removeAction(action)
+            self.menuBar().addAction(action)
+        super().showEvent(event)
 
     def configure_workspace(self, panels):
         """Resize/hide existing controls without replacing their draft bindings."""
@@ -995,6 +1071,8 @@ class NativeWindow(QMainWindow):
             action = view.addAction(name)
             action.setCheckable(True)
             action.setChecked(True)
+            action.setToolTip('Show or hide the ' + name + ' panel in this window. Hiding retains drafts; at least one panel must stay visible.')
+            action.setWhatsThis(action.toolTip())
             action.toggled.connect(lambda visible, key=name: self.set_panel_visible(key, visible))
             self.workspace_actions[name] = action
         layout.insertWidget(first, self.workspace_splitter, 1)
@@ -1690,6 +1768,7 @@ class SchemaDraftDialog(QDialog):
         layout.addLayout(form)
         self.fields = QTableWidget(0, 7)
         self.fields.setHorizontalHeaderLabels(["Name", "Type", "Default (JSON)", "Min", "Max", "Tooltip", "Choices (JSON)"])
+        set_table_help(self.fields, SCHEMA_COLUMNS)
         layout.addWidget(self.fields, 1)
         self.migration_preview = QPlainTextEdit()
         self.migration_preview.setObjectName('schema_migration_preview')
@@ -1814,10 +1893,13 @@ class SchemaDraftDialog(QDialog):
         values = [field.name, field.type, json.dumps(field.default), "" if field.min is None else str(field.min),
                   "" if field.max is None else str(field.max), field.tooltip, json.dumps(field.choices)]
         for col, value in enumerate(values):
-            self.fields.setItem(row, col, QTableWidgetItem(value))
+            item = QTableWidgetItem(value)
+            set_item_help(item, SCHEMA_COLUMNS[col])
+            self.fields.setItem(row, col, item)
         types = QComboBox()
         types.addItems(FIELD_TYPES)
         types.setCurrentText(field.type)
+        set_help(types, SCHEMA_COLUMNS[1] + '\nAvailable types: ' + ', '.join(FIELD_TYPES))
         self.fields.setCellWidget(row, 1, types)
 
     def remove_field(self):
@@ -2188,8 +2270,8 @@ class SystemsWindow(NativeWindow):
         row.stage_choices.setCurrentIndex(row.stage_choices.findText(row.input.text()))
         row.stage_choices.blockSignals(False)
         row.stage_choices.setEnabled(session.mode == 'edit' and not row.stale)
-        self.form.rows[f'system.{name}.every'].input.setToolTip(
-            'Apply a positive whole number. Source intervals <=1 keep legacy every-tick behavior until edited.')
+        row.update_help()
+        set_help(row.stage_choices, 'Choose an existing scheduler stage. This fills the adjacent field draft; Apply or Enter in that field commits it. It does not create a stage or run a system.\nAvailable stages: ' + ', '.join(world.scheduler.stages))
 
 
 class WorldWindow(NativeWindow):
@@ -2243,7 +2325,6 @@ class WorldWindow(NativeWindow):
         self.brush_shape = QComboBox()
         self.brush_shape.setAccessibleName('Brush shape')
         self.brush_shape.addItems(["circle", "square"])
-        self._brush_base = {}
         for text, widget in (("Value (JSON)", self.brush_value), ("Radius", self.brush_radius)):
             label = QLabel(text)
             label.setBuddy(widget)
@@ -2252,10 +2333,14 @@ class WorldWindow(NativeWindow):
             brush_bar.addWidget(widget)
         brush_bar.addWidget(self.brush_mode)
         brush_bar.addWidget(self.brush_shape)
-        self.apply_brush = QPushButton("Use brush")
+        self.apply_brush = QPushButton("Paint in Simulation")
         self.apply_brush.clicked.connect(self.set_brush)
         brush_bar.addWidget(self.apply_brush)
         painting_layout.addLayout(brush_bar)
+        self.brush_feedback = QLabel('Brush settings update automatically. Paint in Simulation selects the Paint tool.')
+        self.brush_feedback.setWordWrap(True)
+        self.brush_feedback.setTextFormat(Qt.TextFormat.PlainText)
+        painting_layout.addWidget(self.brush_feedback)
         definitions = QHBoxLayout()
         self.definition_buttons = []
         for kind in ("layer", "terrain"):
@@ -2270,6 +2355,11 @@ class WorldWindow(NativeWindow):
         painting_layout.addWidget(self.generate_terrain)
         self.setCentralWidget(body)
         self.configure_workspace([('World properties', self.tabs), ('Painting', painting)])
+        from .gui_brush import LiveBrushControls
+        self.brush_editor = LiveBrushControls(desktop, value=self.brush_value, radius=self.brush_radius,
+                                             shape=self.brush_shape, mode=self.brush_mode,
+                                             feedback=lambda error: self.brush_feedback.setText(error or
+                                                 'Brush settings update automatically. Paint in Simulation selects the Paint tool.'))
         self.refresh()
 
     def refresh(self):
@@ -2323,7 +2413,7 @@ class WorldWindow(NativeWindow):
         self.layers.blockSignals(True)
         self.layers.clear()
         self.layers.addItems(session.world.layers.keys())
-        self.layers.setCurrentText(session.active_layer or "")
+        self.layers.setCurrentIndex(self.layers.findText(session.active_layer or ""))
         self.layers.blockSignals(False)
         self.terrains.clear()
         self.terrains.addItems([row.name for row in panel.terrains])
@@ -2331,21 +2421,15 @@ class WorldWindow(NativeWindow):
         overlay = session.viewport.settings.overlays.get(self.layers.currentText())
         self.overlay.setChecked(bool(overlay and overlay.visible))
         self.apply_brush.setEnabled(session.mode == "edit")
+        for control in self.brush_editor.controls.values():
+            control.setEnabled(session.mode == 'edit')
         self.generate_terrain.setEnabled(session.mode == 'edit')
         for button in self.definition_buttons:
             button.setEnabled(session.mode == "edit")
         self.refresh_brush()
 
     def refresh_brush(self, force=()):
-        brush = self.desktop.session.brush
-        fields = {"value": (self.brush_value, value_text("json", brush.value)),
-                  "radius": (self.brush_radius, str(brush.radius)),
-                  "mode": (self.brush_mode, brush.mode), "shape": (self.brush_shape, brush.shape)}
-        for name, (widget, text) in fields.items():
-            current = widget.text() if isinstance(widget, QLineEdit) else widget.currentText()
-            if name in force or name not in self._brush_base or current == self._brush_base[name]:
-                widget.setText(text) if isinstance(widget, QLineEdit) else widget.setCurrentText(text)
-                self._brush_base[name] = text
+        self.brush_editor.refresh(force=force)
 
     def choose_terrain(self):
         self.desktop.call(self.desktop.session.set_active_terrain, self.terrains.currentText())
@@ -2367,10 +2451,9 @@ class WorldWindow(NativeWindow):
         def apply():
             session = self.desktop.session
             session._require_edit("configure paint")
-            brush = Brush(self.brush_shape.currentText(), parse_value("float", self.brush_radius.text()),
-                          self.brush_mode.currentText(), parse_value("json", self.brush_value.text()))
-            session.pointer_up()
-            session.brush = brush
+            self.desktop.require_valid_brush()
+            self.desktop.viewport.finish_gesture()
+            self.desktop.viewport.native_tool = None
             session.set_tool("paint")
         self.desktop.call(apply)
 
@@ -2554,6 +2637,9 @@ class DesktopApp:
             action.setIconText(spec.label)
             action.setObjectName(identity)
             action.setToolTip(spec.help + (' (' + spec.shortcut + ')' if spec.shortcut else ''))
+            # QAction help also serves native menu items in Shift+F1 mode.
+            from html import escape
+            action.setWhatsThis('<p>' + escape(action.toolTip()) + '</p>')
             action.triggered.connect(lambda checked=False, key=identity: self.invoke_action(key))
             self.qt_actions[identity] = action
         return self.qt_actions[identity]
@@ -2563,6 +2649,14 @@ class DesktopApp:
         native = self.viewport.native_tool
         expected = 'select' if native == 'box' else 'paint'
         return native if native and self.session.tool == expected else self.session.tool
+
+    def require_valid_brush(self):
+        tools = getattr(self, 'context_tools', None)
+        world = self.windows.get('World')
+        for panel in (tools, world):
+            if panel is not None:
+                panel.brush_editor.require_valid()
+        return True
 
     def invoke_action(self, identity):
         spec = next(s for s in self.action_catalog if s.id == identity)
@@ -2697,7 +2791,6 @@ class DesktopApp:
             action.setEnabled(available[key])
         self.viewport.update()
         self.context_tools.refresh()
-        self.viewport.update_preview()
         for role, window in self.windows.items():
             window.setWindowTitle(f"Simworld — {role} — {self.session.title} — {mode['label']}")
             window.mode_banner.setText(mode['label'].upper() + (' · Authoring enabled' if mode['editable'] else ' · Authoring disabled'))
@@ -2708,6 +2801,7 @@ class DesktopApp:
                 action.setEnabled(available[key])
             if role != "Simulation":
                 window.refresh()
+        self.viewport.update_preview()
         for dialog in self.schema_drafts:
             for widget in (dialog.name, dialog.category, dialog.doc, dialog.fields):
                 widget.setEnabled(self.session.mode == "edit")
@@ -3554,12 +3648,21 @@ class DesktopApp:
         for window in windows:
             window.deleteLater()
 
-    def run(self):
-        self.restore_window(self.main)
-        self.main.show()
-        for role in ROLES[1:]:
-            if self.settings.value(role + "/visible", False, type=bool):
-                self.open_window(role)
+    def run(self, *, restore_layout=True):
+        if restore_layout:
+            self.restore_window(self.main)
+            self.main.show()
+            for role in ROLES[1:]:
+                if self.settings.value(role + "/visible", False, type=bool):
+                    self.open_window(role)
+        else:
+            # Bypass saved placement for this launch; preserve preferences and
+            # recovery captures. Ordinary shutdown records the new main size.
+            self.main.resize(1000, 760)
+            self.ensure_reachable(self.main)
+            self.main.showNormal()
+            self.main.raise_()
+            self.main.activateWindow()
         self._last_time = monotonic()
         self.timer.start()
         QTimer.singleShot(0, self.startup)

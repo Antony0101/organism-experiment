@@ -10,6 +10,8 @@ from .desktop_model import parse_value, value_text
 from .entity_creation import (creator_components, creation_fields, creation_spec,
                               create_from_spec)
 from .fields import widget_kind
+from .gui_help import set_item_help, set_table_help
+from .help_content import COMPONENT_FIELDS, format_help
 from .errors import ValidationError
 from .gui_keyboard import mark_default_button
 
@@ -74,6 +76,12 @@ class EntityCreatorDialog(QDialog):
         layout.addWidget(help_text)
         self.fields = QTableWidget(0, 4)
         self.fields.setHorizontalHeaderLabels(['Override', 'Component field', 'Type', 'Value'])
+        set_table_help(self.fields, (
+            'Check Override to supply an optional initial value. Required fields must be supplied; unchecked optional fields use their defaults/factories on Create.',
+            'Registered component and field that will be attached to the new entity.',
+            'Declared field type. Hover its value cell for accepted syntax, limits and choices.',
+            'Initial value used only when Override is checked or the field is required. Hover individual cells for type-specific examples. Create entity validates the complete draft.',
+        ))
         for index in range(3):
             self.fields.horizontalHeader().setSectionResizeMode(index, QHeaderView.ResizeMode.ResizeToContents)
         self.fields.horizontalHeader().setSectionResizeMode(3, QHeaderView.ResizeMode.Stretch)
@@ -170,12 +178,11 @@ class EntityCreatorDialog(QDialog):
                 value.setFlags(Qt.ItemFlag.ItemIsEnabled | Qt.ItemFlag.ItemIsSelectable |
                                (Qt.ItemFlag.ItemIsEditable if override.checkState() == Qt.CheckState.Checked
                                 else Qt.ItemFlag.NoItemFlags))
-                tooltip = info.tooltip
-                if info.min is not None or info.max is not None:
-                    tooltip += f' Bounds: {info.min} to {info.max}.'
-                if info.meta.get('choices') is not None:
-                    tooltip += f' Choices: {info.meta["choices"]}.'
-                value.setToolTip(tooltip)
+                purpose = COMPONENT_FIELDS.get((component, info.name), 'Initial field value for this new component instance.')
+                set_item_help(value, purpose + '\n' + format_help(kind, info, info.meta.get('choices', ()), required=description.required) +
+                              '\nCheck Override to edit this initial value. Create entity validates and creates the entity; these cells do not change an existing entity.')
+                set_item_help(override, 'Required fields must be supplied. For optional fields, check Override to use your entered value; unchecked uses the registered default/factory only when Create is confirmed.')
+                set_item_help(type_item, format_help(kind, info, info.meta.get('choices', ()), required=description.required))
                 for column, item in enumerate((override, label, type_item, value)):
                     self.fields.setItem(row, column, item)
                 self.field_rows[key] = row

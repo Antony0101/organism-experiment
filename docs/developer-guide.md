@@ -236,6 +236,8 @@ spawning an entity affects one world.
 | [simworld/editor/hierarchy_model.py](../simworld/editor/hierarchy_model.py) | Complete immutable hierarchy/filter/context/collapse model with full generational IDs |
 | [simworld/editor/hierarchy_window.py](../simworld/editor/hierarchy_window.py) | Pure bounded row ranges over that complete model |
 | [simworld/editor/gui_keyboard.py](../simworld/editor/gui_keyboard.py) | Optional Qt field Enter/Escape, explicit dialog defaults and focus paths |
+| [simworld/editor/help_content.py](../simworld/editor/help_content.py) | Headless explanations of editor fields, formats, units, defaults, choices and button effects |
+| [simworld/editor/gui_help.py](../simworld/editor/gui_help.py) | Qt tooltips, escaped F1/Shift+F1 help, table-cell help and accessible descriptions |
 | [simworld/editor/gui_appearance.py](../simworld/editor/gui_appearance.py) | Optional Qt theme/font preferences, staged dialog and shared application ownership |
 | [simworld/editor/gui_layout.py](../simworld/editor/gui_layout.py) | Retained scrollable content and focused-input visibility after layout |
 | [simworld/editor/system_templates.py](../simworld/editor/system_templates.py) | Reviewed, no-overwrite project plugin creation and publication receipts |
@@ -244,6 +246,7 @@ spawning an entity affects one world.
 | [simworld/editor/editor_actions.py](../simworld/editor/editor_actions.py) | Headless command catalog, availability reasons and action search |
 | [simworld/editor/gui_action_search.py](../simworld/editor/gui_action_search.py) | Native searchable action dialog using the shared catalog |
 | [simworld/editor/gui_tools.py](../simworld/editor/gui_tools.py) | Contextual tool controls and stable preview feedback |
+| [simworld/editor/gui_brush.py](../simworld/editor/gui_brush.py) | Shared live brush preferences, synchronization and validation |
 | [simworld/editor/painting_tools.py](../simworld/editor/painting_tools.py) | Detached brush/rectangle/line previews and scalar/vector cell sampling |
 | [simworld/editor/commands_authoring.py](../simworld/editor/commands_authoring.py) | Atomic group moves, prefab batches and generated terrain Apply |
 | [simworld/editor/placement_tools.py](../simworld/editor/placement_tools.py) | Pure placement/snapping calculations and metadata-only prefab ghosts |
@@ -4561,6 +4564,42 @@ shared ownership; the [progress log](../plans/editor-v2/progress.md) records the
 current implementation and native acceptance work. The original 194-step gate
 does not certify this newer frontend.
 
+### Contextual field and action help
+
+The five native windows and their dialogs expose hover tooltips, **F1** on the
+focused control and Qt **Shift+F1** point-and-click help. Each window has a Help
+menu with help mode and a format reference. The
+[desktop guide](desktop-guide.md#input-help-and-formats) explains the user flow.
+
+`help_content.py` holds presentation-only text and pure descriptions. Ordinary
+instance rows combine the existing `FieldWidget` type, bounds, reflected default,
+choices and tooltip with the field’s purpose. World rows describe the actual
+setting/resource or layer/terrain property; layer help reads existing dtype and
+per-cell shape metadata. Brain/action parameters use their existing typed
+schemas. Required parameters do not advertise `null` as a usable default.
+Factories, policies and handlers are never invoked to generate help.
+
+`gui_help.set_help()` attaches tooltip, escaped rich-text WhatsThis content,
+status text and an accessible description. Availability reasons remain alongside
+the purpose when a control becomes disabled or stale. `set_item_help()` and
+`set_table_help()` describe table values and column headers; F1 also resolves
+the current table cell and its editing delegate. For a new control, supply
+specific help with these helpers or add its real owner/attribute to
+`CONTROL_HELP`; generic text-format hints are a fallback.
+
+The existing application event filter decorates editor-owned widgets on Show,
+refreshes explanations on tooltip/help requests, and routes F1 before the modal
+shortcut barrier, allowing help inside dialogs.
+It uses the key event’s receiver during window focus transfers. Help does not
+publish a model event, rebuild forms, change focus, Apply text or alter scene
+history. It does not give native file pickers new application-specific behavior.
+The retained Dear PyGui frontend keeps its existing help system.
+
+The [context-help verification record](../plans/editor-v2/context-help-verification.json)
+records the focused regression suite and the private X11 checks for actual
+hover, F1, Escape and Shift+F1/Apply behavior. This follow-up does not replace
+the historical release/platform acceptance records.
+
 ### Installation and launch
 
 From the checkout root, install the optional `desktop` extra:
@@ -5377,8 +5416,14 @@ Edit-only availability checks.
 | L | Paint line | Layer/value/mode/radius/shape; drag an interpolated union of brush footprints |
 | G | Select fill region | Drag a persistent cell rectangle; Fill selected region applies the current value/mode |
 
-**Apply brush** validates preferences before replacing the session's brush. It
-does not paint or dirty the world. Values accept numbers or JSON numeric vectors;
+`LiveBrushControls` (`gui_brush.py`) validates and updates brush preferences as
+their inputs change in Simulation or World. There is no Apply brush step, and
+changing preferences preserves the selected painting tool. Updates do not paint,
+dirty the world, consume RNG or add history entries. Invalid or incomplete input
+stays visible with a red outline; viewport painting, previews and region fills
+are blocked until it is corrected. Signals are blocked during synchronization,
+and valid text/caret positions survive refresh. The World window's **Paint in
+Simulation** button only selects Paint. Values accept numbers or JSON numeric vectors;
 terrain names also follow existing command resolution. Erase uses the layer's
 default. Scalar/vector broadcasting, bounds, integer rounding/clipping and float
 overflow rejection follow the same command rules as other layer edits.

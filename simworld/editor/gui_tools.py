@@ -1,11 +1,8 @@
 """Contextual viewport controls; tool preferences are separate from authored data."""
-from copy import deepcopy
 from PySide6.QtCore import Qt, QSize, QEvent
 from PySide6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QLabel, QComboBox,
                               QLineEdit, QDoubleSpinBox, QSpinBox, QPushButton, QSizePolicy, QCheckBox)
-from .commands_world import Brush, PaintLayer
-from .desktop_model import parse_value, value_text
-from .errors import ValidationError
+from .gui_brush import LiveBrushControls
 
 TOOL_LABELS = {'select': 'Select', 'paint': 'Paint', 'spawn': 'Place prefab', 'eyedropper': 'Sample cell',
                'rectangle': 'Paint rectangle', 'line': 'Paint line', 'region': 'Select fill region',
@@ -45,7 +42,6 @@ class ContextTools(QWidget):
         super().__init__()
         self.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
         self.desktop = desktop
-        self._base = {}
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         top = QHBoxLayout()
@@ -101,7 +97,7 @@ class ContextTools(QWidget):
         self.layers.setMinimumWidth(90)
         self.value = QLineEdit()
         self.value.setMaximumWidth(140)
-        self.value.setToolTip('A number or JSON numeric vector, such as 1 or [1, 0]. Apply brush commits these tool preferences.')
+        self.value.setToolTip('A number or JSON numeric vector, such as 1 or [1, 0]. Valid brush settings update automatically.')
         self.radius = QDoubleSpinBox()
         self.radius.setRange(0, 512)
         self.radius.setDecimals(4)
@@ -115,8 +111,6 @@ class ContextTools(QWidget):
             self.field_labels[title] = QLabel(title)
             paint.addWidget(self.field_labels[title])
             paint.addWidget(control)
-        self.apply_button = QPushButton('Apply brush')
-        paint.addWidget(self.apply_button)
         paint.addStretch(1)
         layout.addWidget(self.paint_controls)
         self.region_controls = QWidget()
@@ -148,7 +142,8 @@ class ContextTools(QWidget):
         self.layers.activated.connect(self.choose_layer)
         self.sample_layers.activated.connect(self.choose_sample_layer)
         self.prefabs.activated.connect(self.choose_prefab)
-        self.apply_button.clicked.connect(self.apply_brush)
+        self.brush_editor = LiveBrushControls(desktop, value=self.value, radius=self.radius,
+                                             shape=self.shape, mode=self.mode, feedback=self.brush_feedback)
         self.refresh()
 
     def choose_tool(self, *args):
@@ -168,8 +163,11 @@ class ContextTools(QWidget):
         self.desktop.refresh()
 
     def choose_layer(self, *args):
+        tool = self.desktop.current_tool
         self.desktop.viewport.finish_gesture()
         self.desktop.call(self.desktop.session.set_active_layer, self.layers.currentText())
+        if tool in ('rectangle', 'line', 'region'):
+            self.desktop.invoke_action('tool.' + tool)
 
     def choose_sample_layer(self, *args):
         self.layers.setCurrentText(self.sample_layers.currentText())
@@ -179,27 +177,12 @@ class ContextTools(QWidget):
         self.desktop.viewport.finish_gesture()
         self.desktop.call(self.desktop.session.set_active_prefab, self.prefabs.currentText())
 
-    def apply_brush(self):
-        def apply():
-            session = self.desktop.session
-            session._require_edit('configure painting')
-            brush = Brush(self.shape.currentText(), self.radius.value(), self.mode.currentText(),
-                          parse_value('json', self.value.text()))
-            if session.active_layer not in session.world.layers:
-                raise ValidationError('Choose an existing layer before configuring painting.')
-            # Prepare a one-cell value check using the command's normal dtype /
-            # vector / terrain rules. Preparation retains diffs but writes none.
-            probe = PaintLayer(session.active_layer, .5, .5, brush)
-            probe._prepare(session.world, [(0, 0)], brush.value, brush.mode)
-            self.desktop.viewport.finish_gesture()
-            session.brush = brush
-            session.set_tool('paint')
-        self.desktop.call(apply)
-        if self.desktop.last_error:
-            self.message.setText(self.desktop.last_error)
-        else:
-            self.refresh(force=True)
-            self.message.setText('Brush ready. Drag in the viewport to paint; one stroke is one Undo.')
+    def brush_feedback(self, error):
+        painting = self.desktop.current_tool in ('paint', 'rectangle', 'line', 'region')
+        if error and painting:
+            self.message.setText(error)
+        elif self.message.text().startswith('Brush not ready:'):
+            self.message.setText('Brush settings update automatically. Drag to paint; one stroke is one Undo.' if painting else '')
 
     def refresh(self, *, force=False):
         session = self.desktop.session
@@ -240,19 +223,6 @@ class ContextTools(QWidget):
             control.addItems(sorted(items))
             control.setCurrentIndex(control.findText(selected or ''))
             control.blockSignals(False)
-        fields = {'value': (self.value, value_text('json', session.brush.value)),
-                  'radius': (self.radius, session.brush.radius),
-                  'shape': (self.shape, session.brush.shape), 'mode': (self.mode, session.brush.mode)}
-        for key, (control, value) in fields.items():
-            current = (control.text() if isinstance(control, QLineEdit) else control.value()
-                       if isinstance(control, QDoubleSpinBox) else control.currentText())
-            if force or key not in self._base or current == self._base[key]:
-                if isinstance(control, QLineEdit):
-                    control.setText(value)
-                elif isinstance(control, QDoubleSpinBox):
-                    control.setValue(value)
-                else:
-                    control.setCurrentText(value)
-                self._base[key] = deepcopy(value)
+        self.brush_editor.refresh(force=tuple(self.brush_editor.controls) if force else ())
         if session.tool == 'spawn' and not session.active_prefab:
             self.message.setText('Choose a prefab before placing an entity.')

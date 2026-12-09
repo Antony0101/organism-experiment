@@ -14,6 +14,8 @@ from .errors import ValidationError
 from .fields import widget_kind
 from .policy_schemas import policy_schema, validate_policy_params
 from .selection_tools import _equal
+from .gui_help import set_help
+from .help_content import parameter_help
 
 
 class BrainConfigDialog(QDialog):
@@ -134,9 +136,16 @@ class BrainConfigDialog(QDialog):
                 else:
                     control = QLineEdit()
                 control.setObjectName('brain_param_' + name)
-                control.setToolTip(parameter.info.tooltip + (f' Minimum: {parameter.info.min}.' if parameter.info.min is not None else ''))
                 self.controls[name] = control
                 self.form.addRow(name + (' *' if parameter.required else ''), control)
+            syntax = parameter_help('brain', self.kind.currentText(), parameter.info,
+                                    'choice' if isinstance(control, QComboBox) else self.parameter_kind(name, parameter),
+                                    parameter.choices, checkbox=isinstance(control, QCheckBox), required=parameter.required)
+            if parameter.required:
+                syntax += '\nRequired parameter: choose or enter a value before Apply.'
+            if parameter.nullable:
+                syntax += '\nThis parameter also permits null; use its Automatic option where provided.'
+            set_help(control, syntax + '\nThis edits a detached Brain draft. Apply Brain configuration commits it; browsing does not run a policy.')
             if isinstance(control, QComboBox):
                 index = control.findData(value)
                 if index < 0 and value is not None:

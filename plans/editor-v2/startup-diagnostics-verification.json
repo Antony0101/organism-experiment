@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "recorded_at_utc": "2026-12-08T16:25:03.593132+00:00",
+  "diagnosis": "The editor and Qt event loop are responsive. A fresh minimal Wayland window reproduced seven WSLg rdp_allocate_shared_memory Input/output errors. This points to Windows-side WSLg presentation failure; successful display after restarting WSL remains to be confirmed by the user.",
+  "changes": [
+    "Opt-in --debug Bash bootstrap reports progress before loading simworld, interpreter/check-out paths and display variables.",
+    "A 12-second watchdog prints a traceback for blocked startup without terminating it; a responsive event loop cancels the watchdog.",
+    "--reset-layout bypasses saved placement and auxiliary visibility for one launch without deleting scenes, projects, recovery captures or other preferences."
+  ],
+  "tests": {
+    "passed": 43,
+    "command": ".venv/bin/python -m pytest tests/test_desktop_startup.py tests/test_startup_layout_qt.py tests/test_desktop_welcome.py tests/test_desktop_shutdown.py tests/test_desktop_lifetime_stress.py tests/test_desktop_layouts.py tests/test_context_help_qt.py --override-ini=addopts= -q --tb=short",
+    "log": "out/startup-diagnostics/pytest.log"
+  },
+  "native_check": {
+    "result": "PASS",
+    "scope": "Qt startup/exposure only, using copied preferences and recovery data; Qt exposure does not certify Windows desktop visibility.",
+    "observed": "Simulation and recovery dialog exposed; GUI event loop responsive at 1.6 seconds.",
+    "log": "out/startup-diagnostics/wslg-launch.log",
+    "limit": "Temporary test process automatically stopped after four seconds. This is startup/exposure evidence; it does not establish why the user cannot see a window."
+  },
+  "source_sha256": {
+    "run_editor.sh": "4766cca5d66b0d60947fa790e2af054f374e56a541f5622d7e9fd5525c249a18",
+    "tools/desktop_startup_debug.py": "3ca87520a88f7f060f069b5e4cd720d6c6cc3e259581e65437a5bdc705393e02",
+    "simworld/editor/desktop.py": "719d85d415d8ed14896f360abc28a5c3cf0f26dd28692cfa473300d4a05b1d22",
+    "simworld/editor/gui_qt.py": "2e21776e7f019515655d7ccbc87897c2382c2736e8af8f0bbae4883326189925",
+    "tests/test_desktop_startup.py": "71ed3d1ef0e2eb898b5b7762df4c90bdb5f0043055fe11a9654e51cc0cf8ddbe",
+    "tests/test_startup_layout_qt.py": "c8eca4d56fd7f0301c3c0c0f00b3929dd473d166c8287910d9239eb869128b61"
+  },
+  "display_bridge_check": {
+    "result": "FRESH_SHARED_MEMORY_IO_FAILURE_REPRODUCED",
+    "minimal_window_visible_to_qt": true,
+    "minimal_window_exposed_to_qt": true,
+    "new_shared_memory_io_failures": 7,
+    "log": "out/startup-diagnostics/wslg-presentation-probe.log",
+    "upstream_similar_report": "https://github.com/microsoft/wslg/issues/1456",
+    "remediation": "Save all work, run wsl --shutdown from Windows PowerShell, reopen WSL, and retry. No WSL shutdown or system change was performed by the agent.",
+    "user_confirmation": "PENDING"
+  },
+  "display_diagnostic_tests": {
+    "passed": 9,
+    "command": ".venv/bin/python -m pytest tests/test_desktop_startup.py tests/test_startup_layout_qt.py --override-ini=addopts= -q --tb=short",
+    "log": "out/startup-diagnostics/display-bridge-pytest.log",
+    "counts_overlap_previous_suite": true
+  }
+}

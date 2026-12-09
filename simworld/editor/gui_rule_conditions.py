@@ -9,6 +9,8 @@ from PySide6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QLabel, QListW
 
 from ..brains import DEFAULT_ALIASES
 from ..registry import COMPONENTS
+from .gui_help import set_help, set_table_help
+from .help_content import RULE_OPERAND_HELP, RULE_OPERATOR_HELP
 from .rule_conditions import (ConditionClause, condition_rows, validate_condition_rows,
                               condition_summary, rule_data, replace_rule_conditions)
 
@@ -34,6 +36,7 @@ class RuleConditionsDialog(QDialog):
         layout.addWidget(self.rules)
         self.conditions = QTableWidget(0, 3)
         self.conditions.setHorizontalHeaderLabels(['Left operand', 'Operator', 'Right operand'])
+        set_table_help(self.conditions, (RULE_OPERAND_HELP, RULE_OPERATOR_HELP, RULE_OPERAND_HELP))
         self.conditions.horizontalHeader().setStretchLastSection(True)
         layout.addWidget(self.conditions, 1)
         tools = QHBoxLayout()
@@ -110,12 +113,15 @@ class RuleConditionsDialog(QDialog):
                 control.addItems(choices)
                 text = str(value)
                 control.setCurrentText(text)
+                set_help(control, RULE_OPERAND_HELP)
+                set_help(control.lineEdit(), RULE_OPERAND_HELP)
                 control.original_operand = (text, deepcopy(value))
                 control.currentTextChanged.connect(self.update_summary)
                 self.conditions.setCellWidget(row, column, control)
             operator = QComboBox()
             operator.addItems(['<', '<=', '>', '>=', '==', '!='])
             operator.setCurrentText(clause.op)
+            set_help(operator, RULE_OPERATOR_HELP)
             operator.currentTextChanged.connect(self.update_summary)
             self.conditions.setCellWidget(row, 1, operator)
         self._loading = False

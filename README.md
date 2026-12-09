@@ -606,6 +606,11 @@ No environment activation is needed. Relative target paths use the repository
 root, even when the script is invoked from elsewhere. An explicit
 `QT_QPA_PLATFORM` setting is preserved.
 
+If no window appears, run `./run_editor.sh --debug --reset-layout` and wait
+12 seconds for startup diagnostics. This reports the selected display and
+startup stage while bypassing saved window positions. See
+[startup troubleshooting](docs/desktop-guide.md#linux-display-startup).
+
 In the Simulation window, **File → New project…** creates a project with a saved
 starting world. **File → Save project as…** saves your current standalone world
 as a project, or creates a copy of the open project. **Save project** updates the
@@ -613,6 +618,11 @@ active scene, shared schemas, prefab files and metadata; **Project settings…**
 changes its name and startup scene. Scene Save, Save As, Save All and their
 shortcuts remain available. See [project saving](docs/desktop-guide.md#create-save-and-update-projects)
 for folder selection, copying and Python source boundaries.
+
+Hover over desktop fields and buttons for their purpose, expected values and
+examples. Press **F1** on a focused control for its explanation, or **Shift+F1**
+then click a control. Every window also has a **Help** menu. See
+[input help and formats](docs/desktop-guide.md#input-help-and-formats).
 
 The installed console command launches the same frontend:
 
@@ -1036,6 +1046,7 @@ in tests/conftest.py with the blueprint's terrain definitions.
 
 | Document | Use it for |
 | --- | --- |
+| [Task list](tasks/README.md) | Record new work, request implementation by task ID, and review completion checks |
 | [Developer reference PDF](docs/simworld-developer-reference.pdf) | Dated printable engine/editor snapshot and public interface catalog; current desktop changes are in the developer guide; [sources and rebuild instructions](docs/reference/README.md) |
 | [Desktop user guide](docs/desktop-guide.md) | Independent windows, instance/type editing, shared Undo, source Save/Reload, Preview/Restore, drafts and recovery |
 | [Developer guide](docs/developer-guide.md) | Architecture, runnable examples, API behavior, internal data flow and implementation limits |
@@ -1062,6 +1073,7 @@ examples/         Ecosystem/toxin/config demos, editor demo project, JSON recipe
 benchmarks/       Repeatable demo, walkers and fields timing CLI
 docs/             Developer guide, contracts and milestone artifacts
 plans/            Sequential implementation steps and progress evidence
+tasks/            New task requests, statuses and per-task verification records
 BLUEPRINT.md      Specification for the intended complete project
 pyproject.toml    Package metadata, dependencies, extras and pytest configuration
 ```
@@ -1074,6 +1086,10 @@ Linux real-window and physical-input checks. Cross-platform GUI support remains
 unverified; the capture result lists the remaining physical-input gaps.
 
 ## Development workflow
+
+New work can be tracked in [tasks/README.md](tasks/README.md). Ask to add a task
+to record it, then ask to implement its ID when ready. Each task is verified
+before it is marked Done; completed task files remain available for reference.
 
 All 194 numbered implementation steps are complete. See the [final verification report](out/final_verification.md) for commands, results, measured performance and known limitations.
 

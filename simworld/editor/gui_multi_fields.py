@@ -8,6 +8,8 @@ from ..registry import COMPONENTS
 from .desktop_model import value_text, parse_value
 from .errors import ValidationError
 from .selection_tools import _equal
+from .gui_help import set_help
+from .help_content import COMPONENT_FIELDS, format_help
 
 
 class MultiFieldDialog(QDialog):
@@ -33,6 +35,9 @@ class MultiFieldDialog(QDialog):
         self.input = QLineEdit('' if field.mixed else value_text(field.kind, field.value))
         self.input.setObjectName('multi_field_value')
         self.input.setPlaceholderText('Mixed values — enter the value for every selected entity')
+        purpose = COMPONENT_FIELDS.get((field.component, field.name), 'Common component field on every captured selected entity.')
+        set_help(self.input, purpose + '\n' + format_help(field.kind, field.info, field.info.meta.get('choices', ())) +
+                 '\nApply to all or Enter validates every captured target and commits one atomic undoable edit. Cancel leaves the selected values unchanged. Save the scene/project separately.')
         layout.addWidget(self.input)
         self.error = QLabel()
         self.error.setWordWrap(True)

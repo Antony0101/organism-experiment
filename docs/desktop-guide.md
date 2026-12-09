@@ -81,6 +81,42 @@ also documents the runtime socket links; the
 [Qt Linux requirements](https://doc.qt.io/qt-6/linux-requirements.html) list the
 X11 dependencies.
 
+If launch produces no window and no error, use the diagnostic launcher:
+
+```bash
+./run_editor.sh --debug --reset-layout
+```
+
+`--debug` prints the Python/check-out locations, selected display variables,
+startup stages and visible-window exposure after the event loop starts. If
+startup blocks, it prints a Python traceback after 12 seconds without killing
+the process. An `offscreen` or `minimal` backend creates no desktop window;
+the diagnostic output calls this out. The terminal remains occupied during a
+normal GUI run. Copy the diagnostic output when reporting a missing window.
+
+`--reset-layout` starts a normal Simulation window without restoring old window
+positions or reopening auxiliary windows for that launch. It preserves scenes,
+project files, recovery captures and other preferences. Ordinary shutdown saves
+the new main-window geometry. The same option is available with
+`python -m simworld.editor.desktop --reset-layout`.
+
+If debug output says the event loop is responsive and windows are exposed but
+Windows still shows nothing, inspect the WSLg display bridge. During the
+reported failure, a minimal Qt window also produced fresh
+`rdp_allocate_shared_memory` errors ending in `Input/output error` in
+`/mnt/wslg/weston.log`. Debug mode now reports these new failures explicitly;
+Qt exposure alone does not establish that Windows displayed the window.
+This pattern is also reported in the
+[WSLg issue tracker](https://github.com/microsoft/wslg/issues/1456).
+
+Save work in all WSL applications first, then run `wsl --shutdown` in **Windows
+PowerShell** and reopen WSL before launching again. This stops all WSL sessions,
+including WSL terminals and VS Code connections. If the failure recurs, follow
+[Microsoft’s WSL GUI update/restart instructions](https://learn.microsoft.com/en-us/windows/wsl/tutorials/gui-apps#existing-wsl-install)
+to update WSL and restart it. A successful Windows-side display after restarting
+must still be confirmed by the user; the application cannot certify it from Qt
+visibility flags.
+
 ## Choose the window for the job
 
 | Window | Use it to | What it owns |
@@ -103,6 +139,37 @@ Brain forms support the delivered built-in policies and rule tools. Unsupported
 custom policy structures remain advanced inspection/configuration cases; a form
 does not invent a compatible constructor for arbitrary Python classes.
 
+## Input help and formats
+
+Hover over an input, button or table column/cell to read its purpose and accepted
+values. **F1** explains the focused control. **Shift+F1**, or **Help → Explain a
+field or button**, enters help mode: click a control to see its explanation,
+including a disabled control. Escape leaves help mode or dismisses its popup.
+**Help → Input formats and help…** provides a quick reference in every window.
+
+Help covers Simulation tools, Entities, Components, Systems, World and their
+configuration dialogs. It explains limits, choices, registered defaults, units
+and whether an action changes a draft, commits a scene edit or writes a file.
+Reading help does not Apply a draft, run a policy or advance the simulation.
+
+| Value | Example and meaning |
+|---|---|
+| Number | `0.25` or `-2.5`; finite values only. Whole-number fields require integer text such as `3`. |
+| Boolean text input | `true` or `false`, without quotes. Checkbox forms use checked/unchecked. |
+| Text | Ordinary text without quotes, except inside JSON. |
+| RGB color | `[255, 128, 0]`: three channels, each from 0 to 255. |
+| JSON object / array | `{"amount": 5}` or `[1, 2]`. Quote keys and text with double quotes. |
+| Optional layer bound/color | `null` means unspecified. Other fields permit it only where their help says so. |
+| Entity reference | A full live generational ID, or `0` for no target. The picker avoids typing large IDs. |
+
+In World → Layers, a label such as `heat.min (float32, ())` describes the
+**layer’s storage**. `float32` stores decimal values using four bytes per item;
+`()` means one value per cell. A shape such as `(2,)` means two values inside
+each cell. These are separate from the world’s width and height. Enter a number
+or `null` for `min`/`max`; do not enter `float32` or `()` into the value box.
+Read-only resources such as `rng` and `settings` display runtime objects for
+inspection. Change their supported setting rows instead.
+
 ## Instance values and component definitions
 
 An entity's `Position.x` is an **instance value**. Editing it in Entities moves
@@ -124,7 +191,19 @@ the Systems workflow instead of rewriting them as user schemas.
 
 ## Drafts, Apply and shared Undo
 
-Typing creates a draft. Apply validates and commits a scene command; invalid
+Brush settings in Simulation and World update automatically when their values
+are valid. Changing value, radius, shape or mode keeps the current painting tool,
+including rectangle and line tools. There is no Apply brush step. These are tool
+preferences: changing them does not paint, dirty the scene or add an Undo entry.
+The World window's **Paint in Simulation** button selects the Paint tool.
+
+An incomplete or invalid brush value stays visible with a red outline and an
+explanation. Painting and region filling pause until the input is corrected;
+they never silently use an older value. Choose the matching layer for a numeric
+vector such as `[1, 0]`. Switching layers or documents resets the displayed brush
+inputs to the shared preferences and validates them for the new layer.
+
+For scene properties, typing creates a draft. Apply validates and commits a scene command; invalid
 text stays visible with an explanation. Apply does not save the scene file.
 Changing selection or hiding a panel retains pending work. A draft remembers its
 document, target object/type and baseline. After replacement, migration or code

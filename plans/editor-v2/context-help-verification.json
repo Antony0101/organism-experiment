@@ -1,0 +1,107 @@
+{
+  "schema_version": 1,
+  "result": "PASS",
+  "recorded_at_utc": "2026-12-08T07:41:52.798650+00:00",
+  "scope": "Contextual help for the independent Qt desktop editor and its configuration dialogs.",
+  "python_checks": {
+    "passed": 475,
+    "command": [
+      ".venv/bin/python",
+      "-m",
+      "pytest",
+      "tests/test_editor_help.py",
+      "tests/test_context_help_qt.py",
+      "tests/test_desktop_qt.py",
+      "tests/test_editor_actions.py",
+      "tests/test_desktop_project_save.py",
+      "tests/test_appearance_qt.py",
+      "tests/test_appearance_layout_qt.py",
+      "tests/test_source_activation_qt.py",
+      "tests/test_source_conflicts_qt.py",
+      "tests/test_source_drafts_qt.py",
+      "tests/test_context_tools.py",
+      "tests/test_desktop_file_workflows.py",
+      "tests/test_desktop_modes.py",
+      "tests/test_brain_config_qt.py",
+      "tests/test_rule_actions_qt.py",
+      "tests/test_rule_conditions_qt.py",
+      "tests/test_entity_creator_dialog.py",
+      "tests/test_schema_migration_qt.py",
+      "tests/test_multi_fields_qt.py",
+      "tests/test_system_schedule_qt.py",
+      "tests/test_system_observations_qt.py",
+      "tests/test_document_identity.py",
+      "tests/test_keyboard_dialogs_qt.py",
+      "tests/test_keyboard_workflows_qt.py",
+      "tests/test_desktop_lifetime_stress.py",
+      "tests/test_desktop_shutdown.py",
+      "tests/test_readme.py",
+      "--override-ini=addopts=",
+      "-q",
+      "--tb=short"
+    ],
+    "log": "out/context-help-final-2026-12-08/pytest.log",
+    "followup": {
+      "passed": 14,
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "tests/test_entity_creator_dialog.py",
+        "--override-ini=addopts=",
+        "-q",
+        "--tb=short"
+      ],
+      "log": "out/context-help-final-2026-12-08/required-field-pytest.log",
+      "reason": "After the main suite, required-field type-cell help was adjusted to omit an unavailable null default. All creator tests were rerun.",
+      "counts_overlap_main_suite": true
+    }
+  },
+  "native_checks": {
+    "result": "PASS",
+    "platform": "xcb",
+    "Qt": "6.12.1",
+    "command": [
+      "/tmp/simworld-native-tools/run-native-x11",
+      ".venv/bin/python",
+      "tests/context_help_native_runner.py",
+      "out/context-help-final-2026-12-08"
+    ],
+    "display": "Private authenticated X11 virtual screen, 1800x1000, DPR 1.",
+    "input": "xdotool X11 pointer and keyboard",
+    "checks": [
+      "F1 opens real help while preserving a typed field draft and world/RNG/history.",
+      "Escape dismisses help without discarding the field draft.",
+      "Shift+F1 then clicking Apply explains it without applying the pending field.",
+      "Qt accessible description exposes purpose, accepted format and commit behavior.",
+      "Actual pointer hover shows dtype, scalar cell shape and number/null layer-bound help."
+    ],
+    "report": "out/context-help-final-2026-12-08/result.json",
+    "images": [
+      "out/context-help-final-2026-12-08/entity-field-f1.png",
+      "out/context-help-final-2026-12-08/world-layer-tooltip.png"
+    ],
+    "limits": [
+      "One virtual X11 screen at DPR 1; no Wayland/physical monitor or screen-reader usability certification."
+    ]
+  },
+  "boundaries": [
+    "Help is presentation metadata; it does not apply drafts, advance ticks, draw RNG values or execute policies/factories.",
+    "Scene/project save, source editing, keyboard, modal and lifecycle behavior were included in regression coverage.",
+    "Dear PyGui retains its existing help; native file pickers keep their platform behavior.",
+    "Historical engine and Editor v2 release checklists and platform acceptance claims are unchanged."
+  ],
+  "source_sha256": {
+    "simworld/editor/gui_qt.py": "acef1319aec2ec11994f824fb925e46b7a799f2ee770856b654ed9cb8d0e154d",
+    "simworld/editor/gui_help.py": "fc1dafca5146c48c9a2acddb486d2fd20b7a0eac21cba5e5bc0b8d747fb53eb1",
+    "simworld/editor/help_content.py": "a1264dafc7a3190f8ab904b1819dde3baf2d2db53d4732528e08025f31d40e95",
+    "simworld/editor/gui_brain_config.py": "0c66acc3950be45e66bc90960064bc0e4ccd9031addd02b138f40b298a4a5d04",
+    "simworld/editor/gui_entity_creator.py": "d245b34feb1aad28aa210284d4eb946405797c1516f931d75971417b630ed851",
+    "simworld/editor/gui_multi_fields.py": "cb64d12cfdbb2480486d92101c1ab9f7de81160f90c477f4383f2bec2f977659",
+    "simworld/editor/gui_rule_actions.py": "2abcfa2ae5433bf3b266dabd622c9f7cd08f8110355746afa7e4d15c8415d9c0",
+    "simworld/editor/gui_rule_conditions.py": "abb571eab80d2eaa5027e227eb6c4722b06bd49f750ba8f7f5c3484fe712d9ee",
+    "tests/test_editor_help.py": "186d13c7073ada2279c69f625c1d1cf054c3919b0c1db3b47295205e503bcbe7",
+    "tests/test_context_help_qt.py": "382c55bbe92692d1be3938cda9afdcab185cb8295641c7ffb52a09347f412c67",
+    "tests/context_help_native_runner.py": "1e6f45d6ebe2fe1e43f6dd80b9002e277da5432549d720151d02927915afcfd0"
+  }
+}

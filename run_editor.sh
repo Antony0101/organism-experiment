@@ -20,4 +20,18 @@ if [[ -z "${QT_QPA_PLATFORM:-}" && -S /mnt/wslg/runtime-dir/wayland-0 ]]; then
 fi
 
 cd -- "$project_dir"
-exec "$python_bin" -m simworld.editor.desktop "$@"
+# Debug bootstrap runs before importing simworld/NumPy/Qt, so even an import
+# stall produces a useful traceback. Keep project paths as individual arguments.
+editor_debug=false
+editor_args=()
+for editor_arg in "$@"; do
+    if [[ "$editor_arg" == --debug ]]; then
+        editor_debug=true
+    else
+        editor_args+=("$editor_arg")
+    fi
+done
+if [[ "$editor_debug" == true ]]; then
+    exec "$python_bin" -u "$project_dir/tools/desktop_startup_debug.py" "${editor_args[@]}"
+fi
+exec "$python_bin" -m simworld.editor.desktop "${editor_args[@]}"

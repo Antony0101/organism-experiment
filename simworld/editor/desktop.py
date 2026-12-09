@@ -105,28 +105,52 @@ class DesktopController:
         self._listeners.clear()
 
 
-def main(argv=None):
+def main(argv=None, *, startup_reporter=None):
     import argparse
     from pathlib import Path
     parser = argparse.ArgumentParser(description="Simworld independent desktop editor")
     parser.add_argument("target", nargs="?", help="Project directory or scene file")
+    parser.add_argument('--reset-layout', action='store_true',
+                        help='Start one normal Simulation window without restoring saved window geometry or auxiliary visibility')
     args = parser.parse_args(argv)
+    def report(stage, message):
+        if startup_reporter is not None:
+            startup_reporter(stage, message)
+    report('qt-import', 'Loading Qt desktop widgets')
     try:
         from .gui_qt import DesktopApp
     except ImportError as error:
         parser.exit(2, f"Desktop editor needs the optional Qt dependency: pip install -e '.[desktop]'\n{error}\n")
+    report('world', 'Preparing the editor session')
     session = EditorSession()
     if args.target:
         target = Path(args.target)
         from ..errors import SimWorldError
         try:
+            report('document', f'Opening {target}')
             if target.is_dir():
                 session.open_project(target)
             else:
                 session.open_scene(target)
         except (SimWorldError, OSError, ValueError) as error:
             parser.error(str(error))
-    return DesktopApp(session).run()
+    report('window', 'Connecting to the display and building the desktop')
+    app = DesktopApp(session)
+    report('display', 'Qt backend: ' + app.qt.platformName())
+    report('settings', app.settings.fileName())
+    if app.qt.platformName() in ('offscreen', 'minimal'):
+        report('display', 'This backend cannot show a desktop window. Unset QT_QPA_PLATFORM or select a working graphical backend.')
+    if startup_reporter is not None:
+        from PySide6.QtCore import QTimer
+        def ready():
+            for window in app.qt.topLevelWidgets():
+                if window.isVisible():
+                    handle = window.windowHandle()
+                    report('visible-window', f'{window.windowTitle()}: geometry={window.geometry().getRect()}, exposed={bool(handle and handle.isExposed())}')
+            report('ready', 'The editor event loop is responsive. The terminal remains occupied while the editor is open.')
+        QTimer.singleShot(1000, app.main, ready)
+    report('run', 'Showing the editor' + (' with saved window placement bypassed' if args.reset_layout else ''))
+    return app.run(restore_layout=not args.reset_layout)
 
 
 if __name__ == "__main__":
